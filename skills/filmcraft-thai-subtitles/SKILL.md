@@ -5,7 +5,17 @@ description: Use when making Thai subs for FilmCraft, SRT to captions.
 
 # FilmCraft Thai Subtitles
 
-Turn a FilmCraft sequence's own audio into a Thai SRT with local ASR (faster-whisper `large-v3-turbo` on CUDA, with the pythainlp word split), lint the SRT, import it as a caption track, style it with Mitr, and read it back. ASR text is a draft until someone listens to it. FilmCraft's `sequence.transcribe` is not used because it offers only `en|auto`.
+Turn a FilmCraft sequence's own audio into a Thai SRT with local ASR, lint the SRT, import it as a caption track, style it with Mitr, and read it back. **Use WhisperX** (large-v3 with the Thai wav2vec2 character alignment and `whisperx_short_srt.py`). A gap-test benchmark showed this keeps cues closest to the voice: median onset error 0.08 s, against 0.27–1.10 s for faster-whisper words and for whisper-skill. The faster-whisper `asr_words_th.py` path is only a fallback while WhisperX cannot run; say so when you fall back. ASR text is a draft until someone listens to it. FilmCraft's `sequence.transcribe` is not used because it offers only `en|auto`.
+
+Cue length depends on the format. For 16:9, use the channel's 36-glyph limit. For 9:16, and for any short clip, use at most 14 Thai characters per cue.
+
+### References (`references/`)
+
+- `filmcraft-srt-import.md`: import routes (headless or live app), facts about the control channel, and consent rules.
+- `short-clip-cues.md`: the WhisperX command, the knobs of `whisperx_short_srt.py`, and measured results.
+- `asr-sync-benchmark.md`: the gap-test method and the results that compare WhisperX, faster-whisper, and whisper-skill.
+- `asr-sync-comparison.md`: how to run the gap test step by step when a new ASR tool needs comparing.
+- `whisperx-timing.md`: mapping audio to sequence time, choosing the timestamp mode, and validating before import.
 
 ## When to use
 
