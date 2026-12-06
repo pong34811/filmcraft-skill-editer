@@ -13,7 +13,7 @@
 | 5 | [[skills/filmcraft-workflow-edit\|filmcraft-workflow-edit]] | `skills/filmcraft-workflow-edit/` | ✅ มี SKILL.md + หน้า wiki | ตัดคลิป 16:9 / 9:16 ให้น่าดู: ฮุค ซูมเข้า ทรานซิชัน เลย์เอาต์แนวตั้ง BGM ducking (สคริปต์ `fc_cutplan.py`) |
 | 6 | [[skills/filmcraft-render-video\|filmcraft-render-video]] | `skills/filmcraft-render-video/` | ✅ มี SKILL.md + หน้า wiki | Export MP4 จาก sequence ที่มีอยู่ พร้อมฝังซับ ทำ SRT sidecar และตรวจเสียง/เฟรม |
 
-> ถอดเสียงไทยเป็นซับ: ใช้ Descript MCP เท่านั้น (skill `whisperx` และ `whisperx-thai-subs` ถูกลบแล้ว)
+> ถอดเสียงไทยเป็นซับ: ใช้ Descript MCP เท่านั้น
 
 ## วิธีเพิ่ม skill ใหม่
 
