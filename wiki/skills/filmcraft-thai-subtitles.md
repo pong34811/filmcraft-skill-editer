@@ -1,0 +1,22 @@
+# filmcraft-thai-subtitles
+
+หน้านี้สรุปการใช้งาน skill **FilmCraft Thai Subtitles** สำหรับสร้างและนำเข้าซับไตเติลภาษาไทยเข้าสู่โปรเจกต์ `.fcproj`
+
+## หน้าที่หลัก
+
+- ถอดเสียงภาษาไทยเป็น SRT ด้วย **Descript MCP เท่านั้น** (`import_media` → `transcribe_audio_video` → `wait_for_job` → `export_transcript`)
+- แบ่งบรรทัดซับให้สั้นแบบ 1 บรรทัดต่อ cue โดยจำกัดไม่เกิน 14 ตัวอักษรไทยทั้ง 16:9 และ 9:16 แล้วตรวจด้วย `caption_lint.py`
+- นำเข้า SRT เป็น caption track ใน FilmCraft และใช้ฟอนต์ Mitr Bold ขนาด 56 ทั้งสอง sequence; ตรวจค่ากลับและภาพตัวอย่างหลังจัดตำแหน่ง
+
+## ไฟล์ที่เกี่ยวข้อง
+
+- **Skill หลัก:** [SKILL.md](../../skills/filmcraft-thai-subtitles/SKILL.md)
+- **เอกสารอ้างอิง:** [filmcraft-srt-import.md](../../skills/filmcraft-thai-subtitles/references/filmcraft-srt-import.md)
+- **สคริปต์ควบคุมหน้าต่างแอป:** [filmcraft_control.py](../../skills/filmcraft-thai-subtitles/scripts/filmcraft_control.py)
+
+## เชื่อมโยง
+
+- [[index]] — ดัชนี skill ทั้งหมด
+- [[graph]] — กราฟความรู้ใน Obsidian
+- [[README]] — คำอธิบายระบบ wiki
+- [[skills/filmcraft-mcp-setup]] — ตั้งค่า control server (`--control 9876`) สำหรับกรณีนำเข้าซับเข้าหน้าต่างแอปที่เปิดอยู่
