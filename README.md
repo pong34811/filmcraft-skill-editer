@@ -1,0 +1,86 @@
+# filmcraft-skill-editer
+
+ชุด skill สำหรับ AI agent ที่ตัดต่อวิดีโอด้วย **FilmCraft** ใช้กับคลิปแนวนอน 16:9 และแนวตั้ง 9:16 ของช่อง VTuber และเกมภาษาไทย เช่น Katy404
+
+แต่ละ skill บอก agent ว่าต้องรันคำสั่งอะไร (`filmcraft-cli`, สคริปต์ Python, Descript MCP) และต้องตรวจผลอย่างไร (`inspect`, `probe` หรือ render เฟรมจริง) ก่อนรายงานว่างานเสร็จ
+
+## Skill ทั้งหมด
+
+| Skill | เวอร์ชัน | ใช้ทำอะไร |
+|---|---|---|
+| [`filmcraft-project`](skills/filmcraft-project/SKILL.md) | 0.0.2 | เริ่มงานใหม่: สร้าง `.fcproj` นำเข้าคลิป สร้าง Timeline |
+| [`filmcraft-square`](skills/filmcraft-square/SKILL.md) | 0.3.0 | Timeline 16:9 / 9:16, ซูม VTuber, เลย์เอาต์แนวตั้ง 2 ชั้น |
+| [`filmcraft-workflow-edit`](skills/filmcraft-workflow-edit/SKILL.md) | 0.1.0 | ตัดคลิปให้น่าดู: ฮุค ซูม ทรานซิชัน BGM |
+| [`filmcraft-thai-subtitles`](skills/filmcraft-thai-subtitles/SKILL.md) | 0.0.4 | ซับไทยจาก Descript MCP → SRT → แทร็ก `TH Subs` |
+| [`filmcraft-overlay-cards`](skills/filmcraft-overlay-cards/SKILL.md) | 0.0.1 | การ์ดภาพประกอบตรงคำพูด ทั้ง 16:9 และ 9:16 |
+| [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.5.0 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน |
+| [`filmcraft-render-video`](skills/filmcraft-render-video/SKILL.md) | 0.0.4 | export MP4 และตรวจไฟล์ก่อนส่งมอบ |
+| [`filmcraft-mcp-setup`](skills/filmcraft-mcp-setup/SKILL.md) | 0.0.1 | ตั้งค่า FilmCraft MCP server และ control port |
+| [`katy404-series-workflow`](skills/katy404-series-workflow/SKILL.md) | 0.0.2 | ซีรีส์ Katy404 รายวันตามมาตรฐาน Day 46 |
+
+ดูรายละเอียดภาษาไทยของแต่ละ skill ได้ที่ [`wiki/index.md`](wiki/index.md)
+
+## มาตรฐานงาน
+
+- **หนึ่งงาน = หนึ่ง `.fcproj`** มี Timeline คู่กันต่อคลิป:
+  - `Main 16x9` 1920×1080, 60 fps, preset `YouTube 1080p Full HD`
+  - `Short 9x16` 1080×1920, 60 fps, preset `YouTube Shorts 1080×1920`
+  - ไม่ทำ 1:1 และไม่แยกโปรเจกต์แนวนอนกับแนวตั้ง
+- **ซับไทย:** ถอดเสียงด้วย Descript MCP เท่านั้น, แทร็ก `TH Subs` แทร็กเดียว, ฟอนต์ Mitr Bold 56, บรรทัดเดียวไม่เกิน 14 ตัวอักษร, ระยะจากขอบล่าง 0.19 (16:9) และ 0.45 (9:16)
+- **แนวตั้ง 9:16:** มี 2 ชั้นเท่านั้น คือเกมด้านบน (สูง 1056 px) และ VTuber ด้านล่างเต็มความกว้าง 1080×864 ไม่มีพื้นหลัง blur
+- **การ์ดภาพประกอบ:** วางกลางจอ กว้างราว 29% ของเฟรม และมี cross-dissolve 8 เฟรม
+- **เสียง:** −14 LUFS, true peak ไม่เกิน −1 dBFS
+- **วิธีทำงาน:** แก้สดในแอปผ่านพอร์ตควบคุม (`--control 9876` / `--bridge 127.0.0.1:9876`), สำรองไฟล์ก่อนแก้ทุกครั้ง, render เฟรมจริงตรวจทุกครั้งที่แก้, และ export ใหม่ทุกครั้งหลังแก้ซับ การ์ด หรือเลย์เอาต์
+
+กฎทั้งหมดที่ agent ต้องทำตามอยู่ใน [`AGENTS.md`](AGENTS.md)
+
+## ทีม
+
+| Agent | หน้าที่ |
+|---|---|
+| claude | หัวหน้าทีม และตรวจงานรอบสุดท้าย |
+| hermes | ตัดแนวนอน `Main 16x9` และวางการ์ดภาพประกอบ |
+| antigravity | ตัดแนวตั้ง `Short 9x16` |
+| chatgpt | ซับไทยจาก Descript เข้าทั้งสอง Timeline |
+| opencode | สร้างโปรเจกต์ นำเข้าไฟล์ และ export |
+
+ลำดับงานและกติกาทำงานร่วมกันอยู่ใน [`wiki/team-roles.md`](wiki/team-roles.md)
+
+## โครงสร้าง repo
+
+```
+AGENTS.md          กฎสำหรับ agent ทุกตัว
+skills/
+  <skill-name>/
+    SKILL.md       ขั้นตอน + วิธีตรวจผล (ภาษาอังกฤษ)
+    references/    บันทึกยาว ตัวอย่างงานจริง
+    scripts/       สคริปต์ Python / แม่แบบ .jsonl
+    templates/     แม่แบบสรุปงาน แผนงาน
+wiki/              ฐานความรู้ภาษาไทย (index, หน้า skill, หน้าที่ทีม)
+```
+
+## สิ่งที่ต้องมีในเครื่อง
+
+- FilmCraft และ `filmcraft-cli.exe` v0.21.0 (`C:\Program Files\FilmCraft\`)
+- ตัวแปร `FILMCRAFT_CONTROL_TOKEN` (ใช้ค่าเดียวกันทั้งแอปและ CLI) สำหรับแก้สดผ่าน control port
+- Descript MCP (`https://api.descript.com/v2/mcp`) สำหรับถอดเสียงภาษาไทย
+- Python 3 และ ffmpeg/ffprobe สำหรับสคริปต์ตรวจไฟล์
+
+## ติดตั้งให้ agent
+
+ทุก skill อยู่ที่ `skills/` ในโฟลเดอร์นี้ที่เดียว โฟลเดอร์ skill ของ agent (`.claude\skills`, `.agents\skills`, Hermes) ต้องลิงก์มาที่นี่ด้วย directory junction ไม่ใช่คัดลอกไป:
+
+```powershell
+New-Item -ItemType Junction -Path "<agent-skills-dir>\filmcraft-project-export" -Target "<repo>\skills\filmcraft-project-export"
+```
+
+## เพิ่มหรือแก้ skill
+
+1. สร้างโฟลเดอร์ `skills/<ชื่อตัวเล็ก-ขีดกลาง>/SKILL.md` ตามรูปแบบใน `AGENTS.md` (frontmatter `name`, `description` ไม่เกิน 60 ตัวอักษร, `version`)
+2. ต้องมีหัวข้อ **Verify** ที่บอกวิธีตรวจผลจริง
+3. เพิ่ม `version` ทุกครั้งที่แก้
+4. เพิ่มแถวใน `wiki/index.md` และหน้าใน `wiki/skills/`
+
+## Release
+
+ดูประวัติเวอร์ชันได้ที่ [Releases](https://github.com/pong34811/filmcraft-skill-editer/releases)
