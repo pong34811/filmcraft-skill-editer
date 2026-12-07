@@ -11,5 +11,7 @@
 - [[skills/filmcraft-mcp-setup]] — คู่มือตั้งค่า FilmCraft MCP & Control Server
 - [[skills/filmcraft-workflow-edit]] — ตัดคลิป 16:9 / 9:16 ให้น่าดู (ฮุค ซูม ทรานซิชัน)
 - [[skills/filmcraft-render-video]] — export MP4 จาก sequence ที่ตัดเสร็จ พร้อมตรวจไฟล์ส่งมอบ
+- [[skills/filmcraft-overlay-cards]] — วางการ์ดภาพประกอบตรงคำพูดทั้ง 16:9 และ 9:16
+- [[skills/filmcraft-project-export]] — งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างถึงปิดงาน
 
 เปิด Graph view จาก Command palette (`Ctrl+P` → `Open graph view`) ขณะเปิด Vault `filmcraft-skill-editer`.

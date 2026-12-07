@@ -1,0 +1,131 @@
+---
+name: filmcraft-project-export
+description: Use when building/editing/exporting FilmCraft batch jobs.
+version: 0.5.0
+author: Hermes
+license: MIT
+metadata:
+  hermes:
+    tags: [FilmCraft, Video, Batch, Export, Thai-Subtitles]
+    related_skills: [video-cut-review, subtitle-audio-sync]
+---
+
+# FilmCraft Multi-Timeline Projects & Export
+
+Build one `.fcproj` for a whole batch — one `16:9` timeline and one `9:16` timeline per source clip — then verify and export every timeline with the matching YouTube preset. Use this for headless `filmcraft-cli` work (v0.21.0); the CLI is not on PATH, so call the exe by full path. See `scripts/filmcraft_export_all.py` for the manifest-driven open-then-export loop.
+
+## When to use
+- A batch of source clips must become a project with both landscape and vertical timelines.
+- You need to add timelines to an existing `.fcproj` (e.g. vertical versions for clips already edited in landscape).
+- You need to remove timelines from an existing `.fcproj` (e.g. drop unused `9x16` versions after the 16:9 edits are finished).
+- You need to export multiple sequences to 1080p 16:9 and 1080×1920 MP4.
+
+## Always-on rules
+- One job = one `.fcproj` unless the user asks for separate projects, stored in the job's footage folder. Each clip gets a `16:9` (1920×1080, 60 fps) sequence named `NN <clip title>`. Add a `9:16` sequence (same base plus `(9x16)`) only when the brief asks for vertical — a brief that says "preset แนวนอน" for video and subtitles means landscape only.
+- A "ตัดต่อตั้งแต่ต้นจนจบ" brief means the full edit pass: Thai subs, illustration images found online, SFX from the user's library, BGM, and a mix where the clip's own voice stays clearly louder than BGM and SFX. Follow `references/full-edit-pass.md`.
+- Edit in the open FilmCraft app so the user can watch, not headlessly in the background. Start the app with `--control 9876`, `file.open` the project through `--bridge 127.0.0.1:9876`, send every edit script through the bridge, and end each script with `file.save`. Headless `--project … --save` is only for setup before the user is watching, `inspect`/`render`/`export` of a saved file, or when the app is closed. Setup and pitfalls: `references/live-app-bridge.md`.
+- "square แนวนอน แต่ละคลิป" means one 16:9 timeline per clip in the single job `.fcproj`.
+- Never overwrite source `.mov`/`.mp4`; write new project/export paths.
+- Back up the `.fcproj` before a bulk add, edit, or deletion (`_backup/<name>_before_<action>_<HHMMSS>.fcproj` in the job folder; use `_work/backup/` if that is the job's convention).
+- One writer per `.fcproj`. Before a write, confirm in the shared channel that no one else holds the project lock and announce the write turn. Check the live app's `dirty` and `revision` via `inspect project --bridge`; a stale `.fcproj.lock` file is not proof the app is idle. If another editor is active, do not create or run mutation scripts; finish read-only analysis and give the findings to the current writer. A save replaces the whole file and can discard the other editor's unsaved changes. Before executing any plan generated from a snapshot, re-check the project's current sequence contents; live saves can change clip IDs and timings.
+- Export uses the *active* sequence. Open the target sequence immediately before each export; `inspect sequence` with no id reports the active sequence, not a named one.
+- For subtitle-synced image refreshes, use the current SRT and current project readback; never execute a placement plan or JSONL generated from an older snapshot. Reuse imported cards unless the review identifies a missing or unsuitable asset.
+
+## Retiming illustration cards to subtitles
+
+1. Verify the working SRT is usable before mapping: confirm the transcription provider supports the source language and honor the user's selected source. If the user reports mismatches or the language is unsupported, do not retime/remove cards against that SRT; request a reviewed SRT or explicit approval for an alternate source. Then read the SRT for every target timeline and identify the first cue that names the visual subject/action. If an image is an inference rather than a literal cue match, label it as contextual. Do not alter subtitles during an image-only pass.
+2. Inspect the current sequence by name/item id and read its `Video 2` clips/transitions. Match cards by media name or asset id, never by timeline row order. Compare each clip's actual start/end with the full relevant cue interval; a screenshot taken mid-phrase alone cannot prove the image starts late.
+3. Anchor the card near the first relevant cue start, rounded to the sequence frame rate. Hold it through the full phrase or contiguous joke, with only a short tail, and end before the next unrelated cue. Avoid stacked/overlapping cards on V2; preserve the existing short cross-dissolves where possible. Do not force an illustration for every named entity or cue: omit cards when gameplay already communicates the idea or an overlay would obscure a key action; a timeline may have no image cards. Prefer in-game frames or game-specific official art over unrelated stock imagery, and use generic stock only when it genuinely adds context and fits the setting. When the user supplies a visual reference or explicit size/position, treat it as the spec: measure the visible card against the video viewport (not editor chrome), follow the requested placement including deliberate center alignment, and normalize apparent size across assets from their visible/alpha bounds rather than reusing the same numeric scale. For this user's centered-card reference, target a visible width of about 29% of the 16:9 frame; report any HUD/VTuber/caption overlap shown in that reference. Without a reference or explicit target, default to side cards around 20–25% of frame width in a clear corner away from HUD, VTuber, and captions. If position anchors the source-canvas center, compensate for transparent padding only after confirming the editor's anchor and scale semantics.
+4. Follow the live-app, backup, and single-writer rules above. Re-check the project after another editor saves before building commands; then edit by sequence and save through the live bridge. Use current clip ids only.
+5. After each save, read the sequence back and verify card count, start/end frames, transitions, positions/scales, and no V2 overlaps. Render a representative frame for each changed card design and compare visible size and center against the reference normalized to the video viewport; then check captions, HUD, and VTuber. Parameter readback alone cannot confirm apparent size.
+6. Before reporting, leave the live app on a timeline with a changed card and set the playhead inside its matched SRT cue; verify the active sequence/playhead and preview through the bridge. Do not leave the app on an unchanged timeline, because users may see no visible difference. If they report that the project looks unchanged, check the displayed sequence and playhead first, then switch to a changed cue rather than blindly re-saving. Report the number moved/retimed, retained, replaced, or newly imported. State that timing is matched to the SRT, not to speech audio, unless listening verification was also performed.
+
+## Split Descript SRT into short Thai phrases and import
+
+Use when the user asks for short one-line Thai subtitles from a Descript export, for both the 16:9 and 9:16 sequences of the same clip. Descript does not support Thai; the user has still chosen its output as the text source, so treat it as a noisy draft, not a final transcript. Do not switch to Whisper without explicit approval.
+
+1. Export one raw Descript SRT per clip into `subs/descript_mcp_raw/` (one file per clip, numbered to match the sequences). Keep the raw files untouched; every later edit works on a copy. Record each raw cue's start/end and text.
+2. Split each raw cue, not the whole clip. Tokenize Thai with `pythainlp.word_tokenize(..., engine="newmm")`; never split a Latin/game token (`Teemo`, `Anivia`, item/ability names). Hard-split at ≤14 Thai characters per line, one line only, no wrapping. Merge pieces only when the merged text is still ≤14 Thai characters and the join needs no space; never insert a Thai–Thai space. If a merge would exceed 14, keep the pieces separate even when the gap is <0.3 s.
+3. If the raw text has no phrase boundary or a pause-sync chunk is coarser than the raw cue (one chunk covering several cues, or no pause inside), split the raw cue at phrase/verb/clause boundaries and distribute inside that cue's start/end; do not wait for a pause that is not there and do not cut mid-word or mid-Latin-token. If there is genuinely no usable boundary, leave one cue and flag it for listening.
+4. Place the pieces inside the raw cue's own start/end, proportional to characters, then enforce: minimum 0.5 s and maximum 1.5 s per cue; no overlaps; no cue shorter than 0.5 s or longer than 1.5 s; first piece at the raw cue start and last at its end. A 7–10 s raw cue is normal for Descript; splitting it into several ≤14-char phrases is correct.
+5. Lint every file before import: Thai chars ≤14, one line, no Thai–Thai internal spaces, no <0.5 s, no >1.5 s, no overlaps, no empty text. Fix the file when the lint fails; do not weaken the lint. Also flag any cue with <50% Thai characters (Latin-only, English, or a non-Thai hallucination) for a listening check.
+6. Verify the split against the raw text: whitespace-normalized concatenation of cue texts must equal the raw cue concatenation after documented corrections. A re-split may move boundaries, not words or meaning. Fix clear non-Thai hallucinations only with same-transcript or on-screen evidence; otherwise replace with a short neutral marker or leave the cue flagged. Never import an unverified different-language cue as if it were the spoken text.
+7. Import one SRT per clip into both of that clip's sequences, through the live bridge with the app open and a valid token. One `file.save` after all sequences. Command shape:
+   `import_srt_filmcraft.py --live --port 9876 --project <job>.fcproj --sequence <seq-id> --srt <clip>_th.srt --name "TH Subs" --format srt --size 56 --margin 0.19 --replace --no-save`
+   Use `--margin 0.45` for 9:16. `--replace` replaces an existing track; it does not append. The script's built-in STYLE is outdated; the explicit `--size/--margin` are mandatory. If the script's help names the project/sequence/SRT options differently, adjust only those; keep the style flags, `--replace`, and `--no-save`. Do not save inside the per-sequence loop.
+8. Verify each import: `sequence.open {"item": <seq-id>}`, then `captions.list` its `TH Subs` track; the cue count must equal the SRT count. Track IDs are scoped to the active sequence — opening the wrong sequence first makes a valid track look missing (`no such caption track`). Render one frame per layout at a cue boundary and confirm the text is inside the frame, not over the HUD/VTuber, with size 56 and the expected margin.
+9. Report per-clip and total cue counts, the style, the project path/revision, and a short list of unverified lines (non-Thai/English or flagged for listening). Do not call the text "confirmed" from two engines agreeing; the listen list is part of the deliverable.
+
+## Deleting timelines (cleanup)
+
+Use when the request is to remove one or more timelines/sequences from a live project (e.g. drop unused `9x16` versions after the 16:9 edits are finished).
+
+1. Build the target set from the current file, not from a summary. Read the saved `.fcproj` (read-only) to list each sequence's id, name, width×height, and item counts per video/audio track; `inspect project` is enough for ids/names/dimensions. A timeline with one full-length clip is not empty — check clip counts and sources before deleting. Confirm the aspect set by dimensions/name, and re-check immediately before writing because another editor may save.
+2. Back up the project next to it (`_backup/<name>_before_delete_<action>_<HHMMSS>.fcproj`) and verify the copy's SHA-256 equals the source.
+3. Confirm single writer: the live app is open with `--control <port>`, `inspect project --bridge` reports `dirty:false`, and no other editor is active. If the active sequence is in the delete list, expect the app to switch or close it; record the new `activeSequence` after save.
+4. Delete the sequence items with `project.delete` (there is no `sequence.delete` command), params `{"items":[ids]}`, then `file.save`:
+
+```jsonl
+{"id":"project.delete","params":{"items":[140,152,164,176,188,200,212,224,236,248]}}
+{"id":"file.save","params":{}}
+```
+
+Run through `filmcraft-cli run delete.jsonl --bridge 127.0.0.1:9876 --compact` with `FILMCRAFT_CONTROL_TOKEN` exported. Use the current ids from step 1; ids shift after deletions.
+5. Verify after save:
+   - `inspect project --bridge` shows `dirty:false`, the expected sequence count, and no target ids/names.
+   - Diff the saved `.fcproj` before/after: every kept sequence's dimensions, video/audio item counts, V1/V2 counts, and transition counts must be identical; only the target ids should be absent. `scripts/fc_sequence_manifest.py <before> <after>` prints this manifest and diff.
+   - Media item count must be unchanged — deleting a sequence should not delete its media.
+   - If practical, export or render a 3 s QC of a kept sequence to confirm the saved project still opens and renders.
+6. If the manifest shows unintended changes, restore the backup and start over; do not retry a partially saved project.
+
+After saving, if the user reports the app still shows old timelines, compare the app's open `path`/`revision` with the saved file; they may be looking at a stale open instance or an export. Do not re-save or re-edit blindly — reopen the project file and verify.
+
+## Batch close-out and Thai summary
+
+Use after the last edit of a multi-clip batch, or when asked "สรุปงานตัดต่อ <ช่อง> (<วันที่>)". The target state and a real open-item list are in `references/batch-closeout-katy404-2026-12-05.md` (10 clips / 20 timelines).
+
+1. Read back the live project: `inspect project --bridge 127.0.0.1:9876` → 2×N sequences, `dirty:false`. Per sequence, `sequence.open` then `captions.list` → exactly one `TH Subs` track, Mitr Bold 56, margin 0.19 / 0.45, the same cue count in both aspects of a clip.
+2. Count V2 cards per timeline in both aspects. A 9:16 timeline carries the same cards at the same times as its 16:9 twin. Flag a clip that uses the same image twice.
+3. Run the read-only check through the `terminal` tool:
+   `python scripts/batch_closeout_check.py --project "<job>/<name>.fcproj" --clips <N> --exports16 "<job>/exports/16x9" --exports9 "<job>/exports/9x16" --srt-dir "<subs dir>" --watch "<unconfirmed names>"`
+   It lists MP4s older than the project save (STALE), missing exports, cues < 0.5 s, cues that start with "ๆ", and watch-word hits. Exit 0 = nothing open.
+4. Re-export every STALE or missing MP4 (Steps 7–9 below), then have someone other than the exporter run final QC on the new files.
+5. Check uncommitted skill work with `git -C <skill repo> status --short skills/`. Commit only when the user asks.
+6. Write the summary in Thai from `templates/batch-summary-th.md`. List every open item with its clip number; never call a flagged cue or name "confirmed".
+
+## Steps
+1. Probe each source (`filmcraft-cli probe <file>` or ffprobe). Confirm 1920×1080, 60 fps, AAC; record the exact filename and duration.
+2. Check for an existing `.fcproj` in the job folder. Reuse it; never create a duplicate. If creating, choose the final name now — `--save-as` silently overwrites.
+3. Back up the project before the first bulk change.
+4. Write a `.jsonl` setup: `file.newBin` name=Footage (id 1), then `file.import` with `paths` and `bin: 1`; per clip, `file.newSequence` (name, width, height, fps, video:4, audio:4) followed by `timeline.place` (`item` = media item id, `track:"V1"`, `seconds:0`, `insert:false`). Media item ids start at 2 after the Footage bin; capture the ids and new sequence ids from each `ok` line.
+5. Run: `filmcraft-cli run <setup>.jsonl --project <new>.fcproj --save --compact` for a new project, or `--project <existing>.fcproj --save --compact` to add timelines. Check every line shows `ok:true`; a failed line stops the batch unless `--keep-going`.
+6. Verify with `inspect project --compact`: the Footage bin must list every source as `Movie`, and the root must contain exactly 2×N `Sequence` items. Open one 16:9 and one 9:16 sequence and check 1920×1080/1080×1920 at 60 fps, duration equal to the source, and the clip on V1/A1 at 0.
+7. Export with a manifest: for each `{sequence, output, preset}`, run `sequence.open item=<sequence> --project <project> --save --compact`, then `export <output> --preset <preset> --project <project> --compact`. Presets: `YouTube 1080p Full HD` for 16:9, `YouTube Shorts 1080×1920` for 9:16. Use `--start/--end` for a 3 s QC clip first.
+8. Probe every export with ffprobe: h264, expected width×height, 60/1, AAC audio, duration ≈ source/sequence. Fix path/preset/offline media before the full run.
+9. For a full batch, run the export detached (`nohup ... > log 2>&1 &`) and poll the log; headless 1080p60 software encoding is slower than real time — budget minutes per clip, not seconds.
+
+## Verify
+- `inspect project` counts and one `inspect sequence` per aspect.
+- A 3 s QC export probes at the right size/fps with audio, no `offlineMedia`.
+- Full exports exist with non-zero bytes and ffprobe duration close to the timeline.
+- Batch close-out: `scripts/batch_closeout_check.py` exits 0 (no STALE/missing MP4, no "ๆ"-start cue), or each open item it prints is in the Thai summary.
+- After a subtitle import: `sequence.open` each target sequence, `captions.list` its `TH Subs` track, and confirm the cue count equals the SRT and the style is size 56 with the 0.19/0.45 margin. Render one frame per layout and check the text is inside the frame and not over the HUD/VTuber.
+
+## Pitfalls
+- MP4s in `exports/` are not proof the delivery is current. Exports made before the last subtitle or card fix are stale (Katy404 5-12: all 10 16:9 files were from the night before). Compare the MP4 time with the project save time.
+- Descript turns LoL champion names into English look-alikes ("Chain" for Shen). It also splits "ๆ" onto a new cue. Fix both before import; leave unsure names (Timo, Devia, Mortikaiser) on the listen list.
+- The user's centered, ~29%-wide card can cover the scoreboard. That follows the user's reference image, so report it and do not move the card.
+- 9:16 two-pane layout (game top 1056 px, VTuber bottom 1080×864, no blur) is the channel standard: repo skill `filmcraft-square` Mode B. With a baked-in avatar, the bottom pane still shows game behind the VTuber; report it as a source limit.
+- The 9:16 preset is spelled `YouTube Shorts 1080×1920` with the multiplication sign; `1080x1920` fails with "no export preset named". The 16:9 preset is `YouTube 1080p Full HD`.
+- `inspect sequence` has no id argument — it always shows the active sequence. Open the sequence first; `sequence.open` without `--save` does not persist for the next CLI process.
+- `--save-as` overwrites an existing `.fcproj` without asking; check `exists` first.
+- The Project panel item count mixes `Movie` and `Sequence`; count by `type` in `inspect project` before deleting or reporting.
+- `timeline.place` adds the linked video and audio; the audio track is not empty just because you placed V1.
+- Do not assume the full clip is correctly framed in 9:16: a placed 16:9 clip is letterboxed; the vertical timeline still needs its own reframe/framing pass.
+- Software encode is slow; a 3 s QC at ~14 s does not mean a 100 s export is 14 s. Measure on a real length or run detached. With burned-in captions, expect ~3–5 min per 1 min of 1080p60.
+- Before running any script in a shared job folder, read it: another agent may already have written a file with the same name (e.g. an export loop that also exports 9:16). Name your own scripts with an agent prefix.
+- A copy of the `.fcproj` in another folder renders `MEDIA NOT FOUND` (media paths are project-relative). Test on a copy in the same folder, or test structure only.
+- A project opened from `_backup` can report 77 missing media even though the originals are in the job folder; media paths resolve from the project's own folder. Copy it into the job folder before `file.open`, then re-open.
+- `import_srt_filmcraft.py`'s built-in STYLE is outdated (larger size/margins than the channel style). Always pass `--size 56 --margin 0.19` (16:9) or `--margin 0.45` (9:16); do not rely on the script default.
+- `captions.list` is scoped to the active sequence. `sequence.open` the target before `captions.list --track`; otherwise a valid track can fail with "no such caption track".
+- To burn captions and write a sidecar in one pass: `exec file.exportMedia '{"path":...,"preset":"YouTube 1080p Full HD","burnCaptions":true,"captionSidecar":"srt","wait":true}'`.

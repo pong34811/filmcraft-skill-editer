@@ -1,7 +1,7 @@
 ---
 name: filmcraft-render-video
 description: Use when exporting FilmCraft sequences as MP4.
-version: 0.0.3
+version: 0.0.4
 ---
 
 # FilmCraft Video Render
@@ -32,7 +32,7 @@ Do not use this skill to cut or revise a sequence; use `filmcraft-workflow-edit`
    ```bash
    "$F" inspect project --project "$P" --compact
    ```
-   Use the sequence IDs returned by `inspect project`; do not assume fixed IDs. Stop if any required source is offline or unreadable. If a matching verified export already exists, reuse it instead of rendering again.
+   Use the sequence IDs returned by `inspect project`; do not assume fixed IDs. Stop if any required source is offline or unreadable. **Export freshness check:** only reuse an existing MP4 if its last-modified timestamp is newer than the latest `.fcproj` save and no subtitle, overlay-card, or layout edits occurred afterwards; treat older exports as stale and re-export.
 2. Make one uniquely named temporary project copy per sequence. Open the target sequence only in that copy and save the active-sequence selection there; never save a render setup back to the source project, especially when it is open in FilmCraft. Set the numeric IDs to the values returned by `inspect project` (12 and 19 are only the Day 46 example):
    ```bash
    MAIN_ID=12
@@ -80,5 +80,6 @@ Pass when the MP4 is H.264 with AAC audio, dimensions match the intended sequenc
 - An export that lists `offlineMedia` can contain placeholder frames; stop and relink media before delivery.
 - `loudnessLufs:-14` is explicit because H.264/YouTube presets may not normalize audio by themselves.
 - Do not overwrite a previous final MP4. Choose a new filename or ask before replacing it.
+- Never deliver or QC an MP4 whose timestamp predates the latest `.fcproj` edit (for example, after fixing subtitles or overlay cards in `Main 16x9` or `Short 9x16`); stale exports hide the latest changes.
 - Use FFmpeg for analysis and still extraction only; avoid re-encoding an already-final H.264 export unless the user requests it.
 - A local file under `G:/My Drive/` proves it exists in the mounted Drive folder; it does not by itself prove Google Drive has finished syncing it online.

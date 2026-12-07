@@ -13,6 +13,8 @@
 | 5 | [[skills/filmcraft-workflow-edit\|filmcraft-workflow-edit]] | `skills/filmcraft-workflow-edit/` | ✅ มี SKILL.md + หน้า wiki | ตัดคลิป 16:9 / 9:16 ให้น่าดู: ฮุค ซูมเข้า ทรานซิชัน เลย์เอาต์แนวตั้ง BGM ducking (สคริปต์ `fc_cutplan.py`) |
 | 6 | [[skills/filmcraft-render-video\|filmcraft-render-video]] | `skills/filmcraft-render-video/` | ✅ มี SKILL.md + หน้า wiki | Export MP4 จาก sequence ที่มีอยู่ พร้อมฝังซับ ทำ SRT sidecar และตรวจเสียง/เฟรม |
 | 7 | [[skills/katy404-series-workflow\|katy404-series-workflow]] | `skills/katy404-series-workflow/` | ✅ มี SKILL.md + หน้า wiki | ตัดคลิป Katy404 รายวันตามมาตรฐาน Day 46 (`build_fc_day.py`), ปิดงานด้วย `closeout_qc.py` และสรุปงานทั้งโปรเจกต์ภาษาไทย |
+| 8 | [[skills/filmcraft-overlay-cards\|filmcraft-overlay-cards]] | `skills/filmcraft-overlay-cards/` | ✅ มี SKILL.md + หน้า wiki | วางการ์ดภาพประกอบสีกรมท่าขอบ cyan/violet กลางจอ (~29%, dissolve 8 เฟรม) ตรงคำพูดทั้ง 16:9 และ 9:16 |
+| 9 | [[skills/filmcraft-project-export\|filmcraft-project-export]] | `skills/filmcraft-project-export/` | ✅ มี SKILL.md + หน้า wiki | งานชุดหลายคลิปในโปรเจกต์เดียว (16:9 + 9:16 ต่อคลิป): สร้าง ใส่ซับ ตั้งเวลาการ์ด export และปิดงานด้วย `batch_closeout_check.py` + สรุปภาษาไทย |
 
 > ถอดเสียงไทยเป็นซับ: ใช้ Descript MCP เท่านั้น
 

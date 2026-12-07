@@ -70,6 +70,8 @@ Useful CLI commands:
 
 - Use absolute paths everywhere. Quote paths that contain spaces or Thai characters.
 - Never overwrite source footage. Write a new project, export, or frame to a new path; overwrite only when the user asks.
+- Back up the `.fcproj` into `_backup\` inside the job folder (or `C:\Users\pc-server\OpenBot\Shared\filmcraft\projects\backup\` when using Shared) before every edit batch.
+- Never treat existing MP4s as current after editing subtitles, overlay cards, or layout: re-export every modified sequence before final QC.
 - **Keep job assets in the footage folder:** When an editing job is given from a source footage folder (for example on `G:\My Drive\...` or a specific clip folder), store all related files for that job—`.fcproj` project files, overlay/reference images (รูปภาพประกอบ), `.jsonl` scripts, subtitles, and exports—in that **same footage folder** (or its subfolders if requested), rather than splitting them into `OpenBot\Shared\filmcraft\projects\`. Use `C:\Users\pc-server\OpenBot\Shared\filmcraft\` only when no job footage folder is specified.
 - Before you create a project, check whether one already exists at that path. Use the existing project and do not create a duplicate.
 - Keep one main project file per job. Agents run at the same time, so do not save edits to a project that another agent is editing.
@@ -79,7 +81,7 @@ Useful CLI commands:
 
 ## Project format (one project, two sequences)
 
-- One clip = **one `.fcproj` only**, holding two sequences:
+- One clip (or one multi-clip batch/date, e.g. 10 clips = 20 sequences) = **one `.fcproj` only**, holding a pair of sequences per clip:
   - `Main 16x9` — 1920×1080, 60 fps, preset "YouTube 1080p Full HD"
   - `Short 9x16` — 1080×1920, 60 fps, preset "YouTube Shorts 1080×1920"
 - Do not create separate landscape and portrait projects. Do not make 1:1 square sequences.
@@ -91,7 +93,7 @@ Useful CLI commands:
 | Agent | Role |
 |---|---|
 | claude | lead: brief, assign work, final QC before delivery (aspect ratio, frames, subtitles, −14 LUFS, offline media) |
-| hermes | landscape edit: sequence `Main 16x9` |
+| hermes | landscape edit: sequence `Main 16x9` and overlay reference cards (mirrored to `Short 9x16` timings) |
 | Antigavity | portrait edit: sequence `Short 9x16` |
 | chatgpt | Thai subtitles and titles (Descript MCP → SRT → import into both sequences) |
 | opencode | build the project, `.jsonl` scripts, import footage, export MP4 of both sequences |

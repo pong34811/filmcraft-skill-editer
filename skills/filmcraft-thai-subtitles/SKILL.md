@@ -1,7 +1,7 @@
 ---
 name: filmcraft-thai-subtitles
 description: Use when making Thai subs for FilmCraft, SRT to captions.
-version: 0.0.3
+version: 0.0.4
 ---
 
 # FilmCraft Thai Subtitles
@@ -44,15 +44,16 @@ P="<footage_dir>/<job>.fcproj"   # fall back to Shared/filmcraft/projects/<job>.
 2. Split long cues into short one-line cues.
    - Keep each new cue inside its original cue's span. Use Descript word/phrase timings when available; if the SRT has only coarse segment times, align boundaries by listening against the source audio. Never split timing evenly or in proportion to text length, and never extend past the parent start/end.
    - For the current channel workflow, both 16:9 and 9:16: at most 14 Thai characters and about 1.5 s per cue where the speech allows.
-   - Avoid cues shorter than 0.5 s: merge a tiny piece into its neighbour instead of flashing it.
+   - Avoid cues shorter than 0.5 s: merge a tiny piece into its neighbour instead of flashing it (`caption_lint.py` enforces `--min-seconds 0.5` by default).
    - "Short" means one line per cue. Never meet the limit by wrapping a long cue onto two lines; that is not a split.
+   - Never start a cue or line with `ๆ` (Mai Yamok) or a Thai combining/trailing mark; keep `ๆ` attached to the word before it.
    - Descript gives no word times. To get them, cut the audio at real pauses (`silencedetect` ~ -26 dB, 0.07 s; merge pieces under 0.2 s), join the pieces with 2 s of silence between them, and transcribe that file in Descript. Each piece then has known text and its own start/end. Where a cue must split inside one piece, cut at a deep energy dip (a stop consonant such as ก/ด/ต/ค/ป), not at a computed fraction.
-   - After splitting, check that the joined cue text equals the Descript text with whitespace removed. Lint with `caption_lint.py --max-chars 14` (it counts every code point, including tone and vowel marks).
+   - After splitting, check that the joined cue text equals the Descript text with whitespace removed. Lint with `caption_lint.py --max-chars 14 --min-seconds 0.5` (it counts every code point, including tone and vowel marks).
 3. Proofread the text against the audio, then run the lint, which must print `0 problem(s)`:
    ```bash
    python $K/caption_lint.py "$W/<job>.srt"
    ```
-   Check names, numbers, and rude words that ASR often mangles; ASR text is a draft until someone listens to it.
+   Check game terms, champion names, numbers, and rude words that ASR often mangles (for example `Chain` vs `Shen`, `Timo` vs `Teemo`, `Mortikaiser` vs `Mordekaiser`, `Devia`). Flag any unconfirmed cue or proper noun for a listen-through against the source audio before burn-in export; ASR text is a draft until someone listens to it.
 4. Import and style the captions. First check whether FilmCraft has the project open:
    ```bash
    python $K/filmcraft_control.py status
@@ -115,6 +116,7 @@ After a burn-in export, check one video frame of the output the same way.
 - **`setText` and `setStyle` print `null` when they succeed.** Confirm with `captions.list`.
 - **The live app needs a token on both sides.** `filmcraft.exe --control 9876` serves the port only when env `FILMCRAFT_CONTROL_TOKEN` (64 hex) is set. `filmcraft-cli --bridge 127.0.0.1:9876` must send the same token. `filmcraft_control.py` keeps the token in `%LOCALAPPDATA%\hermes\filmcraft-control-token`. A double-clicked app has no control port, and v0.21.0 has no menu item for importing captions.
 - **`filmcraft-mcp-server` v1.1.6 live mode sets no token**, so `run_commands live=true` cannot connect to FilmCraft 0.21.0. Use the scripts here instead.
-- **Descript text is a draft.** It mangles names and numbers and can drop words; never deliver it without a listen-through.
+- **Descript text is a draft.** It mangles English champion/game names (e.g. `Chain` for `Shen`) and numbers and can drop words; flag uncertain terms and listen through before burn-in export.
+- **Short cues (< 0.5 s) and leading `ๆ`:** Flashing sub-0.5 s cues or splitting `ๆ` onto a new cue/line hurts readability; `caption_lint.py` checks both automatically.
 - **If the Descript tools are missing or fail with a sign-in error**, test the `descript` MCP server and ask the user to sign in; do not fall back to another ASR.
 - **An open FilmCraft window keeps the version it loaded.** Saving a `.fcproj` from outside does not reload the app; close it without saving (or use Revert) and reopen before checking subtitles.

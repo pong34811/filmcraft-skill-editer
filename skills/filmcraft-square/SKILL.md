@@ -1,12 +1,12 @@
 ---
 name: filmcraft-square
 description: Use when making 16:9 or 9:16 VTuber zoom or square boxes.
-version: 0.2.0
+version: 0.3.0
 ---
 
 # FilmCraft Square (16:9 & 9:16 VTuber Zoom)
 
-Build **16:9** (`1920×1080`) or **9:16** (`1080×1920`) sequences headlessly with `filmcraft-cli.exe` (v0.21.0), add Zoom Focus VTuber cuts on punchline/hook beats, add optional square box overlays, and export MP4s. Only `16:9` and `9:16` are used—do not create `1:1` or other aspect ratios. Create the `.fcproj` first with `filmcraft-project`.
+Build **16:9** (`1920×1080`) or **9:16** (`1080×1920`) sequences with `filmcraft-cli.exe` (v0.21.0) via the live app control bridge (`--bridge 127.0.0.1:9876`)—or headlessly only when the app is closed—add Zoom Focus VTuber cuts or 2-layer vertical framing, add optional square box overlays, and export MP4s. Only `16:9` and `9:16` are used—do not create `1:1` or other aspect ratios. Create the `.fcproj` first with `filmcraft-project`.
 
 ## When to use
 
@@ -15,6 +15,16 @@ Build **16:9** (`1920×1080`) or **9:16** (`1080×1920`) sequences headlessly wi
 - Adding dynamic `VTuber Zoom` / `VTuber Full` reaction cuts over gameplay (`katy404_day46` style).
 
 ## Steps
+
+0. **Edit live in the open app, so the user can watch.** Do not edit the `.fcproj` headlessly while the user is waiting. Start the app with its control channel, open the project, and send every edit with `--bridge` (finish each script with `{"id":"file.save","params":{}}`):
+   ```bash
+   # FILMCRAFT_CONTROL_TOKEN (64 hex) must be the same for the app and the CLI; it is set in the user environment
+   powershell -NoProfile -Command "Start-Process 'C:\Program Files\FilmCraft\filmcraft.exe' -ArgumentList '--control','9876'"
+   # open.jsonl: {"id":"file.open","params":{"path":"<p>.fcproj"}}
+   "C:/Program Files/FilmCraft/filmcraft-cli.exe" run open.jsonl --bridge 127.0.0.1:9876 --compact
+   "C:/Program Files/FilmCraft/filmcraft-cli.exe" run <edits>.jsonl --bridge 127.0.0.1:9876 --compact
+   ```
+   If the app is already open without `--control` (port 9876 not listening), close it and start it again with `--control`. For the command examples below, replace `--project "<p>.fcproj" --save` with `--bridge 127.0.0.1:9876` (followed by `file.save`) whenever the live app is open; use headless `--project … --save` only for `inspect`, `render`, and `export` of a saved file, or when the app is closed.
 
 1. Read project item ids and source dimensions:
    ```bash
@@ -46,7 +56,14 @@ Build **16:9** (`1920×1080`) or **9:16** (`1080×1920`) sequences headlessly wi
        "C:/Program Files/FilmCraft/filmcraft-cli.exe" exec effects.setParam '{"clip":<vtuber_clip>,"effect":"motion","param":"position","value":[384.0,216.0]}' --project "<p>.fcproj" --save --compact
        ```
 
-   - **Mode B — Vertical `9:16` (`1080×1920`):**
+   - **Mode B (standard, user-approved) — two layers only: game top, VTuber bottom.** No blur fill, no third background layer.
+     - Top pane `y 0–1056`: the game clip at `scale 97.7778`, `position [540, 528]` (a 1920×1080 source shows a center window ~1080 px wide; shift `position.x` per clip so the action stays in frame).
+     - Bottom pane `y 1056–1920` (1080×864): the same source on its own track, `rounded_crop` to a source window with the pane aspect (1.25:1) around the baked-in avatar, `radius 0`, `motion.anchor` = window center, `scale = 1080 / windowWidth × 100`, `position [540, 1488]`. Katy404 (avatar bottom-right of 1920×1080): window `x 1270–1920, y 560–1080` → crop `left 66.146, top 51.852, right 0, bottom 0`, anchor `[1595, 820]`, scale `166.1538`.
+     - Leave headroom above the hair; check a few frames per source (the avatar sways) before fixing the window.
+     - Script: `python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-square/scripts/vertical_two_pane.py" plan|apply --seqs <ids> [--window x0,y0,x1,y1]` (live bridge; deletes any `gaussian_blur` fill clip, preserves `.png`/`.jpg` overlay card items, sets crop/motion, then run `exec file.save '{}' --bridge 127.0.0.1:9876`).
+     - The avatar is baked into the game capture, so the bottom pane still shows game pixels behind it (e.g. minimap/HUD at the right edge). Only a separate VTuber source or a solid backdrop removes them; say so instead of adding a blur.
+     - QC: render 2 frames per timeline from the saved project; the bottom pane must be avatar at full width with 0 black edge rows/columns.
+   - **Mode B (older crop variant):**
      - `V1` (`Game Top`): `scale: 85.7143`, `position: [600.0, 462.8571]`, `crop: {left: 22.65625, right: 28.125, top: 12.5, bottom: 9.7222}`.
      - `V2` (`VTuber Bottom` — split-screen bottom): `scale: 148.0`, `position: [-740.2, 854.4]`, `crop.top: 54.955`.
      - `V3` (`VTuber Full` — top track, hook/punchline/reaction beats only, no crop):
@@ -84,3 +101,6 @@ The check passes when `ffprobe` shows `width=1920|height=1080` (`16:9`) or `widt
 - `exec` without `--save` writes nothing to disk.
 - `graphics.set` and `sequence.open` print `null` when they succeed; confirm with `graphics.list` or a rendered frame.
 - A new rectangle is red with no stroke by default.
+- **Punch-in without keyframes:** `timeline.razor {"time":ticks,"track":"V1"}` at the zoom start and end (razor on V1 leaves A1 whole), then on the middle clip set `motion.scale 150` and `position [480,270]`. That crops the bottom-right quadrant (where the Katy404 avatar sits) with no black edges. Ticks: 254016000000 per second.
+- **Clip gain runs after clip effects.** A `hard_limiter` on a clip does not stop peaks that its `gainDb` adds. Put the limiter on the mix bus instead: `mixer.addInsert {"strip":"Mix","effect":"hard_limiter","postFader":true}`, then `mixer.setInsert {"strip":"Mix","slot":0,"params":{"max":-1.5}}`. Check the export with `ffmpeg -af ebur128=peak=true` (target about −14 LUFS, true peak ≤ −1 dBFS).
+- **A copied `.fcproj` goes offline** when it sits in another folder (media paths are relative to the project). Test edits on a copy in the same folder, or expect `MEDIA NOT FOUND` in renders.
