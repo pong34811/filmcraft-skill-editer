@@ -1,6 +1,7 @@
 ---
 name: filmcraft-project
 description: Use when starting a FilmCraft job, create the .fcproj.
+version: 0.0.2
 ---
 
 # FilmCraft Project Setup
@@ -10,24 +11,24 @@ Create a new `.fcproj` headlessly with `filmcraft-cli.exe` (v0.21.0): a Footage 
 ## When to use
 
 - "สร้างโปรเจคใหม่ใน FilmCraft" / "เปิดงานใหม่" / start a new clip job.
-- Set up the 16:9 project (hermes) and the 9:16 project (Antigavity) for a team job.
+- Set up a single `.fcproj` with both `Main 16x9` (hermes) and `Short 9x16` (Antigavity) sequences for a team job.
 - Keep a `.jsonl` record of how a project was built.
 
 ## Steps
 
-1. Check for an existing project in `C:\Users\pc-server\OpenBot\Shared\filmcraft\projects\` (`*.fcproj`). If the job's file exists, reuse it with `--project "<p>" --save`. Do not create a second one.
+1. Check the **source footage folder** (`<footage_dir>`) first for an existing `*.fcproj` (fall back to `C:\Users\pc-server\OpenBot\Shared\filmcraft\projects\` only if the job has no dedicated footage folder). If the job's `.fcproj` exists, reuse it with `--project "<p>" --save`. Do not create a second one.
 2. Probe the source read-only and note resolution and fps (use 60 fps for Katy404 OBS footage):
    ```bash
    "/c/Program Files/FilmCraft/filmcraft-cli.exe" probe "C:/Users/pc-server/OpenBot/Shared/filmcraft/input/<source>.mp4"
    ```
-3. Create the project with the helper script. Exit 0 means it was created and verified, 3 means the project already exists, and 1 means the CLI failed. The script also writes `<job>_setup.jsonl` next to the project.
+3. Create the project **in the same folder as the source footage** (`<footage_dir>`) using the helper script. Exit 0 means it was created and verified, 3 means the project already exists, and 1 means the CLI failed. The script also writes `<job>_setup.jsonl` next to the project.
    ```bash
    python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-project/scripts/new_filmcraft_project.py" \
-     --project "C:/Users/pc-server/OpenBot/Shared/filmcraft/projects/<job>_16x9.fcproj" \
-     --media "C:/Users/pc-server/OpenBot/Shared/filmcraft/input/<source>.mp4" \
-     --format 16x9 --fps 60
+     --project "<footage_dir>/<job>.fcproj" \
+     --media "<footage_dir>/<source>.mp4" \
+     --format both --fps 60
    ```
-   For a team job, run it again with `--format 9x16` into `<job>_9x16.fcproj`, so each editor owns one file. Use `--format both` for a single-editor job.
+   Always use one `.fcproj` with both sequences (`Main 16x9` and `Short 9x16`); editors take turns (`Main 16x9` first, and start `Short 9x16` only when the user orders it) rather than splitting into two project files.
 4. Or create the project by hand. Write a `.jsonl` file with one `{"id","params"}` per line (`#` comments are allowed), then run it. Every output line must show `"ok":true`.
    ```bash
    "/c/Program Files/FilmCraft/filmcraft-cli.exe" run "<setup>.jsonl" --save-as "<new>.fcproj" --compact

@@ -83,6 +83,7 @@ Useful CLI commands:
   - `Main 16x9` — 1920×1080, 60 fps, preset "YouTube 1080p Full HD"
   - `Short 9x16` — 1080×1920, 60 fps, preset "YouTube Shorts 1080×1920"
 - Do not create separate landscape and portrait projects. Do not make 1:1 square sequences.
+- Edit sequentially in one `.fcproj`: complete `Main 16x9` first, wait for the user to order `Short 9x16` before starting the vertical edit, then import Thai subtitles into the completed sequence(s).
 - Thai subtitles in both sequences: font Mitr Bold, size **56**, one line per cue, ≤14 Thai characters (rules in `filmcraft-thai-subtitles`).
 
 ## Team roles (channel filmcraft-edite, updated 2026-12-06)
@@ -97,6 +98,7 @@ Useful CLI commands:
 
 - Edit only your own sequence. Back up the project before you change it.
 - Do not save headlessly over a project that is open in the FilmCraft app.
+- After the final edit or subtitle change and final MP4 export, `claude` (or an independent reviewer) must run final QC on the delivered MP4s—exporter self-checks do not count as final QC.
 
 The shared work folder is `C:\Users\pc-server\OpenBot\Shared\filmcraft\`, with the subfolders `input`, `projects`, `scripts`, `subs`, `exports\16x9`, `exports\9x16`, and `qc`.
 

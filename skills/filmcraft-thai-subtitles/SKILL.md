@@ -1,7 +1,7 @@
 ---
 name: filmcraft-thai-subtitles
 description: Use when making Thai subs for FilmCraft, SRT to captions.
-version: 0.0.2
+version: 0.0.3
 ---
 
 # FilmCraft Thai Subtitles
@@ -35,7 +35,7 @@ Set these once per shell:
 F="/c/Program Files/FilmCraft/filmcraft-cli.exe"
 K=C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-thai-subtitles/scripts
 W=C:/Users/pc-server/OpenBot/Shared/filmcraft/subs
-P="C:/Users/pc-server/OpenBot/Shared/filmcraft/projects/<job>_16x9.fcproj"
+P="<footage_dir>/<job>.fcproj"   # fall back to Shared/filmcraft/projects/<job>.fcproj if no footage folder
 ```
 
 1. Get the Thai SRT from Descript and save it as `$W/<job>.srt`.
@@ -99,7 +99,7 @@ P="C:/Users/pc-server/OpenBot/Shared/filmcraft/projects/<job>_16x9.fcproj"
 The check passes when:
 - there is exactly one `TH Subs` track with `language th` and `style.font Mitr`;
 - its caption count equals the SRT cue count;
-- the rendered frame shows the Thai text fully inside the frame, not over the face or eyes, with tone and vowel marks intact.
+- the rendered frame shows the Thai text fully inside the frame, not over the avatar's face/eyes or the game HUD (heart bar / hotbar in `Short 9x16`), with tone and vowel marks intact.
 
 After a burn-in export, check one video frame of the output the same way.
 
@@ -107,6 +107,7 @@ After a burn-in export, check one video frame of the output the same way.
 
 - **Captions do not wrap automatically.** A long cue can run off the frame; split it instead of shrinking the font. The channel limit is 14 Thai characters per line in both formats.
 - **`size` scales with frame height.** The current channel standard is Mitr Bold size `56` for both 16:9 and 9:16. Do not use the retired `64` / `72` size defaults. Current margins (`0.19` / `0.45`) are sequence-layout values; verify the rendered frame after changing them.
+- **Vertical `0.45` margin sits near the game-to-avatar boundary.** In `Short 9x16` stacked layouts, inspect a dense-HUD frame (e.g., heart/item bar at the bottom of the game band); if captions clip the HUD, adjust `margin` slightly (e.g., `0.42`–`0.44`) and re-verify.
 - **Re-running `captions.import` adds a second track** with a new id instead of replacing the old one. Delete the old track first (`--replace` does this).
 - **`captions.import` writes to the active sequence.** Open the correct sequence first.
 - **Do not duplicate sequences when adding subtitles.** Adding captions with `captions.import` (or `import_srt_filmcraft.py --sequence <id>`) attaches a `C1` track directly to the existing sequence. Creating a new sequence or importing a burned-in export back into the project turns 12 sequences into 24 items.

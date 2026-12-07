@@ -26,8 +26,9 @@ from pathlib import Path
 
 CLI = os.environ.get("FILMCRAFT_CLI", r"C:\Program Files\FilmCraft\filmcraft-cli.exe")
 TOKEN_FILE = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "hermes" / "filmcraft-control-token"
-# Verified on filmcraft-cli 0.21.0 with Mitr Bold (render + burn-in checked).
-STYLE = {"16x9": {"size": 64, "margin": 0.08}, "9x16": {"size": 72, "margin": 0.22}}
+# Current shared-project style, read back from katy404_day46.fcproj:
+# Mitr Bold size 56 in both formats; margins are tuned per sequence layout.
+STYLE = {"16x9": {"size": 56, "margin": 0.19}, "9x16": {"size": 56, "margin": 0.45}}
 
 
 class Target:
@@ -75,8 +76,10 @@ def main():
     ap.add_argument("--no-save", action="store_true")
     ap.add_argument("--font", default="Mitr")
     ap.add_argument("--font-style", default="Bold")
-    ap.add_argument("--size", type=float)
-    ap.add_argument("--margin", type=float)
+    ap.add_argument("--size", type=float,
+                    help="override text size; channel default is 56 in both formats")
+    ap.add_argument("--margin", type=float,
+                    help="override margin; channel defaults are 0.19 (16x9) and 0.45 (9x16)")
     a = ap.parse_args()
 
     srt = str(Path(a.srt).resolve())

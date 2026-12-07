@@ -1,0 +1,12 @@
+{
+  "project": "C:/Users/pc-server/OpenBot/Shared/filmcraft/projects/<job>_9x16.fcproj",
+  "sequence": {"name": "Short 9x16 v1", "width": 1080, "height": 1920, "fps": 60},
+  "source": {"item": 1, "width": 1920, "height": 1080},
+  "layout": "stack",
+  "stack": {"game_y": 620, "avatar_crop": {"left": 65, "top": 45}, "avatar_scale": 150, "avatar_y": 1420, "blur": 60},
+  "segments": [
+    {"in": 0.0, "out": 3.0},
+    {"in": 5.0, "out": 8.0, "punch": 1.06, "transition": "cross_zoom"}
+  ],
+  "hook": {"text": "ฮุคเปิดคลิป", "seconds": 2.5, "size": 90}
+}

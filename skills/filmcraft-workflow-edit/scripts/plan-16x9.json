@@ -1,0 +1,12 @@
+{
+  "project": "C:/Users/pc-server/OpenBot/Shared/filmcraft/projects/<job>_16x9.fcproj",
+  "sequence": {"name": "Edit 16x9 v1", "width": 1920, "height": 1080, "fps": 60},
+  "source": {"item": 1, "width": 1920, "height": 1080},
+  "layout": "full",
+  "segments": [
+    {"in": 0.0, "out": 3.0},
+    {"in": 5.0, "out": 8.0, "punch": 1.2, "focus": [1500, 400]},
+    {"in": 10.0, "out": 13.0, "transition": "whip", "transition_frames": 10}
+  ],
+  "hook": {"text": "ฮุคเปิดคลิป", "seconds": 2.5}
+}
