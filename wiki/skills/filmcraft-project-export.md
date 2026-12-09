@@ -14,7 +14,7 @@
 ## ไฟล์ที่เกี่ยวข้อง
 
 - **Skill หลัก:** [SKILL.md](../../skills/filmcraft-project-export/SKILL.md)
-- **ตัวอย่างจริง Katy404 5-12-2026 (10 คลิป / 20 Timeline):** [batch-closeout-katy404-2026-12-05.md](../../skills/filmcraft-project-export/references/batch-closeout-katy404-2026-12-05.md)
+- **มาตรฐานปิดงานแบบหลายคลิป (สถานะเป้าหมาย + รายการตรวจสิ่งที่ยังเปิดอยู่):** [batch-closeout-standard.md](../../skills/filmcraft-project-export/references/batch-closeout-standard.md)
 - **สคริปต์ปิดงาน:** [batch_closeout_check.py](../../skills/filmcraft-project-export/scripts/batch_closeout_check.py)
 
 ## เชื่อมโยง

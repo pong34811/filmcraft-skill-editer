@@ -1,7 +1,7 @@
 ---
 name: filmcraft-project-export
 description: Use when building/editing/exporting FilmCraft batch jobs.
-version: 0.5.0
+version: 0.5.2
 author: Hermes
 license: MIT
 metadata:
@@ -82,7 +82,7 @@ After saving, if the user reports the app still shows old timelines, compare the
 
 ## Batch close-out and Thai summary
 
-Use after the last edit of a multi-clip batch, or when asked "สรุปงานตัดต่อ <ช่อง> (<วันที่>)". The target state and a real open-item list are in `references/batch-closeout-katy404-2026-12-05.md` (10 clips / 20 timelines).
+Use after the last edit of a multi-clip batch, or when asked "สรุปงานตัดต่อ <ช่อง> (<วันที่>)". The target state and the open-item checklist are in `references/batch-closeout-standard.md`.
 
 1. Read back the live project: `inspect project --bridge 127.0.0.1:9876` → 2×N sequences, `dirty:false`. Per sequence, `sequence.open` then `captions.list` → exactly one `TH Subs` track, Mitr Bold 56, margin 0.19 / 0.45, the same cue count in both aspects of a clip.
 2. Count V2 cards per timeline in both aspects. A 9:16 timeline carries the same cards at the same times as its 16:9 twin. Flag a clip that uses the same image twice.
@@ -112,15 +112,18 @@ Use after the last edit of a multi-clip batch, or when asked "สรุปงา
 - After a subtitle import: `sequence.open` each target sequence, `captions.list` its `TH Subs` track, and confirm the cue count equals the SRT and the style is size 56 with the 0.19/0.45 margin. Render one frame per layout and check the text is inside the frame and not over the HUD/VTuber.
 
 ## Pitfalls
-- MP4s in `exports/` are not proof the delivery is current. Exports made before the last subtitle or card fix are stale (Katy404 5-12: all 10 16:9 files were from the night before). Compare the MP4 time with the project save time.
+- MP4s in `exports/` do not prove the delivery is current. An export older than the last subtitle or card fix is stale, because exports are snapshots of the timeline at render time. Compare each MP4's time with the project save time.
 - Descript turns LoL champion names into English look-alikes ("Chain" for Shen). It also splits "ๆ" onto a new cue. Fix both before import; leave unsure names (Timo, Devia, Mortikaiser) on the listen list.
 - The user's centered, ~29%-wide card can cover the scoreboard. That follows the user's reference image, so report it and do not move the card.
 - 9:16 two-pane layout (game top 1056 px, VTuber bottom 1080×864, no blur) is the channel standard: repo skill `filmcraft-square` Mode B. With a baked-in avatar, the bottom pane still shows game behind the VTuber; report it as a source limit.
+- This skill folder is a junction into `D:\filmcraft-skill-editer\skills\filmcraft-project-export` (the repo is the source of truth). Edits made with `skill_manage` land in the repo, so also update `wiki/index.md` when the skill's scope changes, and commit only when asked.
 - The 9:16 preset is spelled `YouTube Shorts 1080×1920` with the multiplication sign; `1080x1920` fails with "no export preset named". The 16:9 preset is `YouTube 1080p Full HD`.
 - `inspect sequence` has no id argument — it always shows the active sequence. Open the sequence first; `sequence.open` without `--save` does not persist for the next CLI process.
 - `--save-as` overwrites an existing `.fcproj` without asking; check `exists` first.
 - The Project panel item count mixes `Movie` and `Sequence`; count by `type` in `inspect project` before deleting or reporting.
 - `timeline.place` adds the linked video and audio; the audio track is not empty just because you placed V1.
+- When trimming the head of a linked V1/A1 clip, `timeline.trim` with `mode:"regular"` advances the clip on the sequence and leaves a gap. After a regular in-trim, move the linked pair back to frame 0 with `timeline.move` (`linked:true`, `insert:false`), then inspect both tracks' `startFrame`, `sourceIn`, and `sourceOut`; otherwise a zoom overlay may hide the gap at the opening while the audio still starts late.
+- After `file.exportMedia`, run `check.py <output> --platform youtube --content`; `loudnessLufs` can satisfy LUFS while true peak still exceeds −1 dBTP. If that row fails, lower `loudnessLufs` (e.g. by 1 dB) or normalize to TP −1 into a new output, then run the check again.
 - Do not assume the full clip is correctly framed in 9:16: a placed 16:9 clip is letterboxed; the vertical timeline still needs its own reframe/framing pass.
 - Software encode is slow; a 3 s QC at ~14 s does not mean a 100 s export is 14 s. Measure on a real length or run detached. With burned-in captions, expect ~3–5 min per 1 min of 1080p60.
 - Before running any script in a shared job folder, read it: another agent may already have written a file with the same name (e.g. an export loop that also exports 9:16). Name your own scripts with an agent prefix.
