@@ -16,7 +16,7 @@
 | 8 | [[skills/filmcraft-overlay-cards\|filmcraft-overlay-cards]] | `skills/filmcraft-overlay-cards/` | ✅ มี SKILL.md + หน้า wiki | วางการ์ดภาพประกอบสีกรมท่าขอบ cyan/violet กลางจอ (~29%, dissolve 8 เฟรม) ตรงคำพูดทั้ง 16:9 และ 9:16 |
 | 9 | [[skills/filmcraft-project-export\|filmcraft-project-export]] | `skills/filmcraft-project-export/` | ✅ มี SKILL.md + หน้า wiki | งานชุดหลายคลิปในโปรเจกต์เดียว (16:9 + 9:16 ต่อคลิป): สร้าง ใส่ซับ ตั้งเวลาการ์ด export และปิดงานด้วย `batch_closeout_check.py` + สรุปภาษาไทย |
 | 10 | [[skills/youtube-downloader\|youtube-downloader]] | `skills/youtube-downloader/` | ✅ มี SKILL.md + หน้า wiki | โหลดวิดีโอ/เพลย์ลิสต์ YouTube ด้วย `yt-dlp` พักไฟล์ที่ `D:` แล้วคัดลอกลง `G:` พร้อมตรวจ SHA-256 + ความยาว (`stage_copy_verify.py`) |
-| 11 | [[skills/filmcraft-stream-highlights\|filmcraft-stream-highlights]] | `skills/filmcraft-stream-highlights/` | ✅ มี SKILL.md | ทำรายการฟุตเทจไลฟ์ยาว หาช่วงน่าสนใจ 30 วิ–3 นาที (เล่นเกม/สนุก/meme) แล้วสร้าง 1 sequence ต่อคลิปใน `.fcproj` เดียว (`fc_highlight_timelines.py`) |
+| 11 | [[skills/filmcraft-stream-highlights\|filmcraft-stream-highlights]] | `skills/filmcraft-stream-highlights/` | ✅ มี SKILL.md | ทำรายการฟุตเทจไลฟ์ยาว หาช่วงน่าสนใจ 30 วิ–3 นาที (เล่นเกม/สนุก/meme) แล้วสร้าง 1 sequence ต่อคลิปใน `.fcproj` เดียว (`fc_highlight_timelines.py`) · โปรไฟล์เกม/หัวข้อ (Goose Goose Duck, Backrooms, PEAK, R.E.P.O., FREE TALK) ใน `references/topics/` |
 | 12 | [[skills/ffmpeg-skill\|ffmpeg-skill]] | `skills/ffmpeg-skill/` | ✅ มี SKILL.md + หน้า wiki | (third-party, kajisho5) ชุดสคริปต์ FFmpeg 41 เครื่องมือ: probe, ตัด, ต่อ, ซับ, loudness, export และตรวจไฟล์ตามแพลตฟอร์ม (`check.py`) |
 
 > ถอดเสียงไทยเป็นซับ: ใช้ Descript MCP เท่านั้น
