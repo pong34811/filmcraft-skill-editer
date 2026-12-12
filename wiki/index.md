@@ -15,6 +15,7 @@
 | 7 | [[skills/katy404-series-workflow\|katy404-series-workflow]] | `skills/katy404-series-workflow/` | ✅ มี SKILL.md + หน้า wiki | ตัดคลิป Katy404 รายวันตามมาตรฐาน Day 46 / สไตล์ Day 47–48 (`build_fc_day.py`), ปิดงานด้วย `closeout_qc.py` และสรุปงานทั้งโปรเจกต์ภาษาไทย |
 | 8 | [[skills/filmcraft-overlay-cards\|filmcraft-overlay-cards]] | `skills/filmcraft-overlay-cards/` | ✅ มี SKILL.md + หน้า wiki | วางการ์ดภาพประกอบสีกรมท่าขอบ cyan/violet กลางจอ (~29%, dissolve 8 เฟรม) ตรงคำพูดทั้ง 16:9 และ 9:16 |
 | 9 | [[skills/filmcraft-project-export\|filmcraft-project-export]] | `skills/filmcraft-project-export/` | ✅ มี SKILL.md + หน้า wiki | งานชุดหลายคลิปในโปรเจกต์เดียว (16:9 + 9:16 ต่อคลิป): สร้าง ใส่ซับ ตั้งเวลาการ์ด export และปิดงานด้วย `batch_closeout_check.py` + สรุปภาษาไทย |
+| 10 | [[skills/youtube-downloader\|youtube-downloader]] | `skills/youtube-downloader/` | ✅ มี SKILL.md + หน้า wiki | โหลดวิดีโอ/เพลย์ลิสต์ YouTube ด้วย `yt-dlp` พักไฟล์ที่ `D:` แล้วคัดลอกลง `G:` พร้อมตรวจ SHA-256 + ความยาว (`stage_copy_verify.py`) |
 
 > ถอดเสียงไทยเป็นซับ: ใช้ Descript MCP เท่านั้น
 

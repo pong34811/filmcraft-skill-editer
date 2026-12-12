@@ -1,7 +1,7 @@
 ---
 name: filmcraft-project-export
 description: Use when building/editing/exporting FilmCraft batch jobs.
-version: 0.5.2
+version: 0.5.3
 author: Hermes
 license: MIT
 metadata:
@@ -28,7 +28,7 @@ Build one `.fcproj` for a whole batch — one `16:9` timeline and one `9:16` tim
 - Never overwrite source `.mov`/`.mp4`; write new project/export paths.
 - Back up the `.fcproj` before a bulk add, edit, or deletion (`_backup/<name>_before_<action>_<HHMMSS>.fcproj` in the job folder; use `_work/backup/` if that is the job's convention).
 - One writer per `.fcproj`. Before a write, confirm in the shared channel that no one else holds the project lock and announce the write turn. Check the live app's `dirty` and `revision` via `inspect project --bridge`; a stale `.fcproj.lock` file is not proof the app is idle. If another editor is active, do not create or run mutation scripts; finish read-only analysis and give the findings to the current writer. A save replaces the whole file and can discard the other editor's unsaved changes. Before executing any plan generated from a snapshot, re-check the project's current sequence contents; live saves can change clip IDs and timings.
-- Export uses the *active* sequence. Open the target sequence immediately before each export; `inspect sequence` with no id reports the active sequence, not a named one.
+- The `export` subcommand uses the *active* sequence: open the target immediately before it. `file.exportMedia` takes `"sequence": <item id>` and exports that sequence directly, so a two-line `run` JSONL (16:9 id, then 9:16 id, each with `burnCaptions`, `captionSidecar:"srt"`, `loudnessLufs:-14`, `wait:true`) exports both without `sequence.open`. Get the ids from `inspect project` (`"type":"Sequence"` entries, field `item`). `inspect sequence` with no id reports the active sequence, not a named one.
 - For subtitle-synced image refreshes, use the current SRT and current project readback; never execute a placement plan or JSONL generated from an older snapshot. Reuse imported cards unless the review identifies a missing or unsuitable asset.
 
 ## Retiming illustration cards to subtitles
@@ -44,7 +44,9 @@ Build one `.fcproj` for a whole batch — one `16:9` timeline and one `9:16` tim
 
 Use when the user asks for short one-line Thai subtitles from a Descript export, for both the 16:9 and 9:16 sequences of the same clip. Descript does not support Thai; the user has still chosen its output as the text source, so treat it as a noisy draft, not a final transcript. Do not switch to Whisper without explicit approval.
 
-1. Export one raw Descript SRT per clip into `subs/descript_mcp_raw/` (one file per clip, numbered to match the sequences). Keep the raw files untouched; every later edit works on a copy. Record each raw cue's start/end and text.
+1. Export one raw Descript SRT per clip into `subs/descript_mcp_raw/` (one file per clip, numbered to match the sequences). Keep the raw files untouched; every later edit works on a copy. Record each raw cue's start/end and text, and save the Descript project URL in a `.txt` next to the SRT.
+   - Fast path for a local file: extract the audio (`ffmpeg -i src.mp4 -vn -c:a copy src.m4a`, ~1–2 MB per minute), call Descript `import_media` with `project_name`, `add_media {"<name>.m4a": {content_type:"audio/mp4", file_size:<bytes>}}` and `add_compositions` referencing it, `curl -X PUT -H "Content-Type: application/octet-stream" --data-binary @src.m4a <upload_url>`, then `wait_for_job` and `export_transcript {project_id, format:"srt", include_speaker_labels:"off"}`. Import already transcribes, so `transcribe_audio_video` is not needed; a 70 s clip takes ~30 s versus uploading a multi-hundred-MB MP4.
+   - If one Descript MCP server name reports not connected, search the tool list for another Descript server instance (e.g. `mcp__editor_descript_*`) before declaring transcription blocked.
 2. Split each raw cue, not the whole clip. Tokenize Thai with `pythainlp.word_tokenize(..., engine="newmm")`; never split a Latin/game token (`Teemo`, `Anivia`, item/ability names). Hard-split at ≤14 Thai characters per line, one line only, no wrapping. Merge pieces only when the merged text is still ≤14 Thai characters and the join needs no space; never insert a Thai–Thai space. If a merge would exceed 14, keep the pieces separate even when the gap is <0.3 s.
 3. If the raw text has no phrase boundary or a pause-sync chunk is coarser than the raw cue (one chunk covering several cues, or no pause inside), split the raw cue at phrase/verb/clause boundaries and distribute inside that cue's start/end; do not wait for a pause that is not there and do not cut mid-word or mid-Latin-token. If there is genuinely no usable boundary, leave one cue and flag it for listening.
 4. Place the pieces inside the raw cue's own start/end, proportional to characters, then enforce: minimum 0.5 s and maximum 1.5 s per cue; no overlaps; no cue shorter than 0.5 s or longer than 1.5 s; first piece at the raw cue start and last at its end. A 7–10 s raw cue is normal for Descript; splitting it into several ≤14-char phrases is correct.
@@ -125,7 +127,7 @@ Use after the last edit of a multi-clip batch, or when asked "สรุปงา
 - When trimming the head of a linked V1/A1 clip, `timeline.trim` with `mode:"regular"` advances the clip on the sequence and leaves a gap. After a regular in-trim, move the linked pair back to frame 0 with `timeline.move` (`linked:true`, `insert:false`), then inspect both tracks' `startFrame`, `sourceIn`, and `sourceOut`; otherwise a zoom overlay may hide the gap at the opening while the audio still starts late.
 - After `file.exportMedia`, run `check.py <output> --platform youtube --content`; `loudnessLufs` can satisfy LUFS while true peak still exceeds −1 dBTP. If that row fails, lower `loudnessLufs` (e.g. by 1 dB) or normalize to TP −1 into a new output, then run the check again.
 - Do not assume the full clip is correctly framed in 9:16: a placed 16:9 clip is letterboxed; the vertical timeline still needs its own reframe/framing pass.
-- Software encode is slow; a 3 s QC at ~14 s does not mean a 100 s export is 14 s. Measure on a real length or run detached. With burned-in captions, expect ~3–5 min per 1 min of 1080p60.
+- Software encode is slow; a 3 s QC at ~14 s does not mean a 100 s export is 14 s. Measure on a real length or run detached. With burned-in captions and 2560×1440 60 fps sources plus zoom/crop layers, headless render can drop to ~5 fps (~10 min per 53 s file); run it in the background and check the log instead of blocking the tool call.
 - Before running any script in a shared job folder, read it: another agent may already have written a file with the same name (e.g. an export loop that also exports 9:16). Name your own scripts with an agent prefix.
 - A copy of the `.fcproj` in another folder renders `MEDIA NOT FOUND` (media paths are project-relative). Test on a copy in the same folder, or test structure only.
 - A project opened from `_backup` can report 77 missing media even though the originals are in the job folder; media paths resolve from the project's own folder. Copy it into the job folder before `file.open`, then re-open.

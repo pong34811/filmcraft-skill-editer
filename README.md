@@ -13,10 +13,11 @@
 | [`filmcraft-workflow-edit`](skills/filmcraft-workflow-edit/SKILL.md) | 0.1.0 | ตัดคลิปให้น่าดู: ฮุค ซูม ทรานซิชัน BGM |
 | [`filmcraft-thai-subtitles`](skills/filmcraft-thai-subtitles/SKILL.md) | 0.0.4 | ซับไทยจาก Descript MCP → SRT → แทร็ก `TH Subs` |
 | [`filmcraft-overlay-cards`](skills/filmcraft-overlay-cards/SKILL.md) | 0.0.1 | การ์ดภาพประกอบตรงคำพูด ทั้ง 16:9 และ 9:16 |
-| [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.5.2 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน |
+| [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.5.3 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน |
 | [`filmcraft-render-video`](skills/filmcraft-render-video/SKILL.md) | 0.0.4 | export MP4 และตรวจไฟล์ก่อนส่งมอบ |
 | [`filmcraft-mcp-setup`](skills/filmcraft-mcp-setup/SKILL.md) | 0.0.1 | ตั้งค่า FilmCraft MCP server และ control port |
-| [`katy404-series-workflow`](skills/katy404-series-workflow/SKILL.md) | 0.1.0 | ซีรีส์ Katy404 รายวัน: มาตรฐาน Day 46 และสไตล์ Day 47–48 |
+| [`katy404-series-workflow`](skills/katy404-series-workflow/SKILL.md) | 0.1.1 | ซีรีส์ Katy404 รายวัน: มาตรฐาน Day 46 และสไตล์ Day 47–48 |
+| [`youtube-downloader`](skills/youtube-downloader/SKILL.md) | 0.0.1 | โหลดคลิป/เพลย์ลิสต์ YouTube ลงโฟลเดอร์ฟุตเทจ พร้อมตรวจไฟล์ |
 
 ดูรายละเอียดภาษาไทยของแต่ละ skill ได้ที่ [`wiki/index.md`](wiki/index.md)
 

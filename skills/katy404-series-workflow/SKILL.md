@@ -1,7 +1,7 @@
 ---
 name: katy404-series-workflow
 description: Use when editing a Katy404 rice day, build to close-out.
-version: 0.1.0
+version: 0.1.1
 author: Hermes
 metadata:
   hermes:
@@ -76,4 +76,10 @@ A QC from before the last change (caption size, re-split, re-export) or the expo
 - Day 48: first Main shipped with no captions; Descript cues then led speech by 2–4 s; the Short MP4 came out truncated after an app timeout. `ffprobe` every MP4 (duration = sequence length) and render a caption frame before delivery.
 - Day 48 final true peak hit −0.3 dB (target ≤ −1); `closeout_qc.py` will flag it — report it, or re-export with headroom.
 - Using a local recogniser only for word onsets still breaks the Descript-only rule; disclose it in the summary.
+- Day 50: a teammate found no Descript transcribe tool and the `descript` MCP server showed "not connected"; another Descript MCP server instance (`editor_descript_*`) worked. Upload only the source audio (`ffmpeg -vn -c:a copy src.m4a`, ~1.6 MB) with `import_media` direct upload + `add_compositions`, PUT it, `wait_for_job`, then `export_transcript srt`: about 30 s total instead of uploading a 300 MB MP4.
+- Day 50 (69.8 s → 52.95 s, 20 segments, 65 cues): if the last zoom beat leaves < 1.5 s to the end, extend it to the end instead of adding a sub-second beat. FilmCraft headless export ran at ~5 fps (~10 min per 53 s file); launch it in the background.
+- Day 51: Descript `import_media` refused with "Insufficient media minutes" (account quota, not sign-in). Text then came from local faster_whisper (large-v3/large-v2/medium per speech chunk, `_work/asr_windows.py`), words where models disagree left uncaptioned, cue times split by code points inside silencedetect chunks (`_work/make_plan_day51.py` builds segments + SRT + beats + plan in one go). Disclose it and offer a Descript redo once minutes are topped up.
+- Day 51 OBS capture has no black window bars, so the HUD sits lower and margin 0.19 touches the armour/hearts row in 16:9 (worse on 1.2× zoom beats). Do not raise it (0.33 was rejected, next line). With `avatar_cx` 2145 the 9:16 bottom band showed hotbar icons at its left edge; 2185 clears them. Fix these live via the bridge (`scripts/katy404_day51_live_fix1.jsonl`), then render stills from a fresh `--copy`.
+- Day 51: the user rejected the 16:9 margin 0.33 ("ตำแหน่ง subtitle ผิด") and asked for the earlier position: keep 16:9 margin 0.19 even when it touches the HUD; report the overlap instead of moving captions.
+- Day 51: two MP4s that FilmCraft exported straight into `G:/My Drive/.../exports` vanished minutes later (`exportMedia` once reported `bytes: 0`). Export to a local scratch folder, then `cp` into `exports/` and compare MD5 after ~1 min.
 - Backup folder names use the Thai year (`25691209`); quote the real `_backup` listing, not a remembered name.
