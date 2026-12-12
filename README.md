@@ -18,7 +18,7 @@
 | [`filmcraft-mcp-setup`](skills/filmcraft-mcp-setup/SKILL.md) | 0.0.1 | ตั้งค่า FilmCraft MCP server และ control port |
 | [`katy404-series-workflow`](skills/katy404-series-workflow/SKILL.md) | 0.1.1 | ซีรีส์ Katy404 รายวัน: มาตรฐาน Day 46 และสไตล์ Day 47–48 |
 | [`youtube-downloader`](skills/youtube-downloader/SKILL.md) | 0.0.1 | โหลดคลิป/เพลย์ลิสต์ YouTube ลงโฟลเดอร์ฟุตเทจ พร้อมตรวจไฟล์ |
-| [`filmcraft-stream-highlights`](skills/filmcraft-stream-highlights/SKILL.md) | 0.2.0 | หาไฮไลต์ 30 วิ–3 นาทีจากไลฟ์ยาว แล้วสร้าง Timeline ต่อคลิป; โปรไฟล์เกม/หัวข้อใน `references/topics/` |
+| [`filmcraft-stream-highlights`](skills/filmcraft-stream-highlights/SKILL.md) | 0.2.1 | หาไฮไลต์ 30 วิ–3 นาทีจากไลฟ์ยาว แล้วสร้าง Timeline ต่อคลิป; โปรไฟล์เกม/หัวข้อใน `references/topics/` |
 | [`ffmpeg-skill`](skills/ffmpeg-skill/SKILL.md) | 4.40.16 | (third-party จาก kajisho5) แก้/ตรวจวิดีโอด้วย FFmpeg ในเครื่อง: probe, ตัด, ซับ, loudness, ตรวจไฟล์ก่อนส่ง |
 
 ดูรายละเอียดภาษาไทยของแต่ละ skill ได้ที่ [`wiki/index.md`](wiki/index.md)
