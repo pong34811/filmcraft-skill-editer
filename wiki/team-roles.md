@@ -7,6 +7,7 @@
 | Agent | บทบาท | รับผิดชอบ | ไฟล์/ส่วนที่แก้ได้ | Skill หลัก |
 |---|---|---|---|---|
 | **claude** (lead) | หัวหน้างาน + QC | รับบรีฟ แตกงาน สั่งงาน ตรวจรอบสุดท้ายก่อนส่ง | `qc\` รายงาน QC; ไม่แก้ sequence ของคนอื่น | ทุกตัว (อ่าน) |
+| **claude** (lead) | หาไฮไลต์จากไลฟ์ YouTube | โหลดไลฟ์ (`youtube-downloader`) → หาช่วงน่าสนใจ 30 วิ–3 นาที (เล่นเกม/สนุก/meme) → ตารางให้ผู้ใช้อนุมัติ → สร้าง 1 sequence ต่อคลิป | `D:\agent-seacrh-virus-cut\work\<channel>\<job>\`, `*-highlights.fcproj` ตอนสร้าง, ไฟล์โปรไฟล์เกม `references\topics\` | `youtube-downloader`, `filmcraft-stream-highlights` |
 | **opencode** | Project & Export | สร้าง `.fcproj` (2 sequence), เขียน `.jsonl`, import footage, export MP4 ทั้งสองแบบ | ไฟล์ `.fcproj` ตอนสร้าง, `scripts\`, `exports\16x9`, `exports\9x16` | `filmcraft-project` |
 | **Hermes** | ตัดต่อแนวนอน + การ์ดภาพประกอบ | ตัด/เรียง/ซูม VTuber ใน `Main 16x9` และวางการ์ดภาพประกอบ (sync เวลาเดียวกับ `Short 9x16`) | sequence `Main 16x9` และแทร็กการ์ดภาพประกอบ | `filmcraft-square`, `filmcraft-overlay-cards` |
 | **antigravity** | ตัดต่อแนวตั้ง | Reframe/ตัด Shorts ใน `Short 9x16` | sequence `Short 9x16` เท่านั้น | `filmcraft-square` |

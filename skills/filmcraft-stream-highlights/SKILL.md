@@ -1,7 +1,7 @@
 ---
 name: filmcraft-stream-highlights
 description: Use when clipping stream VOD highlights into FilmCraft.
-version: 0.2.1
+version: 0.2.2
 author: Hermes
 license: MIT
 platforms: [windows]
@@ -43,6 +43,7 @@ Invoke every stage through the `terminal` tool with `HIGHLIGHT_JOB` exported; lo
 - `filmcraft-cli probe <media> --compact` · `filmcraft-cli render --seconds S --out f.png --scale 0.25 --project <p>`
 
 ## Procedure
+0. **YouTube live source.** When the user gives a YouTube live/VOD URL instead of a folder, download it first with `youtube-downloader` (staging on `D:`, verified copy into `G:/My Drive/FilmCraft/<Channel>/<YYYY-MM>`), then use that folder below.
 1. **Inventory read-only.** List the footage folder with `search_files` (target=files, `*.mp4|*.mkv|*.mov`), then ffprobe each file (codec, w×h, fps, duration, size) from Python with list args — names contain Thai, `【】`, `｜`, `⧸`. Report the table to the user in Thai.
 2. **Ask once** (single `clarify`), skipping anything already stated: clips per VOD (default 4–8), approval checkpoint before building (default ask), sequence aspect, timeline name format (default `{title}-{game}-vdo`). Check the channel/team memory for a standing layout before defaulting: this user's shorts are 9:16 two-pane (game top, VTuber full-width bottom, no blur) per `filmcraft-square` Mode B, while `16:9` is the Main/assembly pass — a bare "short clip" request is not automatically 16:9.
 3. **Game/topic profiles first.** Read `references/topics/README.md` and the profile of every game in the folder (Goose Goose Duck, Backrooms, PEAK, R.E.P.O., FREE TALK so far): layout, what makes a good clip, known traps, and what the user kept or deleted last time. Paste the relevant profile into each reviewer brief. A game with no profile gets a new file from the closest one. After the job, append the kept/deleted clips and new traps to each profile.

@@ -1,7 +1,7 @@
 ---
 name: katy404-series-workflow
 description: Use when editing a Katy404 rice day, build to close-out.
-version: 0.1.1
+version: 0.1.2
 author: Hermes
 metadata:
   hermes:
@@ -82,4 +82,5 @@ A QC from before the last change (caption size, re-split, re-export) or the expo
 - Day 51 OBS capture has no black window bars, so the HUD sits lower and margin 0.19 touches the armour/hearts row in 16:9 (worse on 1.2× zoom beats). Do not raise it (0.33 was rejected, next line). With `avatar_cx` 2145 the 9:16 bottom band showed hotbar icons at its left edge; 2185 clears them. Fix these live via the bridge (`scripts/katy404_day51_live_fix1.jsonl`), then render stills from a fresh `--copy`.
 - Day 51: the user rejected the 16:9 margin 0.33 ("ตำแหน่ง subtitle ผิด") and asked for the earlier position: keep 16:9 margin 0.19 even when it touches the HUD; report the overlap instead of moving captions.
 - Day 51: two MP4s that FilmCraft exported straight into `G:/My Drive/.../exports` vanished minutes later (`exportMedia` once reported `bytes: 0`). Export to a local scratch folder, then `cp` into `exports/` and compare MD5 after ~1 min.
+- Day 52 (55.3 s → 40.78 s, 16 segments, 49 cues): no Descript tool was loaded in the session, so text came from local faster_whisper again (`_work/make_plan_day52.py`, built from the Day 51 script; a false-start repeat was dropped). Code-point-proportional cue times drifted up to 0.75 s late on long chunks (numbers like "2,530", "10K"); re-time every cue start to the large-v3 word onset − 0.03 s (`words_large_v3.json` mapped through the segments) before export, then replace the track live (delete `C1` → `captions.import` → `captions.setStyle C1`, `scripts/katy404_day52_live_fix1_retime_subs.jsonl`). Bridge export ran at ~3.5 fps (~11.5 min per 41 s file); check progress with `jobs.list`, cancel with `jobs.cancel`, and don't change the sequence until the job finishes.
 - Backup folder names use the Thai year (`25691209`); quote the real `_backup` listing, not a remembered name.

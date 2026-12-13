@@ -16,9 +16,9 @@
 | [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.5.3 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน |
 | [`filmcraft-render-video`](skills/filmcraft-render-video/SKILL.md) | 0.0.4 | export MP4 และตรวจไฟล์ก่อนส่งมอบ |
 | [`filmcraft-mcp-setup`](skills/filmcraft-mcp-setup/SKILL.md) | 0.0.1 | ตั้งค่า FilmCraft MCP server และ control port |
-| [`katy404-series-workflow`](skills/katy404-series-workflow/SKILL.md) | 0.1.1 | ซีรีส์ Katy404 รายวัน: มาตรฐาน Day 46 และสไตล์ Day 47–48 |
+| [`katy404-series-workflow`](skills/katy404-series-workflow/SKILL.md) | 0.1.2 | ซีรีส์ Katy404 รายวัน: มาตรฐาน Day 46 และสไตล์ Day 47–48; บันทึก Day 52 (ตั้งเวลาซับตามคำพูด) |
 | [`youtube-downloader`](skills/youtube-downloader/SKILL.md) | 0.0.1 | โหลดคลิป/เพลย์ลิสต์ YouTube ลงโฟลเดอร์ฟุตเทจ พร้อมตรวจไฟล์ |
-| [`filmcraft-stream-highlights`](skills/filmcraft-stream-highlights/SKILL.md) | 0.2.1 | หาไฮไลต์ 30 วิ–3 นาทีจากไลฟ์ยาว แล้วสร้าง Timeline ต่อคลิป; โปรไฟล์เกม/หัวข้อใน `references/topics/` |
+| [`filmcraft-stream-highlights`](skills/filmcraft-stream-highlights/SKILL.md) | 0.2.2 | หาไฮไลต์ 30 วิ–3 นาทีจากไลฟ์ YouTube/ไลฟ์ยาว แล้วสร้าง Timeline ต่อคลิป; โปรไฟล์เกม/หัวข้อใน `references/topics/` |
 | [`ffmpeg-skill`](skills/ffmpeg-skill/SKILL.md) | 4.40.16 | (third-party จาก kajisho5) แก้/ตรวจวิดีโอด้วย FFmpeg ในเครื่อง: probe, ตัด, ซับ, loudness, ตรวจไฟล์ก่อนส่ง |
 
 ดูรายละเอียดภาษาไทยของแต่ละ skill ได้ที่ [`wiki/index.md`](wiki/index.md)
