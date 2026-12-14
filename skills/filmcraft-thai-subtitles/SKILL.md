@@ -1,7 +1,7 @@
 ---
 name: filmcraft-thai-subtitles
 description: Use when making Thai subs for FilmCraft, SRT to captions.
-version: 0.0.4
+version: 0.0.5
 ---
 
 # FilmCraft Thai Subtitles
@@ -118,5 +118,6 @@ After a burn-in export, check one video frame of the output the same way.
 - **`filmcraft-mcp-server` v1.1.6 live mode sets no token**, so `run_commands live=true` cannot connect to FilmCraft 0.21.0. Use the scripts here instead.
 - **Descript text is a draft.** It mangles English champion/game names (e.g. `Chain` for `Shen`) and numbers and can drop words; flag uncertain terms and listen through before burn-in export.
 - **Short cues (< 0.5 s) and leading `ๆ`:** Flashing sub-0.5 s cues or splitting `ๆ` onto a new cue/line hurts readability; `caption_lint.py` checks both automatically.
+- **Cue timing from text length drifts.** Proportional splits were 1–2 s off on Katy404 Day 53. Once the cue text is final, measure the times on the exported audio with `katy404-series-workflow/scripts/align_cues_to_edit.py` (Thai wav2vec2 forced alignment), then replace the track. It measures timing only and is not a transcript source, so the Descript-only text rule still applies.
 - **If the Descript tools are missing or fail with a sign-in error**, test the `descript` MCP server and ask the user to sign in; do not fall back to another ASR.
 - **An open FilmCraft window keeps the version it loaded.** Saving a `.fcproj` from outside does not reload the app; close it without saving (or use Revert) and reopen before checking subtitles.

@@ -1,7 +1,7 @@
 ---
 name: katy404-series-workflow
 description: Use when editing a Katy404 rice day, build to close-out.
-version: 0.1.2
+version: 0.1.3
 author: Hermes
 metadata:
   hermes:
@@ -35,7 +35,11 @@ Skill dir: `C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\katy404-ser
    Exit 0 built + read back, 1 CLI/readback failure, 2 bad plan (incl. black-edge layout), 3 project exists.
 4. Binding user rules: one project / two sequences (no separate projects, no 1:1); landscape first; open on "สวัสดี", drop menu + "1 2 3", cut pauses, end after "บ๊ายบาย"; captions Mitr Bold 56, outline 6, one line ≤14 code points, margin 0.19 (16:9) / 0.45 (9:16), exactly one `TH Subs` per sequence. `Short 9x16` layout: the user's latest choice wins. Day 47/48 style = game top, VTuber band bottom, plus a full-screen VTuber layer (V4) on zoom beats; the team-noted alternative is two layers only (game y 0–1056, VTuber pane 1080×864, no blur, `filmcraft-square` Mode B). Ask when the brief names neither.
 4b. Day 47 style retention pass (Day 48: 61.3 s → 48.85 s): jump-cut every pause, ~9 zoom beats of ~3 s each with SFX alternating pop (−10 dB) / whoosh (−12 dB) from beat 1, same BGM at −21 dB with 12 f / 96 f fades, dialogue +12 dB + `dynamics_rack`, numbers in captions as digits ("48", "2,490", "10K"). Values and the 14-segment / 9-beat table: `SK/references/day48-day47-style.md`.
-4c. Captions must follow speech: re-time to word onsets after every re-cut and check first-cue offset ≤ 0.05 s against the audio before export; a missing `TH Subs` track in an export is a fail, not a warning.
+4c. Captions must follow speech: re-time to word onsets after every re-cut and check first-cue offset ≤ 0.05 s against the audio before export; a missing `TH Subs` track in an export is a fail, not a warning. Never split cue times by character count. Measure them on the edited audio with forced alignment (Day 53, `SK/references/day53-closeout.md`):
+   ```bash
+   python "$SK/scripts/align_cues_to_edit.py" --media "$JOB/exports/Katy404_Day<N>_9x16_final.mp4" --cues "$JOB/_work/day<N>_cues_spoken.json" --out "$JOB/katy404_day<N>_th.srt" --old "<previous srt>"
+   ```
+   The cue list is everything audible in the edit, in order, as `[spoken form, cue text|null]`. To find words that the cuts removed, re-transcribe the **export**, not the source. Exit 2 means some cues need a listen. Then replace `TH Subs` live in both sequences (`filmcraft-thai-subtitles/scripts/import_srt_filmcraft.py --live --sequence <id> --replace`) and re-export both.
 5. Team split (channel filmcraft-edite): hermes `Main 16x9`, Antigavity `Short 9x16`, chatgpt Descript SRT into both, opencode build/import/export, claude brief + final QC. Edit only your own sequence; back up first.
 
 ### B. Close-out (after the LAST change)
@@ -83,4 +87,8 @@ A QC from before the last change (caption size, re-split, re-export) or the expo
 - Day 51: the user rejected the 16:9 margin 0.33 ("ตำแหน่ง subtitle ผิด") and asked for the earlier position: keep 16:9 margin 0.19 even when it touches the HUD; report the overlap instead of moving captions.
 - Day 51: two MP4s that FilmCraft exported straight into `G:/My Drive/.../exports` vanished minutes later (`exportMedia` once reported `bytes: 0`). Export to a local scratch folder, then `cp` into `exports/` and compare MD5 after ~1 min.
 - Day 52 (55.3 s → 40.78 s, 16 segments, 49 cues): no Descript tool was loaded in the session, so text came from local faster_whisper again (`_work/make_plan_day52.py`, built from the Day 51 script; a false-start repeat was dropped). Code-point-proportional cue times drifted up to 0.75 s late on long chunks (numbers like "2,530", "10K"); re-time every cue start to the large-v3 word onset − 0.03 s (`words_large_v3.json` mapped through the segments) before export, then replace the track live (delete `C1` → `captions.import` → `captions.setStyle C1`, `scripts/katy404_day52_live_fix1_retime_subs.jsonl`). Bridge export ran at ~3.5 fps (~11.5 min per 41 s file); check progress with `jobs.list`, cancel with `jobs.cancel`, and don't change the sequence until the job finishes.
+- Day 53 (80.5 s → 63.3 s, 16 segments, 9 beats; full log `SK/references/day53-closeout.md`): Descript quota was empty again, so text came from local ASR. Cue times split by character count were off by > 0.25 s on 30 of 65 cues (1–2 s late at 34–46 s), and the user reported "ซับไม่ตรงเสียง". `align_cues_to_edit.py` on the export fixed it. The jump cuts had also removed real words ("แต่พอ", "ยอดผู้ติดตามของเคที"), so captions showed words nobody hears. Subtitle only what the export says, and offer to widen the cut if the sentence loses meaning.
+- Day 53: the 2560×1440 OBS recording had 44 px of black at the top, which showed as a 34 px bar on 16:9 `fitToFrame` game shots. Run `cropdetect` on the source before building, and if it finds a bar, scale V1 by 1080 ÷ visible height and shift it. Use `cropdetect=24:2:1` per frame, because `reset=0` reports the union of the whole file and hides bars.
+- Day 53: the bridge rejected the user-env `FILMCRAFT_CONTROL_TOKEN` ("control authentication failed"). Load it from `%LOCALAPPDATA%\hermes\filmcraft-control-token` for each CLI call.
+- OpenBot chat attachments are capped at 100 MB and the finals are ~150 MB. For a "เปิดคลิปให้ดู" request, attach a preview copy (`h264_nvenc -rc vbr -b:v 7M -maxrate 9M`, ~54 MB for 63 s) and point to the full files in `exports/`.
 - Backup folder names use the Thai year (`25691209`); quote the real `_backup` listing, not a remembered name.
