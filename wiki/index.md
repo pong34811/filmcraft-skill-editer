@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | 1 | [[skills/filmcraft-project\|filmcraft-project]] | `skills/filmcraft-project/` | ✅ มี SKILL.md + หน้า wiki | สร้างโปรเจกต์ FilmCraft ใหม่ พร้อม import คลิปและสร้าง timeline |
 | 2 | [[skills/filmcraft-square\|filmcraft-square]] | `skills/filmcraft-square/` | ✅ มี SKILL.md + หน้า wiki | สร้าง sequence แนวนอน `16:9` และแนวตั้ง `9:16`, Zoom Focus VTuber และกล่องสี่เหลี่ยม |
-| 3 | [[skills/filmcraft-thai-subtitles\|filmcraft-thai-subtitles]] | `skills/filmcraft-thai-subtitles/` | ✅ มี SKILL.md + หน้า wiki | นำเข้าซับ SRT ภาษาไทย (ถอดเสียงด้วย Descript MCP เท่านั้น) เข้า FilmCraft |
+| 3 | [[skills/filmcraft-thai-subtitles\|filmcraft-thai-subtitles]] | `skills/filmcraft-thai-subtitles/` | ✅ มี SKILL.md + หน้า wiki | นำเข้าซับ SRT ภาษาไทย (ถอดเสียงด้วย Descript MCP เป็นหลัก) เข้า FilmCraft; งานชุดหลายคลิปถอดจากเสียงที่ตัดแล้วด้วย 2 โมเดล + forced alignment |
 | 4 | [[skills/filmcraft-mcp-setup\|filmcraft-mcp-setup]] | `skills/filmcraft-mcp-setup/` | ✅ มี SKILL.md + หน้า wiki | ตั้งค่า FilmCraft MCP server, `FILMCRAFT_CONTROL_TOKEN`, control port และทดสอบการเชื่อมต่อ `--bridge` |
 | 5 | [[skills/filmcraft-workflow-edit\|filmcraft-workflow-edit]] | `skills/filmcraft-workflow-edit/` | ✅ มี SKILL.md + หน้า wiki | ตัดคลิป 16:9 / 9:16 ให้น่าดู: ฮุค ซูมเข้า ทรานซิชัน เลย์เอาต์แนวตั้ง BGM ducking (สคริปต์ `fc_cutplan.py`) |
 | 6 | [[skills/filmcraft-render-video\|filmcraft-render-video]] | `skills/filmcraft-render-video/` | ✅ มี SKILL.md + หน้า wiki | Export MP4 จาก sequence ที่มีอยู่ พร้อมฝังซับ ทำ SRT sidecar และตรวจเสียง/เฟรม |

@@ -5,17 +5,21 @@
 
 | หัวข้อ | ไฟล์ | คำในชื่อไฟล์ไลฟ์ | ชื่อเกมใน Timeline | งานที่เคยทำ |
 |---|---|---|---|---|
-| Goose Goose Duck | [goose-goose-duck.md](goose-goose-duck.md) | `goose goose duck` | `Goose Goose Duck` | Hoshi_1489 2026-11 (v01) |
-| Backrooms | [backrooms.md](backrooms.md) | `Backrooms` | `Backrooms` | Hoshi_1489 2026-11 (v02), Hoshi 2026-10 |
-| PEAK | [peak.md](peak.md) | `peak` | `PEAK` | Hoshi_1489 2026-11 (v04) |
-| R.E.P.O. | [repo.md](repo.md) | `REPO` | `R.E.P.O.` | Hoshi_1489 2026-11 (v05) |
-| FREE TALK (คุยเล่น ไม่มีเกม) | [free-talk.md](free-talk.md) | `FREE TALK` | `FREE TALK` | Hoshi_1489 2026-11 (v03), Aommimama 2026-11 (คลิป talk) |
+| Goose Goose Duck | [goose-goose-duck.md](goose-goose-duck.md) | `goose goose duck` | `Goose Goose Duck` | Hoshi_1489 2026-11 (v01), Armigon 2026-11 (v01) |
+| Backrooms | [backrooms.md](backrooms.md) | `Backrooms` | `Backrooms` | Hoshi_1489 2026-11 (v02), Hoshi 2026-10, Armigon 2026-11 (v08) |
+| PEAK | [peak.md](peak.md) | `peak` | `PEAK` | Hoshi_1489 2026-11 (v04), Armigon 2026-11 (v04) |
+| R.E.P.O. | [repo.md](repo.md) | `REPO` | `R.E.P.O.` | Hoshi_1489 2026-11 (v05), Armigon 2026-11 (v07) |
+| FREE TALK (คุยเล่น ไม่มีเกม) | [free-talk.md](free-talk.md) | `FREE TALK` | `FREE TALK` | Hoshi_1489 2026-11 (v03), Aommimama 2026-11 (คลิป talk), Armigon 2026-11 (v02, v03) |
 | League of Legends | [league-of-legends.md](league-of-legends.md) | `L` ท้ายชื่อไลฟ์ | `League of Legends` | Aommimama 2026-11 |
 | Minecraft | [minecraft.md](minecraft.md) | `Minecraft Server Dreamlight` | `Minecraft` | Aommimama 2026-11 |
 | Castle Crashers | [castle-crashers.md](castle-crashers.md) | `Castle Crashers` | `Castle Crashers` | Aommimama 2026-11 |
 | ROB RUN | [rob-run.md](rob-run.md) | `ROB RUN` | `ROB RUN` | Aommimama 2026-11 |
 | Cakey's Twisted Bakery | [cakeys-twisted-bakery.md](cakeys-twisted-bakery.md) | `Cakey's Twisted Bakery` | `Cakey's Twisted Bakery` | Aommimama 2026-11 |
 | Chamber Survival | [chamber-survival.md](chamber-survival.md) | `Chamber Survival` | `Chamber Survival` | Aommimama 2026-11 |
+| Phasmophobia | [phasmophobia.md](phasmophobia.md) | `Phasmophobia` | `Phasmophobia` | Armigon 2026-11 (v09) |
+| RLcraft | [rlcraft.md](rlcraft.md) | `RLcraft` | `RLcraft` | Armigon 2026-11 (v06) |
+| Cat Mail Co | [cat-mail-co.md](cat-mail-co.md) | `Cat Mail Co` | `Cat Mail Co` | Armigon 2026-11 (v05) |
+| Aniimo | [aniimo.md](aniimo.md) | `Aniimo` | `Aniimo` | Armigon 2026-11 (v10) |
 
 ## กติกาที่ใช้กับทุกหัวข้อ
 
