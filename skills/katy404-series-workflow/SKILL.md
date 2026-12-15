@@ -1,7 +1,7 @@
 ---
 name: katy404-series-workflow
 description: Use when editing a Katy404 rice day, build to close-out.
-version: 0.1.3
+version: 0.1.4
 author: Hermes
 metadata:
   hermes:
@@ -92,3 +92,5 @@ A QC from before the last change (caption size, re-split, re-export) or the expo
 - Day 53: the bridge rejected the user-env `FILMCRAFT_CONTROL_TOKEN` ("control authentication failed"). Load it from `%LOCALAPPDATA%\hermes\filmcraft-control-token` for each CLI call.
 - OpenBot chat attachments are capped at 100 MB and the finals are ~150 MB. For a "เปิดคลิปให้ดู" request, attach a preview copy (`h264_nvenc -rc vbr -b:v 7M -maxrate 9M`, ~54 MB for 63 s) and point to the full files in `exports/`.
 - Backup folder names use the Thai year (`25691209`); quote the real `_backup` listing, not a remembered name.
+- Day 54 (99.5 s → 84.65 s, 20 segments): `build_fc_day.py` now takes `layout_9x16.two_pane: true` (game 1080×1056 top, VTuber 1080×864 bottom, no V4 full-screen beats = channel standard). For a 2560×1440 OBS frame: `game_box [544,0,2016,1440]`, `avatar_cx 2126.5`, `bottom_scale 1080/867`. Jump-cut every pause with silencedetect −40 dB ≥ 0.35 s keeping 0.12 s each side, then rebuild captions on the edited audio; a VAD chunk can end mid-phrase and both ASR engines drop its tail ("อัพคอนเทนต์เยอะ"), so diff the new text against the previous transcript before importing.
+- Day 54: two headless exports run in parallel gave different mixes from the same tracks (16:9 +1.5 dB, true peak +12.6; 9:16 TP −0.1). Master one audio track (`loudnorm I=-14 TP=-1.5` two-pass) and mux it into both MP4s with `-c copy`, then run `closeout_qc.py` on each.

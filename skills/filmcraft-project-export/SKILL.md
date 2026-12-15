@@ -1,7 +1,7 @@
 ---
 name: filmcraft-project-export
 description: Use when building/editing/exporting FilmCraft batch jobs.
-version: 0.5.3
+version: 0.5.4
 author: Hermes
 license: MIT
 metadata:
@@ -117,7 +117,10 @@ Use after the last edit of a multi-clip batch, or when asked "สรุปงา
 - MP4s in `exports/` do not prove the delivery is current. An export older than the last subtitle or card fix is stale, because exports are snapshots of the timeline at render time. Compare each MP4's time with the project save time.
 - Descript turns LoL champion names into English look-alikes ("Chain" for Shen). It also splits "ๆ" onto a new cue. Fix both before import; leave unsure names (Timo, Devia, Mortikaiser) on the listen list.
 - The user's centered, ~29%-wide card can cover the scoreboard. That follows the user's reference image, so report it and do not move the card.
-- 9:16 two-pane layout (game top 1056 px, VTuber bottom 1080×864, no blur) is the channel standard: repo skill `filmcraft-square` Mode B. With a baked-in avatar, the bottom pane still shows game behind the VTuber; report it as a source limit.
+- 9:16 two-pane layout (game top 1056 px, VTuber bottom 1080×864, no blur) is the channel standard: repo skill `filmcraft-square` Mode B. With a baked-in avatar, the bottom pane still shows game behind the VTuber; report it as a source limit. Full-screen VTuber zoom beats (`V4 VTuber Full`, the Day 47/48 recipe) violate it in 9:16; keep zoom beats only in 16:9. For Katy404 day builds set `layout_9x16: {"two_pane": true, "game_box": [544,0,2016,1440], "avatar_cx": 2126.5, "bottom_scale": 1.2457}` (2560×1440 OBS source) in the plan for `katy404-series-workflow/scripts/build_fc_day.py`; it then places no V4 and readback expects none.
+- Lead QC before the final export, from the saved `.fcproj` + SRT (read-only): `caption_lint.py` must show no spaces-between-Thai / mid-word splits; `fc_day_inspect.py` shows no V4 in 9:16; `silencedetect=n=-40dB:d=0.35` inside each kept segment finds no pause left uncut (jump-cut every pause, keep 0.12 s each side, then re-transcribe the cut audio to confirm no word was removed). Catching these after export costs a full re-render.
+- Dialogue chain `lim_threshold -1.5 / output +1.5` lands true peak ≈ −0.9 dBTP after the BGM/SFX sum; `lim_threshold -2.5 / output 1.0` keeps the export ≤ −1 dBTP. Re-measure I/TP on the MP4 either way.
+- When a teammate accepts QC fixes in chat, verify the files actually changed (mtime, lint, readback) before reporting progress; an acknowledgement is not a fix. If nothing changed and the user approves, do the fix yourself with a backup rather than re-asking the teammate.
 - This skill folder is a junction into `D:\filmcraft-skill-editer\skills\filmcraft-project-export` (the repo is the source of truth). Edits made with `skill_manage` land in the repo, so also update `wiki/index.md` when the skill's scope changes, and commit only when asked.
 - The 9:16 preset is spelled `YouTube Shorts 1080×1920` with the multiplication sign; `1080x1920` fails with "no export preset named". The 16:9 preset is `YouTube 1080p Full HD`.
 - `inspect sequence` has no id argument — it always shows the active sequence. Open the sequence first; `sequence.open` without `--save` does not persist for the next CLI process.

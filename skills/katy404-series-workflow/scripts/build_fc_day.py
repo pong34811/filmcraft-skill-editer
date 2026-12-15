@@ -120,21 +120,27 @@ def layout(plan) -> dict:
     zoom = {"scale": s * 100.0,
             "position": [960.0 - ((x0 + x1) / 2 - W / 2) * s, 540.0 - ((y0 + y1) / 2 - H / 2) * s]}
     # 9:16 game band: game_box (9:8, source px) fills the top 1080x960 half.
+    # two_pane (channel standard): game 1080x1056 on top, VTuber 1080x864 below, no full-screen beats.
+    two = bool(L9.get("two_pane"))
+    top_h = 1056.0 if two else 960.0
+    bot_h = 1920.0 - top_h
     gx0, gy0, gx1, gy1 = L9["game_box"]
     g = 1080.0 / (gx1 - gx0)
-    if abs((gy1 - gy0) * g - 960.0) > 1.0:
-        raise PlanError("layout_9x16.game_box must be 9:8 (1080x960 top half)")
+    if abs((gy1 - gy0) * g - top_h) > 1.0:
+        raise PlanError(f"layout_9x16.game_box must fill 1080x{top_h:.0f} (aspect 1080:{top_h:.0f})")
     game = {"scale": g * 100.0,
-            "position": [540.0 - ((gx0 + gx1) / 2 - W / 2) * g, 480.0 - ((gy0 + gy1) / 2 - H / 2) * g],
+            "position": [540.0 - ((gx0 + gx1) / 2 - W / 2) * g, top_h / 2 - ((gy0 + gy1) / 2 - H / 2) * g],
             "crop": {"left": gx0 / W * 100.0, "right": (W - gx1) / W * 100.0,
                      "top": gy0 / H * 100.0, "bottom": (H - gy1) / H * 100.0}}
     # 9:16 avatar band: bottom of the source, centred on avatar_cx, fills the bottom half.
-    cx, sb, sf = L9["avatar_cx"], L9["bottom_scale"], L9["full_scale"]
-    band = 960.0 / sb
+    cx, sb, sf = L9["avatar_cx"], L9["bottom_scale"], L9.get("full_scale", 0)
+    band = bot_h / sb
     inside("avatar bottom x", cx - 540.0 / sb, cx + 540.0 / sb, W)
     sy = H - band / 2.0
-    bottom = {"scale": sb * 100.0, "position": [540.0 - (cx - W / 2) * sb, 1440.0 - (sy - H / 2) * sb],
+    bottom = {"scale": sb * 100.0, "position": [540.0 - (cx - W / 2) * sb, (top_h + bot_h / 2) - (sy - H / 2) * sb],
               "crop_top": (H - band) / H * 100.0}
+    if two:
+        return {"zoom16": zoom, "game9": game, "bottom9": bottom, "full9": None}
     # 9:16 full-screen avatar for focus beats (bottom-aligned).
     inside("avatar full x", cx - 540.0 / sf, cx + 540.0 / sf, W)
     if 1920.0 / sf > H + 0.5:
@@ -243,7 +249,7 @@ def build_9x16(proj, rec_dir, stem, plan, seq_id, src, ids, lay, tpf):
         cmds.append(place(src, "V3", cur, s0, s1 - s0, tpf))
         cur += s1 - s0
     total, v4 = cur, "new"
-    for r0, r1, _label in plan["focus_ranges"]:
+    for r0, r1, _label in ([] if lay["full9"] is None else plan["focus_ranges"]):
         for rec, s, dur in map_rec_to_src(segs, r0, r1):
             cmds.append(place(src, v4, rec, s, dur, tpf))
             v4 = "V4"
@@ -300,7 +306,8 @@ def readback(proj, plan, seqs, focus_pieces, n_sfx, cues):
     C, report, ok = plan["captions"], {}, True
     n = len(plan["segments"])
     expect = {SEQ16: {"video": [n, focus_pieces], "audio": [n, n_sfx, 1], "margin": C["margin_16x9"]},
-              SEQ9: {"video": [n, 0, n] + ([focus_pieces] if focus_pieces else []), "audio": [n, n_sfx, 1],
+              SEQ9: {"video": [n, 0, n] + ([focus_pieces] if focus_pieces and not plan["layout_9x16"].get("two_pane") else []),
+                     "audio": [n, n_sfx, 1],
                      "margin": C["margin_9x16"]}}
     for name in (SEQ9, SEQ16):  # finish on Main 16x9 (landscape first)
         exec_cmd(proj, "sequence.open", {"item": seqs[name]})
