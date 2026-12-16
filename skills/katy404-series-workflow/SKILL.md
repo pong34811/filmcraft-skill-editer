@@ -1,7 +1,7 @@
 ---
 name: katy404-series-workflow
 description: Use when editing a Katy404 rice day, build to close-out.
-version: 0.1.4
+version: 0.1.5
 author: Hermes
 metadata:
   hermes:
@@ -19,6 +19,7 @@ Skill dir: `C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\katy404-ser
 - "ตัดต่อคลิป Katy404 วันที่ N" / "ตัดแนวนอน/แนวตั้งตามโปรเจค katy404_day46".
 - "สรุปงานตัดต่อ ... ทั้งโปรเจกต์", "ปิดงานวันที่ N", "QC รอบสุดท้าย".
 - "ตัดแนวนอนและแนวตั้งตามสไตล์ Day 47 / Day 48" (worked example: `SK/references/day48-day47-style.md`).
+- "export เป็น _review ก่อน" / "เปลี่ยนเป็น _final ไม่ต้อง render ใหม่" — the review→final handoff gate (Step C).
 
 ## Steps
 
@@ -62,12 +63,22 @@ A QC from before the last change (caption size, re-split, re-export) or the expo
 6. `git -C C:/Users/pc-server/Desktop/filmcraft-skill-editer status --short skills/` → list uncommitted skills; commit only when asked.
 7. Write the summary in plain Thai from `SK/templates/project-summary-th.md` (8 sections: งานที่ได้รับ, ผลงานที่ส่งมอบ, สิ่งที่ตัดต่อ, ซับไทย, สิ่งที่เปลี่ยนระหว่างทาง, สกิลและเอกสาร, ใครทำอะไร, ที่ยังเปิดอยู่). Name who measured any number you did not measure yourself.
 
+### C. Review → final handoff (_review → _final)
+
+Day exports ship as a pair: `Katy404_Day<N>_16x9_review.mp4` + `.srt` and `Katy404_Day<N>_9x16_review.mp4` + `.srt`. `_review` = exported and technically valid, not approved; `_final` = the user has listened to the captions and confirmed the content. Renaming is the whole step — the burned-in pixels are already in the MP4, so a rename changes nothing about the picture; a re-render is needed only when the content changes (caption text/timing, cut, split, overlay, layout, audio gain).
+
+Rename only when ALL hold: `closeout_qc.py` exits 0 on both review MP4s (h264/aac, size, fps, equal frame counts, −14±0.5 LUFS, TP ≤ −1, no black); both MP4s share one frame count (one cut, not two edits); one SRT for both aspects that is md5-identical beside each MP4 and matches the SRT imported into the project; every open item closed by ear or frame (zombie 11–17 s, the 1,000 vs 10,000 numeral at 24–26 s, the 6 zoom beats on speech — a spoken number is never trusted from ASR, and a wrong digit forces a re-export); nothing edited in the project after the export; and the user's own QC signed off. Full runbook, SRT pairing check and traps: `SK/references/review-final-handoff.md`.
+
+- If a gate fails: fix the content, re-export both aspects with `file.exportMedia` (`burnCaptions:true`, `loudnessLufs:-14`), re-run QC, then rename. Never ship `_final` with a caveat.
+- Day 55 evidence: 3564 f / 59.413 s each, −14.1 LUFS, TP −1.3, 0 black → PASS; both export SRTs md5 `7aec5d03…` (67 cues) but the job-folder `katy404_day55_th_review.srt` was 4479 bytes with a different md5 — same cue count, different bytes, so the sidecar is not proof it is the baked one.
+
 ## Verify
 
 - `fc_day_inspect.py` shows both sequences at the same frame count with one `TH Subs` each (size 56, margin 0.19 / 0.45).
 - `closeout_qc.py` exits 0 and prints `PASS` for both MP4s; Day 46: 3470 f, 57.83 s, −14.1 LUFS, TP −1.6, 0 black.
 - The capband strips are checked; every open item is in the summary.
 - Day 47 style: both MP4s share one duration (Day 48: 48.85 s, 60 fps, −14.1 LUFS, 0 black) and the first cue starts within 0.05 s of "สวัสดี".
+- Review → final: after a green gate, renaming leaves both MP4 MD5s unchanged and `exports/` holds exactly four files (2 MP4 + 2 SRT); `closeout_qc.py` still exits 0 on the `_final` names.
 
 ## Pitfalls
 
@@ -94,3 +105,6 @@ A QC from before the last change (caption size, re-split, re-export) or the expo
 - Backup folder names use the Thai year (`25691209`); quote the real `_backup` listing, not a remembered name.
 - Day 54 (99.5 s → 84.65 s, 20 segments): `build_fc_day.py` now takes `layout_9x16.two_pane: true` (game 1080×1056 top, VTuber 1080×864 bottom, no V4 full-screen beats = channel standard). For a 2560×1440 OBS frame: `game_box [544,0,2016,1440]`, `avatar_cx 2126.5`, `bottom_scale 1080/867`. Jump-cut every pause with silencedetect −40 dB ≥ 0.35 s keeping 0.12 s each side, then rebuild captions on the edited audio; a VAD chunk can end mid-phrase and both ASR engines drop its tail ("อัพคอนเทนต์เยอะ"), so diff the new text against the previous transcript before importing.
 - Day 54: two headless exports run in parallel gave different mixes from the same tracks (16:9 +1.5 dB, true peak +12.6; 9:16 TP −0.1). Master one audio track (`loudnorm I=-14 TP=-1.5` two-pass) and mux it into both MP4s with `-c copy`, then run `closeout_qc.py` on each.
+- An SRT beside an MP4 is not proof it is the baked one: same cue count can still be different text/timings (Day 55: 67 cues both, but 4211 vs 4479 bytes and different md5).
+- Renaming `_review` → `_final` after a caption, cut or layout change ships the old burned text under the final name; re-export both aspects and re-run QC first.
+- An older `_preview` (no burned captions, often near −11 LUFS) left in `exports/` is not a deliverable — move it out or delete it before the folder is called final.
