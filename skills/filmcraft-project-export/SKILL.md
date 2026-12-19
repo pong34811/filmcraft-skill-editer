@@ -1,7 +1,7 @@
 ---
 name: filmcraft-project-export
 description: Use when building/editing/exporting FilmCraft batch jobs.
-version: 0.5.4
+version: 0.5.5
 author: Hermes
 license: MIT
 metadata:
@@ -42,14 +42,14 @@ Build one `.fcproj` for a whole batch — one `16:9` timeline and one `9:16` tim
 
 ## Split Descript SRT into short Thai phrases and import
 
-Use when the user asks for short one-line Thai subtitles from a Descript export, for both the 16:9 and 9:16 sequences of the same clip. Descript does not support Thai; the user has still chosen its output as the text source, so treat it as a noisy draft, not a final transcript. Do not switch to Whisper without explicit approval.
+Use when the user asks for short one-line Thai subtitles for both sequences. Try Descript first; if unavailable use the Whisper fallback, following `filmcraft-thai-subtitles`. Treat either output as an unverified draft and check against audio.
 
-1. Export one raw Descript SRT per clip into `subs/descript_mcp_raw/` (one file per clip, numbered to match the sequences). Keep the raw files untouched; every later edit works on a copy. Record each raw cue's start/end and text, and save the Descript project URL in a `.txt` next to the SRT.
+1. Export one raw SRT per clip into `subs/descript_mcp_raw/` or `subs/whisper_raw/`, as appropriate. Keep raw files untouched; edit a copy. Record the source, raw cue times and text, and the Descript project URL when applicable.
    - Fast path for a local file: extract the audio (`ffmpeg -i src.mp4 -vn -c:a copy src.m4a`, ~1–2 MB per minute), call Descript `import_media` with `project_name`, `add_media {"<name>.m4a": {content_type:"audio/mp4", file_size:<bytes>}}` and `add_compositions` referencing it, `curl -X PUT -H "Content-Type: application/octet-stream" --data-binary @src.m4a <upload_url>`, then `wait_for_job` and `export_transcript {project_id, format:"srt", include_speaker_labels:"off"}`. Import already transcribes, so `transcribe_audio_video` is not needed; a 70 s clip takes ~30 s versus uploading a multi-hundred-MB MP4.
    - If one Descript MCP server name reports not connected, search the tool list for another Descript server instance (e.g. `mcp__editor_descript_*`) before declaring transcription blocked.
 2. Split each raw cue, not the whole clip. Tokenize Thai with `pythainlp.word_tokenize(..., engine="newmm")`; never split a Latin/game token (`Teemo`, `Anivia`, item/ability names). Hard-split at ≤14 Thai characters per line, one line only, no wrapping. Merge pieces only when the merged text is still ≤14 Thai characters and the join needs no space; never insert a Thai–Thai space. If a merge would exceed 14, keep the pieces separate even when the gap is <0.3 s.
 3. If the raw text has no phrase boundary or a pause-sync chunk is coarser than the raw cue (one chunk covering several cues, or no pause inside), split the raw cue at phrase/verb/clause boundaries and distribute inside that cue's start/end; do not wait for a pause that is not there and do not cut mid-word or mid-Latin-token. If there is genuinely no usable boundary, leave one cue and flag it for listening.
-4. Place the pieces inside the raw cue's own start/end, proportional to characters, then enforce: minimum 0.5 s and maximum 1.5 s per cue; no overlaps; no cue shorter than 0.5 s or longer than 1.5 s; first piece at the raw cue start and last at its end. A 7–10 s raw cue is normal for Descript; splitting it into several ≤14-char phrases is correct.
+4. Place pieces at speech boundaries by listening, within the raw cue's start/end; do not time them proportionally to characters. Aim for 0.5–1.5 s per cue where speech permits, without overlaps; flag exceptions for review.
 5. Lint every file before import: Thai chars ≤14, one line, no Thai–Thai internal spaces, no <0.5 s, no >1.5 s, no overlaps, no empty text. Fix the file when the lint fails; do not weaken the lint. Also flag any cue with <50% Thai characters (Latin-only, English, or a non-Thai hallucination) for a listening check.
 6. Verify the split against the raw text: whitespace-normalized concatenation of cue texts must equal the raw cue concatenation after documented corrections. A re-split may move boundaries, not words or meaning. Fix clear non-Thai hallucinations only with same-transcript or on-screen evidence; otherwise replace with a short neutral marker or leave the cue flagged. Never import an unverified different-language cue as if it were the spoken text.
 7. Import one SRT per clip into both of that clip's sequences, through the live bridge with the app open and a valid token. One `file.save` after all sequences. Command shape:

@@ -4,7 +4,7 @@
 
 ## หน้าที่หลัก
 
-- ถอดเสียงภาษาไทยเป็น SRT ด้วย **Descript MCP เท่านั้น** (`import_media` → `transcribe_audio_video` → `wait_for_job` → `export_transcript`)
+- ถอดเสียงภาษาไทยเป็น SRT ด้วย Descript MCP ก่อน ถ้าใช้ Descript ไม่ได้ให้เปลี่ยนไปใช้ Whisper (WhisperX venv) ทันที แล้วฟังตรวจคำและเวลา
 - แบ่งบรรทัดซับให้สั้นแบบ 1 บรรทัดต่อ cue (≥ 0.5 วินาที, ≤ 14 ตัวอักษรไทย, ห้ามขึ้นบรรทัด/คิวใหม่ด้วย `ๆ`) แล้วตรวจด้วย `caption_lint.py`
 - ตรวจทานคำเฉพาะและชื่อเกม/แชมเปียนที่ Descript มักถอดเพี้ยน (เช่น `Chain` → `Shen`) ด้วยการฟังเสียงจริงก่อน export แบบฝังซับ
 - นำเข้า SRT เป็น caption track ใน FilmCraft และใช้ฟอนต์ Mitr Bold ขนาด 56 ทั้งสอง sequence; ตรวจค่ากลับและภาพตัวอย่างหลังจัดตำแหน่ง

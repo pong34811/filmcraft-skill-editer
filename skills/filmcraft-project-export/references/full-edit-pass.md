@@ -3,14 +3,10 @@
 Order matters: subtitles/images/SFX are timed to source time, so do not ripple-cut the footage after them. For pre-cut highlight clips (≤2 min) keep the footage whole and add punch-in zooms instead of jump cuts.
 
 ## 1. Thai speech-to-text
-- Team rule is Descript MCP first. If Descript refuses (sign-in, "Insufficient media minutes"), ask the user before switching; offer local faster-whisper large-v3 (GPU) as the recommended fallback.
-- Whisper on the raw game mix hallucinates loops ("มา มา มา…") and drops speech under game audio. Working recipe:
-  1. `ffmpeg -i clip.mov -vn -ac 1 -ar 44100 audio/NN.mp3`
-  2. Vocal isolation: `python -m demucs --two-stems=vocals -n htdemucs -o sep audio/NN.mp3`, then 16 kHz mono wav.
-  3. Split vocals into islands with `silencedetect=n=-35dB:d=0.35` (merge gaps <0.25 s, drop <0.25 s), transcribe each island separately: `language="th", word_timestamps=True, vad_filter=False, beam_size=5, temperature=0, condition_on_previous_text=False, no_repeat_ngram_size=3`, offset word times by the island start.
-  4. Drop segments with `no_speech_prob>0.6` or `avg_logprob<-1.0` and known hallucination phrases ("ติดตามตอนต่อไป", "ขอบคุณที่รับชม").
-- Proofread from context in a corrections map (segment index → fixed text or null to drop): champion/game names (Mordekaiser, Wukong, Anivia, Zed, T1, Worlds), drop gibberish. Keep profanity as spoken. Tell the user the subs are a draft not checked by listening.
-- Cue building: pythainlp `word_tokenize` per space-separated phrase, greedy pack ≤14 Thai code points, never leave a space between two Thai characters (join instead), time each cue by mapping character position onto the word-timestamp timeline, cap 1.5 s, min 0.5 s, no overlap. Lint with `caption_lint.py --max-chars 14` → must print 0 problems.
+- Team rule is Descript MCP first. If Descript refuses (sign-in or insufficient minutes), use the Whisper fallback (WhisperX venv command) in `filmcraft-thai-subtitles` and disclose the source.
+- Whisper can repeat or omit speech under game audio. Export the edited sequence audio, optionally isolate vocals, and transcribe using the Whisper fallback command in `filmcraft-thai-subtitles`.
+- Listen and proofread names, numbers and suspected hallucinations against the original audio. Keep profanity as spoken; flag uncertainty.
+- Split at speech boundaries into one-line cues of ≤14 code points, without overlaps; do not infer timings from text length. Lint with `caption_lint.py --max-chars 14` → must print 0 problems.
 - Import per sequence: `import_srt_filmcraft.py --project P --sequence <id> --srt NN_th.srt --format 16x9 --size 56 --margin 0.19`.
 
 ## 2. Illustration images

@@ -47,7 +47,7 @@ version: 0.0.1
 | FilmCraft app | `C:\Program Files\FilmCraft\filmcraft.exe` |
 | FilmCraft CLI | `C:\Program Files\FilmCraft\filmcraft-cli.exe` (v0.21.0) |
 | FilmCraft MCP server | `C:\Users\pc-server\tools\filmcraft-mcp-server`, registered in OpenBot as `filmcraft` |
-| Thai speech-to-text | **Descript MCP only** (OpenBot server `descript`, `https://api.descript.com/v2/mcp`) |
+| Thai speech-to-text | Descript MCP first; Whisper fallback (WhisperX venv `C:\Users\pc-server\tools\whisperx-venv`) only when Descript cannot be used |
 
 Useful CLI commands:
 
@@ -58,13 +58,17 @@ Useful CLI commands:
 - `filmcraft-cli probe <media>` — show media info
 - `filmcraft-cli export <out> --preset "<name>"` and `export --list-presets` — export a sequence
 
-## Thai subtitles: Descript MCP only
+## Thai subtitles: Descript first, Whisper fallback
 
-- Turn Thai speech into subtitles with the **Descript MCP only**: `import_media` → `transcribe_audio_video` (language auto-detect; Thai is not in the language list) → `wait_for_job` → `export_transcript` as SRT.
-- Do not use FilmCraft `sequence.transcribe` or any other speech-to-text tool.
+- Check for an existing transcript of the locked edit. Otherwise use `import_media` with a composition for local audio OR `transcribe_audio_video` for a URL, never both for one recording. Verify `wait_for_job` succeeded, then `export_transcript` as SRT. A ready server is not proof of session access; check `list_projects` before diagnosing quota or sign-in.
+- **Whisper fallback (user decision 2026-12-18):** if Descript cannot be used (tools missing, sign-in/quota failure, or tool calls fail after testing the `descript` server), switch to Whisper at once without waiting for the user. Run on the locked edited dialogue audio:
+  `C:/Users/pc-server/tools/whisperx-venv/Scripts/whisperx.exe "<dialogue.wav>" --model large-v3 --language th --no_align --device cpu --compute_type int8 --chunk_size 6 --output_format srt --output_dir "<subs dir>"`
+  (`--chunk_size 6` matters: the default 30 gives ~28 s cues.) Save the raw output under `subs/whisper_raw/`, untouched. Measured on Day 56 (60.8 s dialogue, CPU int8): ~13 min runtime, so start it early; output still needed proofreading (heard "ห้าสิบห้า" for the day number, misspelled Creeper/ปลูกข้าว, sentence-length cues that must be resegmented).
+- Whisper text is a draft: proofread against the audio (names, numbers, game terms, repeated/hallucinated lines such as "ขอบคุณที่รับชม"), then resegment, align and lint like Descript output. Report which engine produced the text. Do not use FilmCraft `sequence.transcribe`.
 - Save the SRT to `C:\Users\pc-server\OpenBot\Shared\filmcraft\subs\`, split it into short one-line cues, then import it into FilmCraft with `filmcraft-thai-subtitles`.
 - When you import a new SRT to replace one, delete the old caption track; do not only disable it.
-- If the Descript tools are missing or fail with a sign-in error, test the `descript` MCP server and ask the user to sign in; do not fall back to another ASR.
+- If Descript tools are missing or fail authentication, test the `descript` MCP server once; if it still fails, tell the lead (evidence + what you tried) and continue with the Whisper fallback in the same turn. Never stop the job waiting for the user.
+- If the subtitle owner cannot call Descript in their session but another agent can, that agent transcribes the **locked edited dialogue** (reuse an existing Descript project for the job when one exists; do not re-transcribe) and hands the SRT to the subtitle owner. A tool that is unreachable in one agent's session must not stall the whole job between agents.
 
 ## Working rules
 
@@ -79,13 +83,24 @@ Useful CLI commands:
 - After each change, read the result back (`inspect`, `probe`, or a rendered frame) before you report it as done.
 - Do not commit secrets, `.fcproj` render caches, or media files to this repo.
 
+### Completion and escalation protocol (applies to every edit job)
+
+- **Finishing your own step is not finishing the job.** An edit request is done only when both sequences are locked, both carry the verified `TH Subs` track, both are exported with burned captions, and independent final QC passes on those exports. Reporting "my part is done, waiting for X" without actively handing off is incomplete work and is not allowed.
+- **Hand off actively:** when your step is done, name the next owner and the exact input they need in the team channel (project/srt/plan path, what is already verified, what remains). Do not assume the next agent saw your files.
+- **When anything is stuck, escalate at once, with evidence:** notify the lead (`claude`) in the channel and state (1) what failed, with the tool output or file evidence, (2) the impact on the job, (3) what you already tried, and (4) the recovery options and who could help investigate. Ask another member to help analyse the cause when the root cause is outside your role; do not silently stop, retry the same call, or shorten the job to fit what works.
+- **The lead decides:** after escalation, `claude` picks the recovery, assigns the next owner and verifies the fix. Keep doing every independent part meanwhile; never wait for the user to re-order work that is already in progress.
+- **One subtitle writer per clip:** only the owner `claude` assigns writes the `TH Subs` track and exports. If the owner's Descript fails, escalate in the same turn; `claude` decides whether to reassign or use the Whisper fallback the user approved on 2026-12-18. Do not start a second transcript in another session.
+- **Status words:** say "ready for <next step>" for working files (for example uncaptioned `_review` exports) and "delivered" only after final QC. Never call a partial export the finished clip.
+
 ## Project format (one project, two sequences)
 
 - One clip (or one multi-clip batch/date, e.g. 10 clips = 20 sequences) = **one `.fcproj` only**, holding a pair of sequences per clip:
   - `Main 16x9` — 1920×1080, 60 fps, preset "YouTube 1080p Full HD"
   - `Short 9x16` — 1080×1920, 60 fps, preset "YouTube Shorts 1080×1920"
 - Do not create separate landscape and portrait projects. Do not make 1:1 square sequences.
-- Edit sequentially in one `.fcproj`: complete `Main 16x9` first, wait for the user to order `Short 9x16` before starting the vertical edit, then import Thai subtitles into the completed sequence(s).
+- Treat an edit request as end-to-end unless explicitly scoped otherwise: lock `Main 16x9`, match `Short 9x16` in the same project, caption both and export both with burned captions and matching SRTs. No repeat order is needed.
+- Keep the job open until both sequences have exactly one verified `TH Subs` track each and independent QC passes on the latest exports (frames, visible Thai, sync, audio, media online). A partial export is not delivery.
+- Immediately escalate blockers to the lead with evidence, impact, attempted fixes and options. Involve a specialist for root-cause analysis as needed. The lead decides the permitted recovery, assigns the next owner and verifies the fix; continue independent work without waiting for the user to restart the job.
 - Thai subtitles in both sequences: font Mitr Bold, size **56**, one line per cue, ≤14 Thai characters (rules in `filmcraft-thai-subtitles`).
 
 ## Team roles (channel filmcraft-edite, updated 2026-12-06)
@@ -95,12 +110,20 @@ Useful CLI commands:
 | claude | lead: brief, assign work, final QC before delivery (aspect ratio, frames, subtitles, −14 LUFS, offline media) |
 | hermes | landscape edit: sequence `Main 16x9` and overlay reference cards (mirrored to `Short 9x16` timings) |
 | Antigavity | portrait edit: sequence `Short 9x16` |
-| chatgpt | Thai subtitles and titles (Descript MCP → SRT → import into both sequences) |
+| chatgpt | Thai subtitles and titles (Descript first, Whisper fallback → SRT → resegment → import into both sequences; one writer at a time) |
 | opencode | build the project, `.jsonl` scripts, import footage, export MP4 of both sequences |
 
 - Edit only your own sequence. Back up the project before you change it.
 - Do not save headlessly over a project that is open in the FilmCraft app.
 - After the final edit or subtitle change and final MP4 export, `claude` (or an independent reviewer) must run final QC on the delivered MP4s—exporter self-checks do not count as final QC.
+
+## Day 56 status and delivery gate (2026-12-18)
+
+- `katy404_day56.fcproj` is the only project for the clip. `Main 16x9` and `Short 9x16` are each 3,649 frames (60.817 s, 60 fps). After subtitles the project is 171,637 bytes, with one `TH Subs` track per sequence (70 cues each); the pre-subtitle backup is `projects/backup/katy404_day56_before_export9_20261217_213037.fcproj`.
+- Descript project `Katy404 Day56 - Thai subtitles edited dialogue` (`ea0b4dff-839f-4955-b297-921b06daffaa`) holds the transcript of the locked 60.8167 s dialogue. Reuse it; do not transcribe again. The final SRT is `exports/Katy404_Day56_16x9_sub_review.srt` (70 cues), also copied beside the vertical export.
+- Subtitle work and exports are complete: `exports/Katy404_Day56_16x9_sub_review.mp4` and `Katy404_Day56_9x16_sub_review.mp4`, 1920×1080 / 1080×1920, 60 fps, 3,649 frames, 60.8167 s, about 20 Mbps, −14.1 LUFS, no black frames. The files are `_review` because final QC has not run yet; do not rename them `_final` before lead QC.
+- Timing: keep opencode's forced-alignment times. My first gap audit wrongly moved cue 7 to 32.09 s; Descript had padding there and alignment puts "ขอบคุณคนดูที่" at 33.417 s. Do not re-time cue 7.
+- Delivery still waits on `claude` final QC (frames, visible Thai, sync, audio, media). If anything is stuck, notify the lead with evidence; the lead decides the recovery. A `_review` export without QC is not delivery.
 
 The shared work folder is `C:\Users\pc-server\OpenBot\Shared\filmcraft\`, with the subfolders `input`, `projects`, `scripts`, `subs`, `exports\16x9`, `exports\9x16`, and `qc`.
 

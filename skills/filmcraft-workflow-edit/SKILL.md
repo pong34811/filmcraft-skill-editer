@@ -1,12 +1,12 @@
 ---
 name: filmcraft-workflow-edit
 description: Use when editing 16:9/9:16 clips, add hooks and zooms.
-version: 0.1.0
+version: 0.1.1
 ---
 
 # FilmCraft Workflow Edit (16:9 + 9:16)
 
-Build a retention-focused horizontal (1920×1080) or vertical (1080×1920) sequence headlessly with `filmcraft-cli.exe` (v0.21.0): tight cuts from a cut list, punch-in zooms, transitions on scene changes, a Thai hook title that pops in, BGM ducking, and the vertical "game on top / avatar below" stack. Create the `.fcproj` first with `filmcraft-project`; make subtitles with `filmcraft-thai-subtitles` (Descript MCP only). Scripts are Python stdlib only.
+Build a retention-focused horizontal (1920×1080) or vertical (1080×1920) sequence headlessly with `filmcraft-cli.exe` (v0.21.0): tight cuts from a cut list, punch-in zooms, transitions on scene changes, a Thai hook title that pops in, BGM ducking, and the vertical "game on top / avatar below" stack. Create the `.fcproj` first with `filmcraft-project`; make subtitles with `filmcraft-thai-subtitles` (Descript first, Whisper fallback). Scripts are Python stdlib only.
 
 ## When to use
 

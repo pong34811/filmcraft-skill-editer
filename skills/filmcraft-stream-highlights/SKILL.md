@@ -1,7 +1,7 @@
 ---
 name: filmcraft-stream-highlights
 description: Use when clipping stream VOD highlights into FilmCraft.
-version: 0.3.2
+version: 0.3.3
 author: Hermes
 license: MIT
 platforms: [windows]
@@ -70,7 +70,7 @@ Invoke every stage through the `terminal` tool with `HIGHLIGHT_JOB` exported; lo
 - `run` without `--project` plus `--save` errors on a missing file; a new project needs `--save-as`, which silently overwrites — check the path first.
 - Media/sequence ids come from the project; never hardcode them. The script maps media by file name from `inspect project`.
 - testsrc clips encoded yuv444 show as "unreadable" offline media in FilmCraft; use `-pix_fmt yuv420p` for synthetic test media.
-- The faster-whisper transcript is selection evidence only. Repo rule: Thai subtitles come from Descript MCP; never import the Whisper text as captions.
+- The faster-whisper highlight transcript is selection evidence only. For captions use Descript first, or the Whisper fallback per `filmcraft-thai-subtitles`; proofread against the actual audio.
 - Batched Whisper segments are ~30 s and coarse: cut points are approximate; list low-confidence clips in the report instead of calling them verified.
 - Stream titles lie about content (a "FREE TALK" can contain a game); set `GAME_OVERRIDES` or per-candidate `game` from what the review saw.
 - Never write analysis wavs/frames into the Drive folder: it syncs GBs for nothing.

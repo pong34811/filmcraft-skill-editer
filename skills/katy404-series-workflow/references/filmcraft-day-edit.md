@@ -15,7 +15,7 @@ Exports of this state: `exports/16x9/Katy404_Day46_16x9_56.mp4`, `exports/9x16/K
   16:9, portrait 9:16). Build 1:1 only when the user writes 1:1 / 1080×1080.
 - Landscape first, then portrait. Both share one cut list and one SRT.
 - Keep FilmCraft open on screen with the project loaded so the user can watch the edit.
-- Thai text from Descript only, resegmented per `filmcraft-thai-subtitles`: one line, ≤14 code points,
+- Thai text from Descript (Whisper fallback only if Descript cannot be used), resegmented per `filmcraft-thai-subtitles`: one line, ≤14 code points,
   ~≤1.5 s per cue. A two-line split ("shortsubs") was rejected: redo by the skill, never wrap.
 - Caption style: Mitr Bold **56**, white, outline 6 black, no box, bottom centre; margin 0.19 (16:9),
   0.45 (9:16). The user set 56 after size 16 proved unreadable.

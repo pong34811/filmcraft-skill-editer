@@ -1,14 +1,14 @@
 ---
 name: filmcraft-thai-subtitles
 description: Use when making Thai subs for FilmCraft, SRT to captions.
-version: 0.1.0
+version: 0.1.1
 ---
 
 # FilmCraft Thai Subtitles
 
 Take a Thai SRT (from Descript), split it into short one-line cues, lint it, import it as a caption track, style it with Mitr, and read it back.
 
-> **ASR policy:** make the Thai transcript with the **Descript MCP only** (`import_media` → `transcribe_audio_video` → `wait_for_job` → `export_transcript` SRT). Do not use FilmCraft `sequence.transcribe` or any other speech-to-text tool. Thai is not in Descript's language list, but auto-detect still transcribes it.
+> **ASR policy:** make the Thai transcript with the **Descript MCP first** (`import_media` → `transcribe_audio_video` → `wait_for_job` → `export_transcript` SRT). If Descript cannot be used, switch at once to the **Whisper fallback** (WhisperX venv, command in rule 1 below) and tell the lead; never stop the job to wait for the user. Do not use FilmCraft `sequence.transcribe`. Thai is not in Descript's language list, but auto-detect still transcribes it.
 
 ## Current channel style (both sequences)
 
@@ -22,24 +22,15 @@ For the shared one-project/two-sequence workflow:
 - `filmcraft-srt-import.md`: import routes (headless or live app), facts about the control channel, and consent rules.
 - `recon-brief-template.md`: brief for subagents that pick the final text per speech chunk from two ASR engines (rules + glossary).
 
-## Many clips cut from long streams (batch highlights)
+## Long streams and batch highlights
 
-Lesson from Armigon 2026-11 (46 clips × 16:9 + 9:16, 1,118 cues). The user reported "ซับไม่ตรงเสียง" and "ถอดคำผิด". The cause was **our own SRT build**, not the import:
-- cue times came from ASR segments of the **uncut** source, shifted by the cut plan, then split **by character share**: cues drifted 0.5–2 s and long stretches had no cue (v01-02: 9.6–27.7 s);
-- a segment that straddled a cut was reused **whole** on both sides (32 places): duplicate lines;
-- one fast ASR pass (Whisper turbo, no proofreading): 87–118 lines with Chinese/Korean/Russian letters or `�`, mangled names (ค่าตะโกน for ฆาตกร, อาเมกอน for อาร์มิกอน), hallucinations ("ขอบคุณที่รับชม");
-- 68% of cues were over 14 characters, so the 9:16 track was shrunk to size 32 instead of 56.
+Past batch work exposed three recurring subtitle failures: timings drift when cues are split by character count, segments can be duplicated across cuts, and unreviewed recognition can corrupt Thai or game names. Apply these rules (Descript first, Whisper fallback):
 
-Rebuild rules (pipeline in `scripts/`, run in order; each reads/writes `SUBFIX_DIR`):
-1. `edit_audio_from_plans.py`: render each clip's **edited** dialogue audio (concat the kept source segments). Check it against a timeline audio export once: lag must be ≈ 0 (Armigon: 0.001 s).
-2. `transcribe_two_engine.py`: Silero VAD on the edited audio (chunks ≤ 3.5 s) → transcribe every chunk with **two engines** (Thai fine-tune `biodatlab/whisper-th-large-v3-combined` converted to CTranslate2, and `large-v3`) via faster-whisper `BatchedInferencePipeline` with `clip_timestamps` (~10 s per clip on an RTX 5060 Ti; the HF `pipeline` was 5× slower and hung when 3 ran in parallel).
-3. Reconcile text per chunk with subagents using `references/recon-brief-template.md` (fill the glossary per channel: names, game terms). Output `recon/<id>.json` = one entry per chunk `{i,text,conf:ok|check,note}`; never invent words absent from both engines; mark context guesses `check`.
-4. `build_srt_aligned.py`: split each chunk into ≤ 14-character pieces (phrase spaces, then pythainlp words), time every piece with wav2vec2-th **CTC forced alignment inside its chunk**, merge/borrow for < 0.5 s cues, strip foreign script and speaker dashes.
-5. `compare_srt_sets.py` (old vs new, energy drift + text agreement with engine B) and `caption_lint.py`. Armigon result: text agreement 0.55 → 0.82 (46/46 clips better), cues starting > 0.4 s off speech 133 → 39, foreign/`�` 87 → 0.
-6. `apply_subs_live.py`: back up the `.fcproj`, then in the live app replace `TH Subs` in **both** `-vdo` and `-short` sequences, set the style (56 / margin 0.19 and 0.45), read back count + first/last text, `file.save`, render one frame of each format and look at it.
-7. Hand the user `listen_list.md` (every `check` cue with its time and the other engine's reading). Two engines agreeing is evidence, not proof.
-
-Still open from that run: a Whisper-word-timestamp check suggested +0.2–0.8 s late starts on some clips while the energy check said 0.00–0.07 s; resolve by listening, not by one metric.
+1. Work from the **locked edited dialogue audio**. Reuse an existing Descript transcript for that exact edit; otherwise transcribe with Descript MCP (`import_media` or `transcribe_audio_video`, then `wait_for_job` and `export_transcript`). If Descript cannot be used (tools missing, sign-in/quota failure, or calls fail after testing the `descript` server), tell the lead and switch at once to the Whisper fallback: `C:/Users/pc-server/tools/whisperx-venv/Scripts/whisperx.exe "<dialogue.wav>" --model large-v3 --language th --no_align --device cpu --compute_type int8 --chunk_size 6 --output_format srt --output_dir "<subs>/whisper_raw"` (the default chunk size 30 gives ~28 s cues). Never stop and wait for the user. Do not use FilmCraft transcription.
+2. Proofread the transcript (Descript or Whisper) against the edited audio, especially names, numbers, and words near cuts. Keep uncertain phrases flagged for a listen-through; do not invent text.
+3. Split cues only at audible word/phrase boundaries, keeping each cue within the source cue's timing. Do not divide time by character share or reuse a cue across a cut. Timing/alignment tools may measure cue times, but must not generate or replace transcript text.
+4. Run `caption_lint.py --max-chars 14 --min-seconds 0.5`; resolve all issues while preserving the transcript wording and audio timing. Deliver a listen list for any unresolved text uncertainty.
+5. Import the single approved SRT into both existing sequences, verify track count/style and rendered frames, then export both sequences with burned captions and sidecar SRTs. A review export without captions is not delivery.
 
 ## When to use
 
@@ -136,10 +127,10 @@ After a burn-in export, check one video frame of the output the same way.
 - **`setText` and `setStyle` print `null` when they succeed.** Confirm with `captions.list`.
 - **The live app needs a token on both sides.** `filmcraft.exe --control 9876` serves the port only when env `FILMCRAFT_CONTROL_TOKEN` (64 hex) is set. `filmcraft-cli --bridge 127.0.0.1:9876` must send the same token. `filmcraft_control.py` keeps the token in `%LOCALAPPDATA%\hermes\filmcraft-control-token`. A double-clicked app has no control port, and v0.21.0 has no menu item for importing captions.
 - **`filmcraft-mcp-server` v1.1.6 live mode sets no token**, so `run_commands live=true` cannot connect to FilmCraft 0.21.0. Use the scripts here instead.
-- **Descript text is a draft.** It mangles English champion/game names (e.g. `Chain` for `Shen`) and numbers and can drop words; flag uncertain terms and listen through before burn-in export.
+- **Descript text is a draft.** It can mangle English champion/game names and numbers or drop words; flag uncertain terms and listen through before burn-in export.
 - **Short cues (< 0.5 s) and leading `ๆ`:** Flashing sub-0.5 s cues or splitting `ๆ` onto a new cue/line hurts readability; `caption_lint.py` checks both automatically.
-- **Cue timing from text length drifts.** Proportional splits were 1–2 s off on Katy404 Day 53. Once the cue text is final, measure the times on the exported audio with `katy404-series-workflow/scripts/align_cues_to_edit.py` (Thai wav2vec2 forced alignment), then replace the track. It measures timing only and is not a transcript source, so the Descript-only text rule still applies.
-- **If the Descript tools are missing or fail with a sign-in error**, test the `descript` MCP server and ask the user to sign in. Do not silently fall back to another ASR: the Armigon 2026-11 fix used the local two-engine pipeline because Descript was unavailable, and that must be stated in the report as a deviation.
+- **Cue timing from text length drifts.** Proportional splits were 1–2 s off on Katy404 Day 53. Once the cue text is final, measure the times on the exported audio with `katy404-series-workflow/scripts/align_cues_to_edit.py` (Thai wav2vec2 forced alignment), then replace the track. It measures timing only and is not a transcript source, so the text must still come from Descript or the Whisper fallback.
+- **If Descript tools are missing or fail**, check `list_projects`, test the `descript` MCP server, and notify the lead in the same turn with the exact error, evidence, impact, and attempted fixes. If the server still cannot be used, switch to the approved Whisper fallback in rule 1 without waiting for the user; do not use any other ASR engine.
 - **Never build cue times from the uncut source.** Transcribe and align the edited audio; a segment that crosses a cut must be split by real timing, never copied to both sides.
 - **Proofread is not optional for batch jobs.** Shipping 46 clips with one unreviewed ASR pass produced the "ซับผิด/ไม่ตรงเสียง" complaint; deliver a listen list with every batch.
 - **An open FilmCraft window keeps the version it loaded.** Saving a `.fcproj` from outside does not reload the app; close it without saving (or use Revert) and reopen before checking subtitles.
