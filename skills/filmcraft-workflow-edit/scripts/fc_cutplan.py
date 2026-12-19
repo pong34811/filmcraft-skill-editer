@@ -8,8 +8,11 @@ Phase 1 creates the sequence and places every segment back to back
 (sourceIn/duration, so video and audio stay in sync). Phase 2 applies the
 layout (full / fill / stack), punch-in zooms, transitions and a hook title.
 Both phases are saved as .jsonl next to the plan as the edit record.
-Exit 0 ok, 1 CLI failure, 2 bad plan, 3 sequence name already exists.
-Stdlib only. Env FILMCRAFT_CLI overrides the CLI path.
+If a phase fails after the sequence was saved, the half-built sequence is
+removed again (project.delete) so the fixed plan can be rerun; if that
+fails too, the script prints how to remove it by hand. Exit 0 ok, 1 CLI
+failure, 2 bad plan, 3 sequence name already exists. Stdlib only. Env
+FILMCRAFT_CLI overrides the CLI path.
 """
 import json
 import os
@@ -26,6 +29,12 @@ def cli(args):
     return r.returncode, r.stdout, r.stderr
 
 
+class RunFailed(RuntimeError):
+    def __init__(self, message, results):
+        super().__init__(message)
+        self.results = results
+
+
 def run_lines(project, lines, record):
     record.write_text("\n".join(json.dumps(l, ensure_ascii=False) for l in lines) + "\n",
                       encoding="utf-8")
@@ -33,9 +42,45 @@ def run_lines(project, lines, record):
     results = [json.loads(x) for x in out.splitlines() if x.strip().startswith("{")]
     bad = [r for r in results if not r.get("ok")]
     if code != 0 or bad:
-        print(out, err, file=sys.stderr)
-        sys.exit(1)
+        raise RunFailed((out + "\n" + err).strip() or f"filmcraft-cli run exited {code}", results)
     return results
+
+
+def created_sequence(results):
+    for r in results:
+        if r.get("id") == "file.newSequence" and r.get("ok") and isinstance(r.get("result"), dict):
+            return r["result"].get("sequence")
+    return None
+
+
+def find_sequence(nodes, seq_id):
+    for n in nodes:
+        if n.get("type") == "Sequence" and n.get("item") == seq_id:
+            return True
+        if find_sequence(n.get("children") or [], seq_id):
+            return True
+    return False
+
+
+def rollback(project, seq_id):
+    """Delete the half-built sequence after a failed phase, so a fixed plan is not blocked by exit 3."""
+    code, out, err = cli(["inspect", "project", "--project", project, "--compact"])
+    if code == 0:
+        try:
+            nodes = json.loads(out)["root"].get("children", [])
+        except (ValueError, KeyError, TypeError):
+            nodes = None
+        if nodes is not None and not find_sequence(nodes, seq_id):
+            # the failed run was not saved, so there is nothing to remove
+            print(f"rollback: sequence {seq_id} was not saved; fix the plan and run again", file=sys.stderr)
+            return
+    code, out, err = cli(["exec", "project.delete", json.dumps({"items": [seq_id]}),
+                          "--project", project, "--save", "--compact"])
+    if code == 0:
+        print(f"rollback: removed sequence {seq_id}; fix the plan and run again", file=sys.stderr)
+    else:
+        print(f"rollback FAILED: delete sequence {seq_id} by hand (project.delete items=[{seq_id}]) "
+              f"before retrying: {(err or out).strip()}", file=sys.stderr)
 
 
 def clamp_pos(px, py, sc, src_w, src_h, fw, fh, anchor):
@@ -99,7 +144,15 @@ def main():
         print("\n".join(json.dumps(l, ensure_ascii=False) for l in p1))
         print(f"# total {t:.2f}s, {len(segs)} segments, layout {layout}")
         return 0
-    res = run_lines(project, p1, rec1)
+    try:
+        res = run_lines(project, p1, rec1)
+    except RunFailed as e:
+        print(e, file=sys.stderr)
+        made = created_sequence(e.results)
+        if made is not None:
+            rollback(project, made)
+        return 1
+    seq_id = created_sequence(res)
     placed = [r["result"]["clips"] for r in res if r["id"] == "timeline.place"]
     for i, s in enumerate(segs):
         s["_clips"] = [placed[i * layers + li][0] for li in range(layers)]  # video clip ids
@@ -174,17 +227,23 @@ def main():
             "text": hook["text"], "position": [fw / 2, y], "size": hook.get("size", 110),
             "seconds": hook.get("seconds", 3), "track": layers, "time": 0}})
     rec2 = Path(f"{stem}_{seq['name'].replace(' ', '_')}_2_polish.jsonl")
-    res2 = run_lines(project, p2, rec2)
-    if hook:
-        gclip = [r["result"]["clip"] for r in res2 if r["id"] == "graphics.newText"][0]
-        p3 = [{"id": "graphics.set", "params": {"clip": gclip, "layer": 0, "props": {
-            "font": hook.get("font", "Mitr"), "font_style": hook.get("font_style", "Bold"),
-            "align": "center", "fill_color": hook.get("color", "#ffe14d"), "stroke": True,
-            "stroke_width": hook.get("stroke_width", 10), "shadow": True}}}]
-        for sec, val in ((0, 40), (0.1, 112), (0.1667, 100)):  # pop-in
-            p3.append({"id": "graphics.set", "params": {"clip": gclip, "layer": 0,
-                       "props": {"scale": val}, "time": int(round(sec * TPS)), "keyframe": True}})
-        run_lines(project, p3, Path(f"{stem}_{seq['name'].replace(' ', '_')}_3_hook.jsonl"))
+    try:
+        res2 = run_lines(project, p2, rec2)
+        if hook:
+            gclip = [r["result"]["clip"] for r in res2 if r["id"] == "graphics.newText"][0]
+            p3 = [{"id": "graphics.set", "params": {"clip": gclip, "layer": 0, "props": {
+                "font": hook.get("font", "Mitr"), "font_style": hook.get("font_style", "Bold"),
+                "align": "center", "fill_color": hook.get("color", "#ffe14d"), "stroke": True,
+                "stroke_width": hook.get("stroke_width", 10), "shadow": True}}}]
+            for sec, val in ((0, 40), (0.1, 112), (0.1667, 100)):  # pop-in
+                p3.append({"id": "graphics.set", "params": {"clip": gclip, "layer": 0,
+                           "props": {"scale": val}, "time": int(round(sec * TPS)), "keyframe": True}})
+            run_lines(project, p3, Path(f"{stem}_{seq['name'].replace(' ', '_')}_3_hook.jsonl"))
+    except RunFailed as e:
+        print(e, file=sys.stderr)
+        if seq_id is not None:
+            rollback(project, seq_id)
+        return 1
     print(json.dumps({"sequence": seq["name"], "seconds": round(t, 3), "layout": layout,
                       "segments": [{"in": s["in"], "out": s["out"], "clips": s["_clips"]}
                                    for s in segs]}, ensure_ascii=False))

@@ -45,9 +45,18 @@ def main() -> int:
                       f"{' '.join(kf)}")
             for t in track.get("transitions", []):
                 print(f"  {track['name']:<9} transition {json.dumps(t, ensure_ascii=False)[:160]}")
-    for cap in seq.get("captionTracks", seq.get("captions", [])) or []:
-        if isinstance(cap, dict):
-            print(f"  caption track {cap.get('id')} {cap.get('name')} items={len(cap.get('items', []))}")
+    cap = subprocess.run(
+        [CLI, "exec", "captions.list", "--project", sys.argv[1], "--compact"],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    if cap.returncode == 0:
+        for t in json.loads(cap.stdout or "{}").get("tracks", []):
+            st = t.get("style") or {}
+            print(f"  caption track {t.get('id')} {t.get('name')!r} cues={len(t.get('captions', []))} "
+                  f"font={st.get('font')} size={st.get('size')} anchor={st.get('anchor')} "
+                  f"margin={round(st.get('margin') or 0, 3)}")
+    else:
+        print(f"  captions.list failed: {(cap.stderr or cap.stdout).strip()}", file=sys.stderr)
     if seq.get("markers"):
         print(f"  markers: {len(seq['markers'])}")
     return 0

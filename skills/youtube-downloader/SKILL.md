@@ -1,7 +1,7 @@
 ---
 name: youtube-downloader
 description: Use when downloading YouTube videos/playlists as footage.
-version: 0.0.1
+version: 0.0.2
 author: claude
 metadata:
   hermes:

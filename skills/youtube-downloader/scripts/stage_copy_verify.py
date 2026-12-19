@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -68,27 +69,50 @@ def main() -> int:
     results, ok = [], True
     for p in files:
         out = dst / p.name
+        part = out.with_name(out.name + ".part")
         r = {"file": p.name, **ref[p.name]}
-        if out.exists():
-            if out.stat().st_size == r["size"] and sha256(out) == r["sha256"]:
-                r["action"] = "kept-identical"
+        try:
+            if part.exists():
+                part.unlink()  # leftover of an interrupted earlier run
+            if out.exists():
+                if out.stat().st_size == r["size"] and sha256(out) == r["sha256"]:
+                    r["action"] = "kept-identical"
+                else:
+                    r["action"] = "MISMATCH-not-overwritten"
+                    r["verified"] = False
+                    ok = False
+                    results.append(r)
+                    print(f"FAIL    {p.name}: destination differs; left untouched", flush=True)
+                    continue
             else:
-                r["action"] = "MISMATCH-not-overwritten"
-                ok = False
-                results.append(r)
-                print(f"FAIL    {p.name}: destination differs; left untouched")
-                continue
-        else:
-            shutil.copy2(p, out)
-            r["action"] = "copied"
-        dsize, dsha = out.stat().st_size, sha256(out)
-        r["verified"] = dsize == r["size"] and dsha == r["sha256"]
-        r["probe"] = probe(out)
-        pr = r["probe"]
-        good = r["verified"] and pr.get("video") and pr.get("audio") and pr.get("duration", 0) > 0
-        ok &= bool(good)
-        print(f"{'OK' if good else 'FAIL':7} {p.name}  {r['action']}  "
-              f"{pr.get('height')}p  {pr.get('duration', 0):.1f}s")
+                # copy + verify under a .part name; only a complete, verified copy gets the real name
+                shutil.copy2(p, part)
+                r["action"] = "copied"
+            target = out if out.exists() else part
+            dsize, dsha = target.stat().st_size, sha256(target)
+            r["verified"] = dsize == r["size"] and dsha == r["sha256"]
+            r["probe"] = probe(target)
+            pr = r["probe"]
+            good = bool(r["verified"] and pr.get("video") and pr.get("audio") and pr.get("duration", 0) > 0)
+            if target == part:
+                if good:
+                    os.replace(part, out)
+                else:
+                    r["action"] = "FAILED-copy-removed"
+                    part.unlink(missing_ok=True)
+            ok &= good
+            print(f"{'OK' if good else 'FAIL':7} {p.name}  {r['action']}  "
+                  f"{pr.get('height')}p  {pr.get('duration', 0):.1f}s", flush=True)
+        except Exception as e:  # one bad file must not stop the others or skip the manifest
+            ok = False
+            r["action"] = "ERROR"
+            r["verified"] = False
+            r["error"] = f"{type(e).__name__}: {e}"
+            try:
+                part.unlink(missing_ok=True)
+            except OSError:
+                pass
+            print(f"FAIL    {p.name}: {r['error']}", flush=True)
         results.append(r)
 
     for vid in filter(None, a.ids.split(",")):

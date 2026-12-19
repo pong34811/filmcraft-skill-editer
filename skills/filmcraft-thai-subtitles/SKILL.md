@@ -1,7 +1,7 @@
 ---
 name: filmcraft-thai-subtitles
 description: Use when making Thai subs for FilmCraft, SRT to captions.
-version: 0.1.1
+version: 0.1.2
 ---
 
 # FilmCraft Thai Subtitles

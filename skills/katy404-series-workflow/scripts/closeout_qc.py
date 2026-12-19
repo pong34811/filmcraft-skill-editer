@@ -4,11 +4,13 @@
 Per MP4: codecs, size, fps, SAR, duration, container frames, bytes, MD5, integrated
 loudness + true peak (ebur128), black segments (blackdetect), and a caption-band strip
 PNG (one tile per second, row-major) for visual subtitle/HUD review with vision_analyze.
-One video decode per file (blackdetect and strip share it).
+One video decode per file (blackdetect and strip share it). Black runs touching the very
+start or end are fade-from/to-black: up to --allow-edge-black seconds they are reported
+separately as black_edges, not failures. Any other black segment fails.
 
 Usage:
   python closeout_qc.py OUT_16x9.mp4 OUT_9x16.mp4 [--compare-dir DIR] [--strip-dir DIR]
-         [--lufs -14] [--lufs-tol 0.5] [--max-peak -1.0] [--json]
+         [--lufs -14] [--lufs-tol 0.5] [--max-peak -1.0] [--allow-edge-black 1.0] [--json]
 --compare-dir: a folder holding same-named copies (e.g. Shared exports) whose MD5 must match.
 Exit: 0 all pass, 1 a check failed, 2 bad input / ffmpeg missing.
 """
@@ -72,6 +74,26 @@ def analyze(p: Path, info: dict, strip: Path) -> dict:
             "strip_layout": f"{cols} cols x {rows} rows, tile n = second n (row-major), band y={y} h={bh}"}
 
 
+EDGE_TOL = 0.15  # blackdetect timestamps sit on frame boundaries, not on the container duration
+
+
+def split_black(black, duration, allow_edge):
+    """Split black runs into (edge_fades, real_blacks).
+
+    A run that touches the start (<= EDGE_TOL) or the end (>= duration - EDGE_TOL) and lasts at most
+    allow_edge seconds is a fade from/to black. Everything else (an interior black gap, a long black
+    stretch, an all-black file) is a real failure.
+    """
+    edges, bad = [], []
+    for s, e in black:
+        touches_edge = s <= EDGE_TOL or e >= duration - EDGE_TOL
+        if allow_edge > 0 and touches_edge and (e - s) <= allow_edge + 1e-6:
+            edges.append([s, e])
+        else:
+            bad.append([s, e])
+    return edges, bad
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mp4", nargs="+")
@@ -80,6 +102,8 @@ def main() -> int:
     ap.add_argument("--lufs", type=float, default=-14.0)
     ap.add_argument("--lufs-tol", type=float, default=0.5)
     ap.add_argument("--max-peak", type=float, default=-1.0)
+    ap.add_argument("--allow-edge-black", type=float, default=1.0,
+                    help="seconds of fade-from/to-black allowed at the very start/end (0 = flag every black run)")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
@@ -110,6 +134,7 @@ def main() -> int:
             fails.append(f"{f.name}: loudness {info['lufs']} LUFS")
         if info["true_peak"] is None or info["true_peak"] > a.max_peak:
             fails.append(f"{f.name}: true peak {info['true_peak']}")
+        info["black_edges"], info["black"] = split_black(info["black"], info["seconds"], a.allow_edge_black)
         if info["black"]:
             fails.append(f"{f.name}: black {info['black']}")
         rows.append(info)
@@ -122,7 +147,9 @@ def main() -> int:
             print(f"{Path(r['file']).name}: {r['vcodec']}/{r['acodec']} {r['width']}x{r['height']} "
                   f"{r['fps']:g}fps SAR {r['sar']} {r['seconds']}s {r['frames']}f "
                   f"{r['bytes'] / 2**20:.1f} MiB  I={r['lufs']} LUFS TP={r['true_peak']}  "
-                  f"black={len(r['black'])}  md5={r['md5']}"
+                  f"black={len(r['black'])}"
+                  + (f" edge_fades={r['black_edges']}" if r['black_edges'] else "")
+                  + f"  md5={r['md5']}"
                   + (f"  copy_match={r['copy_md5_match']}" if 'copy_md5_match' in r else ""))
             print(f"  strip: {r['strip']} ({r['strip_layout']})")
         print("PASS" if not fails else "FAIL:\n  " + "\n  ".join(fails))

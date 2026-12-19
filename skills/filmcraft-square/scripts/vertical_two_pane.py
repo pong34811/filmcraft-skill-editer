@@ -14,8 +14,9 @@ pane aspect (1080/864 = 1.25 for PANE_TOP 1056); the script adjusts y0 to keep i
 """
 import argparse, json, os, subprocess, sys, tempfile
 
-CLI = r"C:\Program Files\FilmCraft\filmcraft-cli.exe"
-BR = ["--bridge", "127.0.0.1:9876", "--compact"]
+CLI = os.environ.get("FILMCRAFT_CLI", r"C:\Program Files\FilmCraft\filmcraft-cli.exe")
+PORT = os.environ.get("FILMCRAFT_CONTROL_PORT", "9876")
+BR = ["--bridge", f"127.0.0.1:{PORT}", "--compact"]
 
 
 def run_lines(lines):
@@ -50,8 +51,15 @@ ap.add_argument("--src", default="1920,1080")
 a = ap.parse_args()
 SW, SH = (float(v) for v in a.src.split(","))
 x0, y0, x1, y1 = (float(v) for v in a.window.split(","))
+if not (0 < a.pane_top < 1920):
+    sys.exit(f"--pane-top must be between 0 and 1920, got {a.pane_top:g}")
+if not (0 <= x0 < x1 <= SW and 0 <= y1 <= SH and SW > 0 and SH > 0):
+    sys.exit(f"window {x0:g},{y0:g},{x1:g},{y1:g} must be inside the {SW:g}x{SH:g} source with x0 < x1, y1 <= {SH:g}")
 pane_h = 1920.0 - a.pane_top
 y0 = y1 - (x1 - x0) * pane_h / 1080.0  # keep pane aspect
+if y0 < 0:
+    sys.exit(f"window {a.window}: keeping the pane aspect needs y0={y0:.1f} < 0; "
+             f"use a window no wider than {y1 * 1080.0 / pane_h:.1f} px or a larger y1")
 scale = 1080.0 / (x1 - x0) * 100.0
 
 for s in [int(v) for v in a.seqs.split(",")]:

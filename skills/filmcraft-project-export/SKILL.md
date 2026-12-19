@@ -1,7 +1,7 @@
 ---
 name: filmcraft-project-export
 description: Use when building/editing/exporting FilmCraft batch jobs.
-version: 0.5.5
+version: 0.5.6
 author: Hermes
 license: MIT
 metadata:

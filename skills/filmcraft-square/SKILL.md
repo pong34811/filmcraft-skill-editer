@@ -1,7 +1,7 @@
 ---
 name: filmcraft-square
 description: Use when making 16:9 or 9:16 VTuber zoom or square boxes.
-version: 0.3.0
+version: 0.3.1
 ---
 
 # FilmCraft Square (16:9 & 9:16 VTuber Zoom)

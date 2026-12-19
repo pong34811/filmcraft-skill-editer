@@ -31,11 +31,9 @@ def sequence_manifest(doc: dict) -> dict[int, dict]:
         video = [t for t in seq.get("video_tracks", []) if t.get("kind") == "Video"]
         audio = [t for t in seq.get("audio_tracks", []) if t.get("kind") == "Audio"]
 
-        def count_track(track_name: str) -> int:
-            for track in video:
-                if track.get("name") == track_name:
-                    return len(track.get("items", []))
-            return 0
+        def count_track(index: int) -> int:
+            # position (V1, V2...), not track name: real projects rename tracks (e.g. Game Top / VTuber Bottom)
+            return len(video[index].get("items", [])) if index < len(video) else 0
 
         out[int(key)] = {
             "id": int(key),
@@ -46,8 +44,8 @@ def sequence_manifest(doc: dict) -> dict[int, dict]:
             "audio_tracks": len(audio),
             "video_items": sum(len(t.get("items", [])) for t in video),
             "audio_items": sum(len(t.get("items", [])) for t in audio),
-            "v1": count_track("Video 1"),
-            "v2": count_track("Video 2"),
+            "v1": count_track(0),
+            "v2": count_track(1),
             "transitions": sum(len(t.get("transitions", [])) for t in video),
         }
     return out

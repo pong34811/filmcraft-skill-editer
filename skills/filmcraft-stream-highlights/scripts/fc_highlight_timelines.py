@@ -88,11 +88,13 @@ def cmd_import(a):
         if missing:
             sys.exit("not in --media-dir:\n  " + "\n  ".join(missing))
     paths = [files[s] for s in used if pathlib.Path(files[s]).name not in have]
-    if bin_id is None:
-        rows.append({"id": "file.newBin", "params": {"name": "Footage"}})
-        bin_id = 1  # first bin in a new project; confirm with inspect afterwards
+    # A run script cannot know the id of a bin it creates, so import into an existing Footage bin
+    # or (no Footage bin / no --inspect) into the project root.
     if paths:
-        rows.append({"id": "file.import", "params": {"paths": paths, "bin": bin_id}})
+        params = {"paths": paths}
+        if bin_id is not None:
+            params["bin"] = bin_id
+        rows.append({"id": "file.import", "params": params})
     jl(a.out, rows)
 
 

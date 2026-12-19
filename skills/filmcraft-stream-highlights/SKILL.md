@@ -1,7 +1,7 @@
 ---
 name: filmcraft-stream-highlights
 description: Use when clipping stream VOD highlights into FilmCraft.
-version: 0.3.3
+version: 0.3.4
 author: Hermes
 license: MIT
 platforms: [windows]

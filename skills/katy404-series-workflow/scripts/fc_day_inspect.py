@@ -137,6 +137,9 @@ def main() -> int:
         if out.resolve() == src.resolve():
             print("--copy must differ from the input project", file=sys.stderr)
             return 2
+        if out.exists():
+            print(f"--copy already exists (choose a new path): {out}", file=sys.stderr)
+            return 2
         doc.setdefault("view", {})["active_sequence"] = match[0]
         out.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
         print(f"wrote {out} with active_sequence={match[0]}")

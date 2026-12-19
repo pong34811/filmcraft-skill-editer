@@ -5,13 +5,15 @@ usage: py -3.13 apply_subs.py [id ...]"""
 import json, os, re, subprocess, sys, tempfile
 
 D = os.environ.get("SUBFIX_DIR") or os.getcwd()   # work dir: wav/ tx/ recon/ srt/ qc/
-CLI = r"C:\Program Files\FilmCraft\filmcraft-cli.exe"
-BR = ["--bridge", "127.0.0.1:9876", "--compact"]
+CLI = os.environ.get("FILMCRAFT_CLI", r"C:\Program Files\FilmCraft\filmcraft-cli.exe")
+PORT = os.environ.get("FILMCRAFT_CONTROL_PORT", "9876")
+BR = ["--bridge", f"127.0.0.1:{PORT}", "--compact"]
+CAPTION_NAME = "TH Subs"
 STYLE = {
     "vdo": dict(font="Mitr", fontStyle="Bold", size=56, color="#ffffff", outline=6, outlineColor="#000000",
                 background=False, anchor="bottom", align="center", margin=0.19),
     "short": dict(font="Mitr", fontStyle="Bold", size=56, color="#ffffff", outline=6, outlineColor="#000000",
-                  background=False, anchor="top", align="center", margin=0.45),
+                  background=False, anchor="bottom", align="center", margin=0.45),
 }
 
 
@@ -65,15 +67,21 @@ for cid in ids:
         run_lines([cmd("sequence.open", item=sid)])
         assert insp("sequence")["id"] == sid
         old = ex("captions.list").get("tracks", [])
-        if old:
-            run_lines([cmd("captions.deleteTrack", track=tr["id"]) for tr in old])
-        run_lines([cmd("captions.import", path=srt, name="TH Subs", language="th")])
-        tracks = ex("captions.list")["tracks"]
-        assert len(tracks) == 1, (name, len(tracks))
-        run_lines([cmd("captions.setStyle", track=tracks[0]["id"], **STYLE[kind])])
-        caps = ex("captions.list")["tracks"][0]["captions"]
-        ok = len(caps) == len(want) and caps[0]["text"].strip() == want[0] and caps[-1]["text"].strip() == want[-1]
-        r = {"id": cid, "seq": name, "old_tracks": len(old), "caps": len(caps), "srt": len(want), "ok": ok}
+        replace = [tr for tr in old if tr.get("name") == CAPTION_NAME]   # only our track; other caption tracks stay
+        if replace:
+            run_lines([cmd("captions.deleteTrack", track=tr["id"]) for tr in replace])
+        run_lines([cmd("captions.import", path=srt, name=CAPTION_NAME, language="th")])
+        tracks = ex("captions.list").get("tracks", [])
+        mine = [tr for tr in tracks if tr.get("name") == CAPTION_NAME]
+        assert len(mine) == 1, (name, [tr.get("name") for tr in tracks])
+        run_lines([cmd("captions.setStyle", track=mine[0]["id"], **STYLE[kind])])
+        tracks = ex("captions.list").get("tracks", [])
+        mine = [tr for tr in tracks if tr.get("name") == CAPTION_NAME]
+        caps = mine[0].get("captions", []) if len(mine) == 1 else []
+        ok = (len(mine) == 1 and len(caps) == len(want) and bool(want)
+              and caps[0]["text"].strip() == want[0] and caps[-1]["text"].strip() == want[-1])
+        r = {"id": cid, "seq": name, "old_tracks": len(replace), "other_tracks": len(old) - len(replace),
+             "caps": len(caps), "srt": len(want), "ok": ok}
         rep.append(r); print(json.dumps(r, ensure_ascii=False), flush=True)
         if not ok:
             sys.exit(f"mismatch in {name}")
