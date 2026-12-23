@@ -27,4 +27,5 @@ Run this pass after picking candidates and before building timelines. Sources ar
 - https://www.descript.com/blog/article/learn-how-to-edit-a-comedy-clip-and-make-your-jokes-land
 
 ## Job log
+- Katy404 Shorts 2026-12 (public views, 27 Shorts): <=64 s median 1,006 views vs 65-100 s 86 and >100 s 138; same-clip 16:9 uploads median 9-60 views. Dark first frame with no hook text and static talking-avatar clips performed worst. Cap Shorts at ~60 s and open with on-screen hook text.
 - Armigon 2026-11: 72 → keep 46 / backup 4 / drop 22. Most drops: post-game recaps, donation/system explanations, garbled transcripts with low loudness, needs-context lore. Typical trim: cut 20–60 s of lead-in, end at the laugh.

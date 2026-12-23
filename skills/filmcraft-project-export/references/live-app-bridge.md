@@ -9,6 +9,9 @@ Use this when the user should see the edit happen in FilmCraft.
 4. Send edits the same way and end each script with `{"id":"file.save","params":{}}`. Check the result with a window screenshot through computer-use `get_window_state` with `include_accessibility_tree:false` and `screenshot_out_file`.
 
 ## Pitfalls
+- The control port is not always 9876: another agent may have started the app with a different `--control` port. Read it before any bridge call: `powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"name like 'filmcraft%'\" | select ProcessId,CommandLine"` (also shows any `filmcraft-cli ... run <x>.jsonl` still waiting on an export). A refused 9876 with the app running usually means a different port, not a missing token.
+- Exports run as app jobs: `jobs.list` shows `done/total/etaSeconds`, `jobs.cancel {"job":id}` stops one. Cancel a running export of a version you are about to change before editing, and don't edit the sequence while a job is still exporting it.
+- `render` is headless-only; it refuses `--bridge`. For frame QC of the live project, `cp` the saved `.fcproj` to a temp name in the SAME folder (media paths are project-relative), `render --project <copy> --seconds t --out f.png --scale 0.5`, then delete the copy.
 - An app opened from its icon or with a `.fcproj` argument has no control port. Close it and start it again with `--control`, otherwise bridge commands cannot reach it.
 - The jsonl format is `{"id":...,"params":...}`, not `cmd`/`args`.
 - The MCP server's `open_in_filmcraft` / `run_commands live=true` read the token from their own process environment. After `setx`, they work only after the MCP host (OpenBot) restarts. Until then, use `filmcraft-cli --bridge` directly.

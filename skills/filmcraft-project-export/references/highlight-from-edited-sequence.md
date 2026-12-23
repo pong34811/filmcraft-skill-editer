@@ -1,0 +1,19 @@
+# Highlight timeline cut from an already-edited sequence
+
+Use when the user asks for a highlight / short-recap timeline ("สร้าง timeline ไฮไลท์ และ export") of a job whose full `Main` sequence is already polished (zoom beats, SFX, mixed voice stem, approved captions). The highlight is a NEW sequence in the same `.fcproj`; Main stays untouched.
+
+## Procedure
+1. **Read the live state** (bridge port from the process command line, see `live-app-bridge.md`): `inspect project --bridge` (`dirty:false`, revision), then with Main active `inspect sequence --bridge` and `exec captions.list '{}'` → save both JSONs. Note per track: V1 clip `sourceIn` (Main frame 0 = source frame N), V1/V2 motion params, which audio track carries the mixed voice stem (V1 may have no linked audio), SFX clips with `sourceIn`/`gainDb`, and the caption track `style`.
+2. **Pick beats from the newest approved SRT** (Main-timeline seconds): story order setup → want → pulls → payoff, 8–12 segments, 60–90 s for 16:9, ending on the payoff line (not the outro). Cut between cues, never mid-sentence.
+3. **Snap every boundary to the quietest 10–20 ms point within ±0.25 s** of the voice stem (numpy RMS on the wav; wav time = Main time + V1 source offset), then round to frames. BGM under speech is continuous, so cue gaps alone still cut words.
+4. **Generate one build JSONL** (`file.newSequence` 1920×1080/60, then per segment at the running position `pos`):
+   - V1: `timeline.place item=<movie> track:"V1" frame:pos sourceIn:{frame:a+off} duration:{frame:b-a} audio:false`
+   - A1: same window from the voice-stem item, `video:false`, but `sourceIn:{seconds:(a+off)/60}`. **Never `{frame}` on an audio-only item:** FilmCraft counts a WAV in 23.976 fps, so frame N lands 2.5025× too late (Bardock LR: picture 204.3 s, voice 511.3 s, later segments past the end of the file)
+   - V2 zoom beats: every Main V2 clip overlapping [a,b] by ≥30 frames, clipped to the overlap, `audio:false`
+   - SFX: every Main A2/A3 clip whose start lies inside [a,b−10f], same track, original `sourceIn`, duration clipped to the segment end
+   Run through `--bridge`; ids come back per line.
+5. **Polish JSONL from a fresh `inspect sequence`** (ids are only known now): `effects.setParam` motion `scale`/`position` copied from Main (new clips default to scale 100 → wrong framing); `clip.audioGain mode:set` with each SFX's Main `gainDb`; `sequence.applyAudioTransition constant_power frames:6 edge:in align:center` on every A1 clip after the first (masks BGM jumps at cuts); `captions.import` of the shifted SRT.
+6. **Shift captions**: keep cues whose overlap with [a,b] is ≥0.25 s and ≥50 % of the cue, clip to the segment, offset by `pos − a`.
+7. **Re-apply caption style**: `captions.import` creates the track with the app default (Inter SemiBold 54, background on, margin 0.08). Immediately `captions.setStyle` with Main's exact style (font, fontStyle, size, background:false, margin, outline, outlineColor). Then `file.save`.
+8. **Verify**: A/V sync first: every A1 `source_in` must equal its V1 partner, then cross-correlate each exported segment's audio with the source recording (offset must match the picture; LUFS and still frames do not catch this). Then readback counts (V1 = segments, V2 = zooms, transitions = segments−1, gains), render 3–4 frames from the saved project (zoom beat, caption, normal layout), export via `file.exportMedia sequence:<id>` to a local folder (burnCaptions, srt sidecar, `loudnessLufs:-14`, NVENC), ffprobe + `ebur128=peak=true`, copy MP4+SRT into `exports/`, re-check MD5 after ~1 min.
+9. **Deliver**: a 540p preview for chat (attachments must live in the agent workspace or the shared dir, so copy the preview/SRT there first), a beat table with highlight timestamps, measured LUFS/TP, and the open items (not ear-checked; caption words inherited from the source SRT).

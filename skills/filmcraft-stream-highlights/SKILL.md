@@ -22,6 +22,7 @@ User-facing text — inventory, clip table, report, chat — is Thai; keep code,
 - "ช่วงเล่นเกม / ช่วงสนุกสนาน / ช่วง meme", length "30 วิ – 3 นาที".
 - "วิเคราะห์ footage เสร็จแล้วสร้าง Timeline แต่ละคลิปใน FilmCraft".
 - Any channel (Hoshi_1489, Katy404, …); the folder changes every job.
+- Not for a single recording whose `Main` sequence is already edited (zooms, SFX, approved subs) and the user asks for a highlight timeline of it: skip this funnel and follow `filmcraft-project-export` → `references/highlight-from-edited-sequence.md`, which reuses the approved layers and the reviewed SRT.
 
 ## Prerequisites
 - FilmCraft CLI `C:\Program Files\FilmCraft\filmcraft-cli.exe` (v0.21.0, not on PATH).
