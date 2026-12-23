@@ -1,7 +1,7 @@
 ---
 name: filmcraft-mcp-setup
 description: Use when setting up FilmCraft MCP and control server.
-version: 0.0.1
+version: 0.0.2
 ---
 
 # FilmCraft MCP & Control Server Setup
@@ -74,6 +74,7 @@ python "C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\filmcraft-thai-
 
 ## Pitfalls
 
+- **`run_commands` with `project_path` edits in the visible window** and opens it when needed; pass `live:false` for a hidden run, and end the steps with `file.save`. It refuses when another project has unsaved changes. After rebuilding the server (`npm run build`), start a new agent session to load it.
 - **Already-running agent hosts keep the old environment:** Setting User Environment Variables does not update running OpenBot/Hermes/IDE processes. Always restart the host app after setting `FILMCRAFT_CONTROL_TOKEN`, and tell the user in Thai to restart it if `ProcessToken` is empty.
 - **Double-click launch has no control port:** If `filmcraft.exe` is open without `--control`, save and close it before running `filmcraft_control.py launch`.
 - **Token mismatch:** Both `filmcraft.exe --control 9876` and `filmcraft-cli.exe --bridge 127.0.0.1:9876` (or `filmcraft-mcp-server`) must share the exact 64-hex `FILMCRAFT_CONTROL_TOKEN`.

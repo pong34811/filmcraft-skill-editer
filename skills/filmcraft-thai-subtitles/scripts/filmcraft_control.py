@@ -9,10 +9,12 @@ Usage:
   python filmcraft_control.py status [--port 9876]
   python filmcraft_control.py launch --project "C:/.../job.fcproj" [--port 9876]
 
-`launch` refuses while another filmcraft.exe has the same project open (save and
-close it first: two instances on one .fcproj overwrite each other). The token is
+`launch` shows the project in the controlled app, starting it when needed. It refuses
+while FilmCraft is open without a control port, or has unsaved changes in another
+project (file.open would silently drop them). The token is
 kept in %LOCALAPPDATA%/hermes/filmcraft-control-token (created once, reused).
-Exit 0 ok, 2 blocked (project already open / port busy), 1 failure.
+Exit 0 ok, 2 blocked (see message), 1 failure.
+Other skill scripts import show() and live_cli() to edit in the visible window.
 """
 import argparse
 import json
@@ -26,6 +28,7 @@ from pathlib import Path
 
 APP = os.environ.get("FILMCRAFT_APP", r"C:\Program Files\FilmCraft\filmcraft.exe")
 CLI = os.environ.get("FILMCRAFT_CLI", r"C:\Program Files\FilmCraft\filmcraft-cli.exe")
+PORT = int(os.environ.get("FILMCRAFT_CONTROL_PORT", 9876))
 TOKEN_FILE = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "hermes" / "filmcraft-control-token"
 
 
@@ -59,6 +62,62 @@ def bridge(port, *args):
                           capture_output=True, text=True, encoding="utf-8", env=env)
 
 
+def same(a, b):
+    return bool(a) and os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+
+
+def show(project, port=PORT):
+    """Show project in the controlled app. Returns None when it is open, else why not."""
+    proj = str(Path(project).resolve())
+    if port_open(port):
+        r = bridge(port, "inspect", "project")
+        if r.returncode:
+            return f"port {port} does not answer as FilmCraft: {r.stderr.strip()}"
+        cur = json.loads(r.stdout)
+        if same(cur.get("path"), proj):
+            return None
+        if cur.get("dirty"):
+            return f"FilmCraft has unsaved changes in {cur.get('path') or 'an untitled project'}. Save it first."
+        r = bridge(port, "exec", "file.open", json.dumps({"path": proj}, ensure_ascii=False))
+        return r.stderr.strip() or "file.open failed" if r.returncode else None
+    if running_apps():
+        return "FilmCraft is open without --control. Save and close it, then try again."
+    env = dict(os.environ, FILMCRAFT_CONTROL_TOKEN=token())
+    subprocess.Popen([APP, "--control", str(port), proj], env=env,
+                     creationflags=getattr(subprocess, "DETACHED_PROCESS", 0))
+    deadline = time.time() + 60
+    while time.time() < deadline:
+        time.sleep(1)
+        if port_open(port):
+            r = bridge(port, "inspect", "project")  # errors until the project loads
+            if r.returncode == 0 and same(json.loads(r.stdout).get("path"), proj):
+                return None
+    return f"app did not show the project on port {port} within 60 s"
+
+
+def live_cli(args, port=PORT):
+    """Run filmcraft-cli args written for `--project P [--save]` in the open app instead."""
+    args = [a for a in args if a != "--compact"]
+    i = args.index("--project")
+    project = args[i + 1]
+    del args[i:i + 2]
+    save = "--save" in args
+    if save:
+        args.remove("--save")
+    r = bridge(port, "inspect", "project")
+    if r.returncode:
+        return r
+    # another agent may have switched the shared window since the last command
+    if not same(json.loads(r.stdout).get("path"), project):
+        return subprocess.CompletedProcess(args, 1, "", f"FilmCraft no longer shows {project}")
+    r = bridge(port, *args)
+    if save and r.returncode == 0:
+        s = bridge(port, "exec", "file.save")
+        if s.returncode:
+            return s
+    return r
+
+
 def status(port):
     apps = running_apps()
     info = {"port": port, "listening": port_open(port),
@@ -73,37 +132,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("action", choices=["status", "launch"])
     ap.add_argument("--project")
-    ap.add_argument("--port", type=int, default=int(os.environ.get("FILMCRAFT_CONTROL_PORT", 9876)))
+    ap.add_argument("--port", type=int, default=PORT)
     a = ap.parse_args()
     if a.action == "status":
         print(json.dumps(status(a.port), ensure_ascii=False, indent=1))
         return
     if not a.project or not Path(a.project).is_file():
         sys.exit("launch needs an existing --project .fcproj")
-    proj = str(Path(a.project).resolve())
-    for app in running_apps():
-        cmd = (app["CommandLine"] or "").replace("/", "\\").lower()
-        if proj.replace("/", "\\").lower() in cmd and "--control" not in cmd:
-            print(f"BLOCKED: pid {app['ProcessId']} has this project open without --control. "
-                  "Save and close it in FilmCraft, then run launch again.")
-            sys.exit(2)
-    if port_open(a.port):
-        print(json.dumps(status(a.port), ensure_ascii=False))
-        print(f"BLOCKED: port {a.port} already in use (see status above).")
+    why = show(a.project, a.port)
+    if why:
+        print(f"BLOCKED: {why}")
         sys.exit(2)
-    env = dict(os.environ, FILMCRAFT_CONTROL_TOKEN=token())
-    subprocess.Popen([APP, "--control", str(a.port), proj], env=env,
-                     creationflags=getattr(subprocess, "DETACHED_PROCESS", 0))
-    deadline = time.time() + 60
-    while time.time() < deadline:
-        time.sleep(1)
-        if port_open(a.port):
-            r = bridge(a.port, "inspect", "project")
-            if r.returncode == 0:  # "still starting" errors until the project loads
-                print(json.dumps({"launched": True, "port": a.port,
-                                  "project": json.loads(r.stdout)["path"]}, ensure_ascii=False))
-                return
-    sys.exit(f"app did not answer on port {a.port} within 60 s")
+    print(json.dumps({"launched": True, "port": a.port, "project": str(Path(a.project).resolve())}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -65,23 +65,38 @@ Useful CLI commands:
   `C:/Users/pc-server/tools/whisperx-venv/Scripts/whisperx.exe "<dialogue.wav>" --model large-v3 --language th --no_align --device cpu --compute_type int8 --chunk_size 6 --output_format srt --output_dir "<subs dir>"`
   (`--chunk_size 6` matters: the default 30 gives ~28 s cues.) Save the raw output under `subs/whisper_raw/`, untouched. Measured on Day 56 (60.8 s dialogue, CPU int8): ~13 min runtime, so start it early; output still needed proofreading (heard "ห้าสิบห้า" for the day number, misspelled Creeper/ปลูกข้าว, sentence-length cues that must be resegmented).
 - Whisper text is a draft: proofread against the audio (names, numbers, game terms, repeated/hallucinated lines such as "ขอบคุณที่รับชม"), then resegment, align and lint like Descript output. Report which engine produced the text. Do not use FilmCraft `sequence.transcribe`.
-- Save the SRT to `C:\Users\pc-server\OpenBot\Shared\filmcraft\subs\`, split it into short one-line cues, then import it into FilmCraft with `filmcraft-thai-subtitles`.
+- Save the SRT to `<footage folder>\subs\` (use `C:\Users\pc-server\OpenBot\Shared\filmcraft\subs\` only when no job footage folder is specified), split it into short one-line cues, then import it into FilmCraft with `filmcraft-thai-subtitles`.
 - When you import a new SRT to replace one, delete the old caption track; do not only disable it.
 - If Descript tools are missing or fail authentication, test the `descript` MCP server once; if it still fails, tell the lead (evidence + what you tried) and continue with the Whisper fallback in the same turn. Never stop the job waiting for the user.
 - If the subtitle owner cannot call Descript in their session but another agent can, that agent transcribes the **locked edited dialogue** (reuse an existing Descript project for the job when one exists; do not re-transcribe) and hands the SRT to the subtitle owner. A tool that is unreachable in one agent's session must not stall the whole job between agents.
 
 ## Working rules
 
+- **Edit in the visible FilmCraft window (user decision 2026-12-22):** while a clip is edited the user must see it happen. Open the project with `filmcraft_control.py launch --project <p>` (or MCP `open_in_filmcraft`), then edit through MCP `run_commands` with `project_path` (visible by default) or the CLI with `--bridge 127.0.0.1:9876`, and end each batch with `file.save`. Do not use headless `--project ... --save` for edits; headless is for creating the project, `inspect`, `render` and export. The window holds one project at a time, so agents take turns; if it reports unsaved changes, their owner saves first.
 - Use absolute paths everywhere. Quote paths that contain spaces or Thai characters.
 - Never overwrite source footage. Write a new project, export, or frame to a new path; overwrite only when the user asks.
-- Back up the `.fcproj` into `_backup\` inside the job folder (or `C:\Users\pc-server\OpenBot\Shared\filmcraft\projects\backup\` when using Shared) before every edit batch.
+- Back up the `.fcproj` into `<footage folder>\_backup\` before every edit batch (use `C:\Users\pc-server\OpenBot\Shared\filmcraft\projects\backup\` only when no job footage folder is specified).
 - Never treat existing MP4s as current after editing subtitles, overlay cards, or layout: re-export every modified sequence before final QC.
-- **Keep job assets in the footage folder:** When an editing job is given from a source footage folder (for example on `G:\My Drive\...` or a specific clip folder), store all related files for that job—`.fcproj` project files, overlay/reference images (รูปภาพประกอบ), `.jsonl` scripts, subtitles, reports, and exports—in that **same footage folder** (or its subfolders if requested), rather than splitting them into `OpenBot\Shared\filmcraft\projects\` or leaving them only in a local cache such as `D:\footage-cache\`. Even when you copy heavy VODs to `D:\footage-cache\` for faster analysis or because FilmCraft hits `os error 1` on Google Drive, always copy the saved `.fcproj` and job outputs back into the ordered footage folder before finishing. Use `C:\Users\pc-server\OpenBot\Shared\filmcraft\` only when no job footage folder is specified.
+- **Keep ALL job assets in the footage folder (mandatory, enforced at QC):** When an editing job is given from a source footage folder (for example on `G:\My Drive\...` or any specific clip folder), store **every file related to that project**—`.fcproj` project files, `_backup\`, overlay/reference images (รูปภาพประกอบ), `.jsonl`/`.py` scripts, `subs\` (SRT + WAV), QC reports, and final `exports\` (MP4 + sidecar SRT)—inside that **same footage folder** (or its subfolders). Do NOT split files into `OpenBot\Shared\filmcraft\` or leave deliverables only in a local cache such as `D:\footage-cache\`. If you stage heavy media or run exports locally for speed or to avoid Google Drive `os error 1`, copy the saved `.fcproj` and **all** job outputs back into the footage folder before handoff. **Delivery gate:** `claude` must verify the files actually exist inside the footage folder before marking any job `delivered`. Use `C:\Users\pc-server\OpenBot\Shared\filmcraft\` only as fallback when no job footage folder is specified.
+- **Project build, scripts, import and export (opencode) — where each file goes:** the footage folder is the source clip folder on Google Drive, e.g. `G:\My Drive\FilmCraft\Katy404\Minecraft\<clip title> - Katy404\`.
+  - Create or reuse the single project at `<footage folder>\katy404_dayNN.fcproj`; never start a new clip in `OpenBot\Shared\filmcraft\projects\`. Check that the `.fcproj` does not already exist there before building.
+  - Keep setup, import, subtitle-import and export `.jsonl` files, helper scripts and their logs under `<footage folder>\scripts\`; keep pre-edit backups under `<footage folder>\_backup\`.
+  - The footage-folder `.fcproj` must reference the source video inside the footage folder (as in `saved_media_paths`), not a local `Shared\filmcraft\...\source\` copy, so the folder stays self-contained.
+  - Write **both** landscape and portrait exports directly into `<footage folder>\exports\` (no `16x9\` or `9x16\` subfolders): `<footage folder>\exports\Katy404_DayNN_16x9_final.mp4`, `Katy404_DayNN_16x9_final.srt`, `Katy404_DayNN_9x16_final.mp4`, and `Katy404_DayNN_9x16_final.srt`. Put the handoff/README file in the footage folder root (for example `<footage folder>\katy404_dayNN_handoff.md`).
+  - **QC owner:** final QC is the responsibility of the lead (`claude`).
+  - When Google Drive is too slow or FilmCraft fails on a `G:` path, staging a copy under `Shared\filmcraft\` for rendering is allowed, but the saved `.fcproj`, final SRT and every output must be copied back into the footage folder and re-verified there (file list, sizes, hashes, `ffprobe`/loudness on the copied MP4s) before handoff. Handoffs quote the footage-folder paths.
+- If any skill or wiki example still gives a `Shared\filmcraft\...` path for project, subtitle, backup or export files, treat it as the fallback only: the footage-folder rule above wins.
 - Before you create a project, check whether one already exists at that path. Use the existing project and do not create a duplicate.
 - Keep one main project file per job. Agents run at the same time, so do not save edits to a project that another agent is editing.
 - Re-read any shared file just before you change it.
 - After each change, read the result back (`inspect`, `probe`, or a rendered frame) before you report it as done.
 - Do not commit secrets, `.fcproj` render caches, or media files to this repo.
+
+### Code review after every code change
+
+- After you write or update code (scripts `.py`/`.jsonl`/`.ps1`/`.sh`, the FilmCraft MCP server in `C:\Users\pc-server\tools\filmcraft-mcp-server`, or helper code inside a skill), run the `ponytail-review` skill on that change before you report it as done.
+- Fix every real finding (wrong logic, unsafe paths/overwrites, missing checks), then run the review again until it is clean. Mention the review result in your hand-off.
+- Not needed for pure text edits (SKILL.md prose, AGENTS.md, wiki pages, SRT text) or for project edits made only through FilmCraft commands.
 
 ### Completion and escalation protocol (applies to every edit job)
 
@@ -125,7 +140,7 @@ Useful CLI commands:
 - Timing: keep opencode's forced-alignment times. My first gap audit wrongly moved cue 7 to 32.09 s; Descript had padding there and alignment puts "ขอบคุณคนดูที่" at 33.417 s. Do not re-time cue 7.
 - Delivery still waits on `claude` final QC (frames, visible Thai, sync, audio, media). If anything is stuck, notify the lead with evidence; the lead decides the recovery. A `_review` export without QC is not delivery.
 
-The shared work folder is `C:\Users\pc-server\OpenBot\Shared\filmcraft\`, with the subfolders `input`, `projects`, `scripts`, `subs`, `exports\16x9`, `exports\9x16`, and `qc`.
+Fallback / temporary staging folder (use **only** when no source footage folder is specified, or while staging heavy media locally before copying all outputs back): `C:\Users\pc-server\OpenBot\Shared\filmcraft\`, with subfolders `input`, `projects`, `scripts`, `subs`, `exports\16x9`, `exports\9x16`, and `qc`.
 
 ## Git
 

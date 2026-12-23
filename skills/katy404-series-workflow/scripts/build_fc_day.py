@@ -4,10 +4,11 @@
 Reproduces the Katy404 Day 46 recipe: shared cut list on V1/A1, avatar zoom beats
 (V2 "VTuber Zoom" in 16:9, V4 "VTuber Full" in 9:16), stacked 9:16 layout (game
 band on top, avatar band below), pop/whoosh SFX on A2, BGM bed on A3, dialogue
-chain on A1, and one Thai SRT styled on both sequences. Python stdlib only; drives
-filmcraft-cli.exe headlessly, so the project must not be open in the desktop app.
+chain on A1, and one Thai SRT styled on both sequences. Python stdlib only. The new
+project opens in the visible FilmCraft window and is edited there; when the window is
+not available (unsaved work, no control port) or with --headless it is built hidden.
 
-Usage:  python build_fc_day.py PLAN.json [--dry-run]
+Usage:  python build_fc_day.py PLAN.json [--dry-run] [--headless]
 Exit:   0 built + verified, 1 CLI/readback failure, 2 bad plan or missing file,
         3 project already exists (never overwritten; pick a new path or back up
         and remove it yourself).
@@ -21,6 +22,9 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "filmcraft-thai-subtitles" / "scripts"))
+import filmcraft_control  # noqa: E402  (shows the edit in the FilmCraft window)
 
 CLI = os.environ.get("FILMCRAFT_CLI", r"C:\Program Files\FilmCraft\filmcraft-cli.exe")
 TPS = 254_016_000_000  # FilmCraft ticks per second
@@ -36,8 +40,12 @@ def win(p: str) -> str:
     return str(Path(p))
 
 
+LIVE = False
+
+
 def cli(*args: str) -> str:
-    r = subprocess.run([CLI, *args], capture_output=True, text=True, encoding="utf-8")
+    r = (filmcraft_control.live_cli(args) if LIVE else
+         subprocess.run([CLI, *args], capture_output=True, text=True, encoding="utf-8"))
     if r.returncode != 0:
         raise RuntimeError(f"filmcraft-cli {' '.join(args[:2])}: {r.stderr.strip() or r.stdout.strip()}")
     return r.stdout
@@ -335,9 +343,11 @@ def readback(proj, plan, seqs, focus_pieces, n_sfx, cues):
 
 
 def main() -> int:
+    global LIVE
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("plan")
     ap.add_argument("--dry-run", action="store_true", help="validate + print the layout math, write nothing")
+    ap.add_argument("--headless", action="store_true", help="do not show the edit in the FilmCraft window")
     a = ap.parse_args()
     try:
         plan = load_plan(a.plan)
@@ -378,6 +388,11 @@ def main() -> int:
             {"id": "file.newSequence", "params": {"name": SEQ16, "width": 1920, "height": 1080, "fps": fps}},
             {"id": "file.newSequence", "params": {"name": SEQ9, "width": 1080, "height": 1920, "fps": fps}},
         ], rec_dir / f"{stem}_setup.jsonl", new_project=True)
+        if not a.headless:
+            why = filmcraft_control.show(proj)
+            LIVE = why is None
+            if why:
+                print(f"NOT VISIBLE, building hidden: {why}", file=sys.stderr)
         info = json.loads(cli("inspect", "project", "--project", proj, "--compact"))
         kids = info["root"]["children"]
         footage = next(c for c in kids if "children" in c)

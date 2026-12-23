@@ -1,7 +1,7 @@
 ---
 name: filmcraft-project
 description: Use when starting a FilmCraft job, create the .fcproj.
-version: 0.0.2
+version: 0.0.3
 ---
 
 # FilmCraft Project Setup
@@ -37,7 +37,11 @@ Create a new `.fcproj` headlessly with `filmcraft-cli.exe` (v0.21.0): a Footage 
    ```bash
    "/c/Program Files/FilmCraft/filmcraft-cli.exe" exec sequence.open item=<seqId> --project "<p>.fcproj" --save
    ```
-6. Report the path, the item ids, and the sequence settings to the channel in Thai.
+6. Show the project so the user can watch the edit; every later edit goes through this window:
+   ```bash
+   python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-thai-subtitles/scripts/filmcraft_control.py" launch --project "<p>.fcproj"
+   ```
+7. Report the path, the item ids, and the sequence settings to the channel in Thai.
 
 ### Command reference
 

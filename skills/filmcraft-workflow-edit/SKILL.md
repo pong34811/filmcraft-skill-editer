@@ -1,12 +1,12 @@
 ---
 name: filmcraft-workflow-edit
 description: Use when editing 16:9/9:16 clips, add hooks and zooms.
-version: 0.1.2
+version: 0.2.0
 ---
 
 # FilmCraft Workflow Edit (16:9 + 9:16)
 
-Build a retention-focused horizontal (1920×1080) or vertical (1080×1920) sequence headlessly with `filmcraft-cli.exe` (v0.21.0): tight cuts from a cut list, punch-in zooms, transitions on scene changes, a Thai hook title that pops in, BGM ducking, and the vertical "game on top / avatar below" stack. Create the `.fcproj` first with `filmcraft-project`; make subtitles with `filmcraft-thai-subtitles` (Descript first, Whisper fallback). Scripts are Python stdlib only.
+Build a retention-focused horizontal (1920×1080) or vertical (1080×1920) sequence in the visible FilmCraft window, so the user can watch: tight cuts from a cut list, punch-in zooms, transitions on scene changes, a Thai hook title that pops in, BGM ducking, and the vertical "game on top / avatar below" stack. Create the `.fcproj` first with `filmcraft-project`; make subtitles with `filmcraft-thai-subtitles` (Descript first, Whisper fallback). Scripts are Python stdlib only.
 
 ## When to use
 
@@ -18,7 +18,7 @@ Build a retention-focused horizontal (1920×1080) or vertical (1080×1920) seque
 
 | File | Job |
 |---|---|
-| `scripts/fc_cutplan.py` | Plan JSON → new sequence: place segments, layout, punch-ins, transitions, hook. Exit 0 ok, 1 CLI fail, 2 bad plan, 3 sequence name exists. Writes `<plan>_<seq>_1_place.jsonl`, `_2_polish.jsonl`, `_3_hook.jsonl` as the edit record. |
+| `scripts/fc_cutplan.py` | Plan JSON → new sequence: place segments, layout, punch-ins, transitions, hook. Opens the project in the FilmCraft window and edits there (`--headless` = hidden). Exit 0 ok, 1 CLI fail, 2 bad plan or window blocked (message says why), 3 sequence name exists. Writes `<plan>_<seq>_1_place.jsonl`, `_2_polish.jsonl`, `_3_hook.jsonl` as the edit record. |
 | `scripts/fc_timeline.py` | One row per clip: track, frames, source in, speed, keyframed params, transitions. |
 | `scripts/plan-16x9.json` | Template, layout `full`. |
 | `scripts/plan-9x16-stack.json` | Template, layout `stack`. |
@@ -44,7 +44,7 @@ Plan keys: `layout` = `full` (fit width), `fill` (crop to fill; `fill_focus_x` o
    python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-workflow-edit/scripts/fc_cutplan.py" "C:/Users/pc-server/OpenBot/Shared/filmcraft/scripts/<job>_plan16.json" --dry-run
    python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-workflow-edit/scripts/fc_cutplan.py" "C:/Users/pc-server/OpenBot/Shared/filmcraft/scripts/<job>_plan16.json"
    ```
-5. Audio: write `<job>_audio.jsonl` and `run` it with `--save`:
+5. Audio: write `<job>_audio.jsonl`, end it with `{"id":"file.save","params":{}}`, and `run` it with `--bridge 127.0.0.1:9876` (window opened in step 4):
    ```jsonl
    {"id":"timeline.place","params":{"item":<bgm>,"track":"A2","seconds":0,"insert":false,"video":false}}
    {"id":"essentialSound.setType","params":{"clips":[<dialogue clips>],"type":"dialogue"}}
@@ -82,5 +82,5 @@ Render the hook, each punch (+0.4 s), each transition midpoint, and the tail. Pa
 - `avatar_crop`, `game_y`, `avatar_y`, and focus points are per recording. Measure them on a rendered frame for each job.
 - "YouTube 1080p Full HD" does not normalise loudness; pass `loudnessLufs:-14` (tested: −14.1 LUFS). The Shorts preset already targets −14 LUFS.
 - Software export runs ~9.5 fps at 1080p60 (14 s took 88 s). Budget ~6 min per minute of output.
-- Do not edit a project that is open in the desktop app; its next save overwrites headless edits.
+- Do not edit headlessly (`--headless`, `--project ... --save`) while the project is open in the app; its next save overwrites those edits. Go through the window.
 - `exec` without `--save` writes nothing. `sequence.open` and `graphics.set` print `null` on success; read back with `fc_timeline.py`.

@@ -2,7 +2,9 @@
 """Build one engaging FilmCraft sequence (16:9 or 9:16) from a JSON cut plan.
 
 Usage:
-  python fc_cutplan.py plan.json [--dry-run]
+  python fc_cutplan.py plan.json [--dry-run] [--headless]
+
+The edit runs in the visible FilmCraft window (opened when needed) unless --headless.
 
 Phase 1 creates the sequence and places every segment back to back
 (sourceIn/duration, so video and audio stay in sync). Phase 2 applies the
@@ -11,7 +13,7 @@ Both phases are saved as .jsonl next to the plan as the edit record.
 If a phase fails after the sequence was saved, the half-built sequence is
 removed again (project.delete) so the fixed plan can be rerun; if that
 fails too, the script prints how to remove it by hand. Exit 0 ok, 1 CLI
-failure, 2 bad plan, 3 sequence name already exists. Stdlib only. Env
+failure, 2 bad plan or FilmCraft window blocked, 3 sequence name already exists. Stdlib only. Env
 FILMCRAFT_CLI overrides the CLI path.
 """
 import json
@@ -20,12 +22,19 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "filmcraft-thai-subtitles" / "scripts"))
+import filmcraft_control  # noqa: E402  (shows the edit in the FilmCraft window)
+
 CLI = os.environ.get("FILMCRAFT_CLI", r"C:\Program Files\FilmCraft\filmcraft-cli.exe")
 TPS = 254016000000  # FilmCraft ticks per second
 
 
+LIVE = False
+
+
 def cli(args):
-    r = subprocess.run([CLI, *args], capture_output=True, text=True, encoding="utf-8")
+    r = (filmcraft_control.live_cli(args) if LIVE else
+         subprocess.run([CLI, *args], capture_output=True, text=True, encoding="utf-8"))
     return r.returncode, r.stdout, r.stderr
 
 
@@ -97,6 +106,7 @@ def clamp_pos(px, py, sc, src_w, src_h, fw, fh, anchor):
 
 
 def main():
+    global LIVE
     if len(sys.argv) < 2:
         print(__doc__)
         return 2
@@ -114,6 +124,12 @@ def main():
         print("plan needs layout full|fill|stack and at least one segment", file=sys.stderr)
         return 2
 
+    if not dry and "--headless" not in sys.argv:
+        why = filmcraft_control.show(project)
+        if why:
+            print(f"BLOCKED: {why}", file=sys.stderr)
+            return 2
+        LIVE = True
     code, out, err = cli(["inspect", "project", "--project", project, "--compact"])
     if code != 0:
         print(err or out, file=sys.stderr)

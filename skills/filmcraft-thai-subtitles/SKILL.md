@@ -1,7 +1,7 @@
 ---
 name: filmcraft-thai-subtitles
 description: Use when making Thai subs for FilmCraft, SRT to captions.
-version: 0.1.2
+version: 0.1.3
 ---
 
 # FilmCraft Thai Subtitles
@@ -65,17 +65,14 @@ P="<footage_dir>/<job>.fcproj"   # fall back to Shared/filmcraft/projects/<job>.
    python $K/caption_lint.py "$W/<job>.srt"
    ```
    Check game terms, champion names, numbers, and rude words that ASR often mangles (for example `Chain` vs `Shen`, `Timo` vs `Teemo`, `Mortikaiser` vs `Mordekaiser`, `Devia`). Flag any unconfirmed cue or proper noun for a listen-through against the source audio before burn-in export; ASR text is a draft until someone listens to it.
-4. Import and style the captions. First check whether FilmCraft has the project open:
-   ```bash
-   python $K/filmcraft_control.py status
-   ```
-   - **Project not open:** import headlessly. Exit 3 means a track named `TH Subs` already exists: pass `--replace` to swap it.
+4. Import and style the captions in the visible window (default, so the user can watch): run the `launch` and `--live` commands under "Project open in FilmCraft" below. `launch` starts the app or switches the open window to this project; exit 2 prints what blocks it.
+   - **Hidden run (only when the user does not need to watch and the project is not open):** import headlessly. Exit 3 means a track named `TH Subs` already exists: pass `--replace` to swap it.
      ```bash
      python $K/import_srt_filmcraft.py --project "$P" --srt "$W/<job>.srt" --format 16x9   # or 9x16
      ```
-   - **Project open in FilmCraft:** do not write the file headlessly, because the app's next save overwrites it. Ask the user to save and close FilmCraft. Then relaunch it with the authenticated control channel and import into the open window:
+   - **Project open in FilmCraft:** do not write the file headlessly, because the app's next save overwrites it. If the app was opened without the control channel, ask the user to save and close it. Then import into the open window:
      ```bash
-     python $K/filmcraft_control.py launch --project "$P"          # exit 2 = project still open elsewhere
+     python $K/filmcraft_control.py launch --project "$P"          # exit 2 = blocked, see message
      python $K/import_srt_filmcraft.py --live --srt "$W/<job>.srt" --format 16x9
      ```
      The track appears in the timeline right away, and the script runs `file.save`.
@@ -126,7 +123,7 @@ After a burn-in export, check one video frame of the output the same way.
 - **`exec` without `--save` is not saved.** A later `render` or `export` reloads the file and will not show the edit.
 - **`setText` and `setStyle` print `null` when they succeed.** Confirm with `captions.list`.
 - **The live app needs a token on both sides.** `filmcraft.exe --control 9876` serves the port only when env `FILMCRAFT_CONTROL_TOKEN` (64 hex) is set. `filmcraft-cli --bridge 127.0.0.1:9876` must send the same token. `filmcraft_control.py` keeps the token in `%LOCALAPPDATA%\hermes\filmcraft-control-token`. A double-clicked app has no control port, and v0.21.0 has no menu item for importing captions.
-- **`filmcraft-mcp-server` v1.1.6 live mode sets no token**, so `run_commands live=true` cannot connect to FilmCraft 0.21.0. Use the scripts here instead.
+- **MCP live mode uses `FILMCRAFT_CONTROL_TOKEN` from the server's own environment.** If it is missing, set it with `filmcraft-mcp-setup` and restart the agent host.
 - **Descript text is a draft.** It can mangle English champion/game names and numbers or drop words; flag uncertain terms and listen through before burn-in export.
 - **Short cues (< 0.5 s) and leading `ๆ`:** Flashing sub-0.5 s cues or splitting `ๆ` onto a new cue/line hurts readability; `caption_lint.py` checks both automatically.
 - **Cue timing from text length drifts.** Proportional splits were 1–2 s off on Katy404 Day 53. Once the cue text is final, measure the times on the exported audio with `katy404-series-workflow/scripts/align_cues_to_edit.py` (Thai wav2vec2 forced alignment), then replace the track. It measures timing only and is not a transcript source, so the text must still come from Descript or the Whisper fallback.

@@ -106,9 +106,8 @@ Source W×H, motion anchor at the source centre; `position` = where that centre 
 2. Stills: `fc_day_inspect.py P --active "Short 9x16" --copy <scratch>/P_9x16.fcproj`, then
    `filmcraft-cli --project <copy> render --seconds S --out <png> --scale 0.5` at a beat (1.0 s), a
    HUD-heavy stacked cue (28 s) and the goodbye; inspect each with `vision_analyze`.
-3. Show it: with the controlled app (`filmcraft_control.py` in `filmcraft-thai-subtitles`), run a
-   bridge line `{"id":"file.open","params":{"path":"C:/…/katy404_day<N>.fcproj"}}` → `missingMedia:0`.
-   From then on edit through the bridge only and save with `{"id":"file.save","params":{}}`.
+3. Show it: `build_fc_day.py` already opened the project in the FilmCraft window and built it there. If it
+   printed `NOT VISIBLE`, fix the reason and run `filmcraft_control.py launch --project <p>`. From then on edit through the bridge only and save with `{"id":"file.save","params":{}}`.
 4. Export each sequence from an active copy with a one-line job file:
    `{"id":"file.exportMedia","params":{"path":"C:/Users/pc-server/OpenBot/Shared/filmcraft/exports/16x9/<name>.mp4","format":"h264","burnCaptions":true,"loudnessLufs":-14,"captionSidecar":"srt","wait":true}}`
    run as `filmcraft-cli --project <active copy> run <job>.jsonl --compact`. The software encoder
