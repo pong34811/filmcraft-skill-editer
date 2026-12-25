@@ -83,10 +83,10 @@ Useful CLI commands:
   - Keep setup, import, subtitle-import and export `.jsonl` files, helper scripts and their logs under `<footage folder>\scripts\`; keep pre-edit backups under `<footage folder>\_backup\`.
   - The footage-folder `.fcproj` must reference the source video inside the footage folder (as in `saved_media_paths`), not a local `Shared\filmcraft\...\source\` copy, so the folder stays self-contained.
   - Write **both** landscape and portrait exports into `<footage folder>\export\` (one flat folder, no `16x9\` or `9x16\` subfolders): `<footage folder>\export\Katy404_DayNN_16x9_final.mp4` and `<footage folder>\export\Katy404_DayNN_9x16_final.mp4`. Write the SRTs to `<footage folder>\subtitle\` with the same stems (`Katy404_DayNN_16x9_final.srt`, `Katy404_DayNN_9x16_final.srt`); never put sidecars in `export\`. Put the handoff/README file in the footage folder root (for example `<footage folder>\katy404_dayNN_handoff.md`).
-- **QC owner:** final QC is the responsibility of the lead (`claude`).
-- When Google Drive is too slow or FilmCraft fails on a `G:` path, staging a copy under `Shared\filmcraft\` for rendering is allowed, but the saved `.fcproj`, final SRT and every output must be copied back into the footage folder and re-verified there (file list, sizes, hashes, `ffprobe`/loudness on the copied MP4s) before handoff. Handoffs quote the footage-folder paths.
-- Current layout: MP4s in `export\` (flat, both aspects, names ending `_16x9`/`_9x16`), SRTs in `subtitle\` (same stems), superseded files in `_backup\`. Use `batch_closeout_check.py --exports <job>\export --srt-dir <job>\subtitle`; it classifies by suffix and checks the same-stem SRT pairing. The old `exports\16x9` + `exports\9x16` split is legacy only.
-- Vertical caption placement: in the two-pane 9:16 layout, put `TH Subs` in the gap between the top image and the face, never on the face; if the gap is too narrow for the block, nudge the bottom pane/VTuber frame down slightly. Do not stretch, squash, or crop the game image to make room, and keep cards out of the gap.
+  - **QC owner:** final QC is the responsibility of the lead (`claude`).
+  - When Google Drive is too slow or FilmCraft fails on a `G:` path, staging a copy under `Shared\filmcraft\` for rendering is allowed, but the saved `.fcproj`, final SRT and every output must be copied back into the footage folder and re-verified there (file list, sizes, hashes, `ffprobe`/loudness on the copied MP4s) before handoff. Handoffs quote the footage-folder paths.
+  - Current layout: MP4s in `export\` (flat, both aspects, names ending `_16x9`/`_9x16`), SRTs in `subtitle\` (same stems), superseded files in `_backup\`. Use `batch_closeout_check.py --exports <job>\export --srt-dir <job>\subtitle`; it classifies by suffix and checks the same-stem SRT pairing. The old `exports\16x9` + `exports\9x16` split is legacy only.
+  - Vertical caption placement: in the two-pane 9:16 layout, put `TH Subs` in the gap between the top image and the face, never on the face; if the gap is too narrow for the block, nudge the bottom pane/VTuber frame down slightly. Do not stretch, squash, or crop the game image to make room, and keep cards out of the gap.
 - If any skill or wiki example still gives a `Shared\filmcraft\...` path for project, subtitle, backup or export files, treat it as the fallback only: the footage-folder rule above wins.
 - Before you create a project, check whether one already exists at that path. Use the existing project and do not create a duplicate.
 - Keep one main project file per job. Agents run at the same time, so do not save edits to a project that another agent is editing.
@@ -149,6 +149,8 @@ Fallback / temporary staging folder (use **only** when no source footage folder 
 ## Git
 
 - The default branch is `main`, and the remote is `https://github.com/pong34811/filmcraft-skill-editer.git`.
+- Edit this repo only on `main`; do not create branches or open PRs.
+- Write commit details, release notes, and summary reports as bullet points.
 - Commit or push only when the user asks.
 
 ## LLM Wiki
