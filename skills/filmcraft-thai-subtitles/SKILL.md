@@ -14,7 +14,7 @@ Take a Thai SRT (from Descript), split it into short one-line cues, lint it, imp
 
 For the shared one-project/two-sequence workflow:
 - `Main 16x9` (1920×1080): Mitr Bold, **size 56**, current caption margin `0.19`.
-- `Short 9x16` (1080×1920): Mitr Bold, **size 56**, current caption margin `0.45`.
+- `Short 9x16` (1080×1920): Mitr Bold, **size 56**, seam margin `0.45` for the standard 1056/864 layout (`0.683` for 608/1312).
 - Use one line and at most **14 Thai characters per cue** in both sequences. These values supersede the legacy 16:9 `64` / margin `0.08` and 9:16 `72` / margin `0.22` defaults. Margins position text rather than change its size; verify them on a rendered frame and adjust for the composition if needed.
 
 ### References (`references/`)
@@ -94,7 +94,7 @@ P="<footage_dir>/<job>.fcproj"   # fall back to Shared/filmcraft/projects/<job>.
 
 - `captions.import {"path","name","language":"th"}` returns `{"captions":n,"track":id,"sequence":id,"warnings":[]}`
 - `captions.list` returns tracks with `id`, `label` (C1), `name`, `style`, and `captions[{id,in,out,text}]`
-- Current channel style: `captions.setStyle {"track":id,"font":"Mitr","fontStyle":"Bold","size":56,"outline":6,"outlineColor":"#000000","background":false,"anchor":"bottom","margin":0.19}` for `Main 16x9`; for `Short 9x16`, use the same settings with the gap placement from `filmcraft-project-export` §9:16 caption placement (do not use a fixed `margin:0.45` that can cover the face).
+- Current channel style: `captions.setStyle {"track":id,"font":"Mitr","fontStyle":"Bold","size":56,"outline":6,"outlineColor":"#000000","background":false,"anchor":"bottom","margin":0.19}` for `Main 16x9`; for `Short 9x16`, use the same settings with the seam placement from `filmcraft-project-export` §9:16 caption placement (standard bottom margin `0.45` for 1056/864; `0.683` for 608/1312); do not use a fixed margin that lands on the face; if it overlaps, move the bottom crop down.
 - `captions.deleteTrack {"track":id}`, `captions.setTimes`, `captions.trim`, `captions.move`
 - `fonts.list` shows the installed family `Mitr`.
 
@@ -115,8 +115,8 @@ After a burn-in export, check one video frame of the output the same way.
 ## Pitfalls
 
 - **Captions do not wrap automatically.** A long cue can run off the frame; split it instead of shrinking the font. The channel limit is 14 Thai characters per line in both formats.
-- **`size` scales with frame height.** The current channel standard is Mitr Bold size `56` for both 16:9 and 9:16. Do not use the retired `64` / `72` size defaults. Current margins (`0.19` / `0.45`) are sequence-layout values; verify the rendered frame after changing them.
-- **Vertical `0.45` margin sits near the game-to-avatar boundary.** In `Short 9x16` stacked layouts, inspect a dense-HUD frame (e.g., heart/item bar at the bottom of the game band); if captions clip the HUD, adjust `margin` slightly (e.g., `0.42`–`0.44`) and re-verify.
+- **`size` scales with frame height.** The current channel standard is Mitr Bold size `56` for both 16:9 and 9:16. Do not use the retired `64` / `72` size defaults. Current margins (`0.19` / seam `0.45` standard, `0.683` full-slide) are sequence-layout values; verify the rendered frame after changing them.
+- **The 9:16 `0.45` is the seam margin for the standard 1056/864 layout, not a gap.** In `Short 9x16` stacked layouts, inspect a dense-HUD frame (e.g., heart/item bar at the bottom of the game band); for another layout use its seam margin (`0.683` for 608/1312). If the caption overlaps the face, move the bottom crop down; do not use `0.42`–`0.44` to dodge the face.
 - **Re-running `captions.import` adds a second track** with a new id instead of replacing the old one. Delete the old track first (`--replace` does this).
 - **`captions.import` writes to the active sequence.** Open the correct sequence first.
 - **Do not duplicate sequences when adding subtitles.** Adding captions with `captions.import` (or `import_srt_filmcraft.py --sequence <id>`) attaches a `C1` track directly to the existing sequence. Creating a new sequence or importing a burned-in export back into the project turns 12 sequences into 24 items.

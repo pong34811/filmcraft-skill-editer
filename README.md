@@ -9,14 +9,14 @@
 | Skill | เวอร์ชัน | ใช้ทำอะไร |
 |---|---|---|
 | [`filmcraft-project`](skills/filmcraft-project/SKILL.md) | 0.0.3 | เริ่มงานใหม่: สร้าง `.fcproj` นำเข้าคลิป สร้าง Timeline |
-| [`filmcraft-square`](skills/filmcraft-square/SKILL.md) | 0.3.1 | Timeline 16:9 / 9:16, ซูม VTuber, เลย์เอาต์แนวตั้ง 2 ชั้น |
-| [`filmcraft-workflow-edit`](skills/filmcraft-workflow-edit/SKILL.md) | 0.2.0 | ตัดคลิปให้น่าดู: ฮุค ซูม ทรานซิชัน BGM |
-| [`filmcraft-thai-subtitles`](skills/filmcraft-thai-subtitles/SKILL.md) | 0.1.3 | ซับไทยจาก Descript MCP → SRT → แทร็ก `TH Subs`; งานชุดหลายคลิป: ถอดจากเสียงที่ตัดแล้วด้วย 2 โมเดล + จับเวลาด้วย forced alignment + listen list |
-| [`filmcraft-overlay-cards`](skills/filmcraft-overlay-cards/SKILL.md) | 0.0.1 | การ์ดภาพประกอบตรงคำพูด ทั้ง 16:9 และ 9:16 |
-| [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.5.9 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน; QC ก่อน export สุดท้าย |
+| [`filmcraft-square`](skills/filmcraft-square/SKILL.md) | 0.3.2 | Timeline 16:9 / 9:16, ซูม VTuber, เลย์เอาต์แนวตั้ง 2 ชั้น |
+| [`filmcraft-workflow-edit`](skills/filmcraft-workflow-edit/SKILL.md) | 0.2.1 | ตัดคลิปให้น่าดู: ฮุค ซูม ทรานซิชัน BGM |
+| [`filmcraft-thai-subtitles`](skills/filmcraft-thai-subtitles/SKILL.md) | 0.1.4 | ซับไทยจาก Descript MCP → SRT → แทร็ก `TH Subs`; งานชุดหลายคลิป: ถอดจากเสียงที่ตัดแล้วด้วย 2 โมเดล + จับเวลาด้วย forced alignment + listen list |
+| [`filmcraft-overlay-cards`](skills/filmcraft-overlay-cards/SKILL.md) | 0.0.2 | การ์ดภาพประกอบตรงคำพูด ทั้ง 16:9 และ 9:16 |
+| [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.5.10 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน; QC ก่อน export สุดท้าย |
 | [`filmcraft-render-video`](skills/filmcraft-render-video/SKILL.md) | 0.0.4 | export MP4 และตรวจไฟล์ก่อนส่งมอบ |
 | [`filmcraft-mcp-setup`](skills/filmcraft-mcp-setup/SKILL.md) | 0.0.2 | ตั้งค่า FilmCraft MCP server และ control port |
-| [`katy404-series-workflow`](skills/katy404-series-workflow/SKILL.md) | 0.3.0 | ซีรีส์ Katy404 รายวัน: มาตรฐาน Day 46 และสไตล์ Day 47–48; แนวตั้ง 2 ชั้น (`two_pane`) และบันทึก Day 54 |
+| [`katy404-series-workflow`](skills/katy404-series-workflow/SKILL.md) | 0.3.1 | ซีรีส์ Katy404 รายวัน: มาตรฐาน Day 46 และสไตล์ Day 47–48; แนวตั้ง 2 ชั้น (`two_pane`) และบันทึก Day 54 |
 | [`youtube-downloader`](skills/youtube-downloader/SKILL.md) | 0.0.2 | โหลดคลิป/เพลย์ลิสต์ YouTube ลงโฟลเดอร์ฟุตเทจ พร้อมตรวจไฟล์ |
 | [`filmcraft-stream-highlights`](skills/filmcraft-stream-highlights/SKILL.md) | 0.3.4 | หาไฮไลต์ 30 วิ–3 นาทีจากไลฟ์ YouTube/ไลฟ์ยาว แล้วสร้าง Timeline ต่อคลิป; คะแนนไวรัล 0–100 + สัญญาณแชต/"clip that" แบบ StreamLadder; โปรไฟล์เกม/หัวข้อใน `references/topics/` + บังคับเก็บ `.fcproj` ในโฟลเดอร์ที่สั่งงาน |
 | [`ffmpeg-skill`](skills/ffmpeg-skill/SKILL.md) | 4.40.16 | (third-party จาก kajisho5) แก้/ตรวจวิดีโอด้วย FFmpeg ในเครื่อง: probe, ตัด, ซับ, loudness, ตรวจไฟล์ก่อนส่ง |
@@ -29,7 +29,7 @@
   - `Main 16x9` 1920×1080, 60 fps, preset `YouTube 1080p Full HD`
   - `Short 9x16` 1080×1920, 60 fps, preset `YouTube Shorts 1080×1920`
   - ไม่ทำ 1:1 และไม่แยกโปรเจกต์แนวนอนกับแนวตั้ง
-- **ซับไทย:** ใช้ Descript MCP ก่อน หากใช้งานไม่ได้ใช้ Whisper สำรอง (WhisperX venv `C:\Users\pc-server\tools\whisperx-venv`)และตรวจเสียงจริง, แทร็ก `TH Subs` แทร็กเดียว, ฟอนต์ Mitr Bold 56, บรรทัดเดียวไม่เกิน 14 ตัวอักษร, ระยะจากขอบล่าง 0.19 (16:9) และช่องว่างระหว่างภาพบนกับยอดผม (9:16, ไม่ทับหน้า/การ์ด)
+- **ซับไทย:** ใช้ Descript MCP ก่อน หากใช้งานไม่ได้ใช้ Whisper สำรอง (WhisperX venv `C:\Users\pc-server\tools\whisperx-venv`)และตรวจเสียงจริง, แทร็ก `TH Subs` แทร็กเดียว, ฟอนต์ Mitr Bold 56, บรรทัดเดียวไม่เกิน 14 ตัวอักษร, ระยะจากขอบล่าง 0.19 (16:9) และตำแหน่งซับที่รอยต่อ 9:16 (margin 0.45 สำหรับ 1056/864, 0.683 สำหรับ 608/1312; วางเหนือหน้า ถ้าทับให้ขยับ crop ชั้นล่างลง ไม่เปิดช่อง/ยืดภาพ)
 - **แนวตั้ง 9:16:** มี 2 ชั้นเท่านั้น คือเกมด้านบน (สูง 1056 px) และ VTuber ด้านล่างเต็มความกว้าง 1080×864 ไม่มีพื้นหลัง blur
 - **การ์ดภาพประกอบ:** วางกลางจอ กว้างราว 29% ของเฟรม และมี cross-dissolve 8 เฟรม
 - **เสียง:** −14 LUFS, true peak ไม่เกิน −1 dBFS

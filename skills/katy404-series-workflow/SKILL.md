@@ -35,7 +35,7 @@ Skill dir: `C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\katy404-ser
    python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/build_fc_day.py" "$JOB/katy404_day<N>_plan.json"
    ```
    Exit 0 built + read back, 1 CLI/readback failure, 2 bad plan (incl. black-edge layout), 3 project exists.
-4. Binding user rules: one project / two sequences (no separate projects, no 1:1); landscape first; open on "สวัสดี", drop menu + "1 2 3", cut pauses, end after "บ๊ายบาย"; captions Mitr Bold 56, outline 6, one line ≤14 code points, margin 0.19 (16:9) / 0.45 (9:16), exactly one `TH Subs` per sequence. `Short 9x16` layout: the user's latest choice wins. Day 47/48 style = game top, VTuber band bottom, plus a full-screen VTuber layer (V4) on zoom beats; the team-noted alternative is two layers only (game y 0–1056, VTuber pane 1080×864, no blur, `filmcraft-square` Mode B). Ask when the brief names neither.
+4. Binding user rules: one project / two sequences (no separate projects, no 1:1); landscape first; open on "สวัสดี", drop menu + "1 2 3", cut pauses, end after "บ๊ายบาย"; captions Mitr Bold 56, outline 6, one line ≤14 code points, margin 0.19 (16:9) / seam 0.45 (9:16 standard 1056/864; 0.683 for 608/1312), exactly one `TH Subs` per sequence. `Short 9x16` layout: the user's latest choice wins. Day 47/48 style = game top, VTuber band bottom, plus a full-screen VTuber layer (V4) on zoom beats; the team-noted alternative is two layers only (game y 0–1056, VTuber pane 1080×864, no blur, `filmcraft-square` Mode B). Ask when the brief names neither.
 4b. Day 47 style retention pass (Day 48: 61.3 s → 48.85 s): jump-cut every pause, ~9 zoom beats of ~3 s each with SFX alternating pop (−10 dB) / whoosh (−12 dB) from beat 1, same BGM at −21 dB with 12 f / 96 f fades, dialogue +12 dB + `dynamics_rack`, numbers in captions as digits ("48", "2,490", "10K"). Values and the 14-segment / 9-beat table: `SK/references/day48-day47-style.md`.
 4c. Captions must follow speech: re-time to word onsets after every re-cut and check first-cue offset ≤ 0.05 s against the audio before export; a missing `TH Subs` track in an export is a fail, not a warning. Never split cue times by character count. Measure them on the edited audio with forced alignment (Day 53, `SK/references/day53-closeout.md`):
    ```bash
@@ -58,7 +58,7 @@ A QC from before the last change (caption size, re-split, re-export) or the expo
    python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/closeout_qc.py" "$JOB/Katy404_Day<N>_16x9_56.mp4" --compare-dir "C:/Users/pc-server/OpenBot/Shared/filmcraft/export" --strip-dir "C:/Users/pc-server/AppData/Local/hermes/cache/scratch/day<N>_closeout"
    ```
    Exit 0 = PASS: h264/aac, 1920×1080 / 1080×1920, −14±0.5 LUFS, true peak ≤ −1, no black, MD5 equal to the Shared export.
-3. Look at each `<name>_capband.png` (tile n = second n, row-major): every cue whole and clear of face, hotbar and hearts. Report touching cues with their second; at the 0.45 clamp they cannot go higher, so list them as open.
+3. Look at each `<name>_capband.png` (tile n = second n, row-major): every cue whole and clear of face, hotbar and hearts. Report touching cues with their second; at the seam margin 0.45 (standard) they cannot go higher, so list them as open; for another layout use its seam margin.
 4. Job folder holds the final MP4s and `.fcproj`. From Day 48 the finals go straight into `$JOB/export/` as `Katy404_Day<N>_16x9_final.mp4` / `_9x16_final.mp4`, each with a `.srt` sidecar; older exports move to `$JOB/_backup/exports_old_<stamp>/`. Day 46 convention: deliver only the last version (`_56` = caption-size-56 export; older `_final`, `_subs_v2`, … stay in Shared). Note SRTs/scripts left only in Shared.
 5. A file on `G:/My Drive` is not proof of online sync: check the Drive web page or report "not verified". YouTube upload is the user's step.
 6. `git -C C:/Users/pc-server/Desktop/filmcraft-skill-editer status --short skills/` → list uncommitted skills; commit only when asked.
@@ -75,7 +75,7 @@ Rename only when ALL hold: `closeout_qc.py` exits 0 on both review MP4s (h264/aa
 
 ## Verify
 
-- `fc_day_inspect.py` shows both sequences at the same frame count with one `TH Subs` each (size 56, margin 0.19 / 0.45).
+- `fc_day_inspect.py` shows both sequences at the same frame count with one `TH Subs` each (size 56, 0.19 / seam 0.45 (standard; 0.683 full-slide)).
 - `closeout_qc.py` exits 0 and prints `PASS` for both MP4s; Day 46: 3470 f, 57.83 s, −14.1 LUFS, TP −1.6, 0 black.
 - The capband strips are checked; every open item is in the summary.
 - Day 47 style: both MP4s share one duration (Day 48: 48.85 s, 60 fps, −14.1 LUFS, 0 black) and the first cue starts within 0.05 s of "สวัสดี".

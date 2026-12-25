@@ -56,10 +56,10 @@ Build **16:9** (`1920×1080`) or **9:16** (`1080×1920`) sequences with `filmcra
        "C:/Program Files/FilmCraft/filmcraft-cli.exe" exec effects.setParam '{"clip":<vtuber_clip>,"effect":"motion","param":"position","value":[384.0,216.0]}' --project "<p>.fcproj" --save --compact
        ```
 
-   - **Mode B (standard, user-approved) — two layers only: game top, VTuber bottom.** No blur fill, no third background layer.
+   - **Mode B (standard, user-approved) — two layers only: game top, VTuber bottom.** No blur fill, no third background layer. The panes touch at y=1056; no gap between layers.
      - Top pane `y 0–1056`: the game clip at `scale 97.7778`, `position [540, 528]` (a 1920×1080 source shows a center window ~1080 px wide; shift `position.x` per clip so the action stays in frame).
      - Bottom pane `y 1056–1920` (1080×864): the same source on its own track, `rounded_crop` to a source window with the pane aspect (1.25:1) around the baked-in avatar, `radius 0`, `motion.anchor` = window center, `scale = 1080 / windowWidth × 100`, `position [540, 1488]`. Katy404 (avatar bottom-right of 1920×1080): window `x 1270–1920, y 560–1080` → crop `left 66.146, top 51.852, right 0, bottom 0`, anchor `[1595, 820]`, scale `166.1538`.
-     - Leave headroom above the hair; check a few frames per source (the avatar sways) before fixing the window.
+     - Check the face/hair is below the seam; if the seam caption would overlap, lower the bottom crop; do not open a gap or stretch. Check a few frames per source (the avatar sways) before fixing the window.
      - Script: `python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-square/scripts/vertical_two_pane.py" plan|apply --seqs <ids> [--window x0,y0,x1,y1]` (live bridge; deletes any `gaussian_blur` fill clip, preserves `.png`/`.jpg` overlay card items, sets crop/motion, then run `exec file.save '{}' --bridge 127.0.0.1:9876`).
      - The avatar is baked into the game capture, so the bottom pane still shows game pixels behind it (e.g. minimap/HUD at the right edge). Only a separate VTuber source or a solid backdrop removes them; say so instead of adding a blur.
      - QC: render 2 frames per timeline from the saved project; the bottom pane must be avatar at full width with 0 black edge rows/columns.
@@ -91,7 +91,7 @@ Build **16:9** (`1920×1080`) or **9:16** (`1080×1920`) sequences with `filmcra
 ffprobe -v error -show_entries stream=codec_name,width,height,sample_aspect_ratio,r_frame_rate -of compact "<out>.mp4"
 ```
 
-The check passes when `ffprobe` shows `width=1920|height=1080` (`16:9`) or `width=1080|height=1920` (`9:16`) at `sample_aspect_ratio=1:1`, and rendered QC frames on both a `VTuber Zoom`/`VTuber Full` beat and a gameplay beat show the avatar centered and clear of the caption gap/face (`C1`). Use `graphics.list {"clip":id}` to read back any square shape (`kind`, `quad`, `canvas`).
+The check passes when `ffprobe` shows `width=1920|height=1080` (`16:9`) or `width=1080|height=1920` (`9:16`) at `sample_aspect_ratio=1:1`, and rendered QC frames on both a `VTuber Zoom`/`VTuber Full` beat and a gameplay beat show the avatar centered and clear of the caption seam/face (`C1`). Use `graphics.list {"clip":id}` to read back any square shape (`kind`, `quad`, `canvas`).
 
 ## Pitfalls
 
@@ -104,4 +104,4 @@ The check passes when `ffprobe` shows `width=1920|height=1080` (`16:9`) or `widt
 - **Punch-in without keyframes:** `timeline.razor {"time":ticks,"track":"V1"}` at the zoom start and end (razor on V1 leaves A1 whole), then on the middle clip set `motion.scale 150` and `position [480,270]`. That crops the bottom-right quadrant (where the Katy404 avatar sits) with no black edges. Ticks: 254016000000 per second.
 - **Clip gain runs after clip effects.** A `hard_limiter` on a clip does not stop peaks that its `gainDb` adds. Put the limiter on the mix bus instead: `mixer.addInsert {"strip":"Mix","effect":"hard_limiter","postFader":true}`, then `mixer.setInsert {"strip":"Mix","slot":0,"params":{"max":-1.5}}`. Check the export with `ffmpeg -af ebur128=peak=true` (target about −14 LUFS, true peak ≤ −1 dBFS).
 - **A copied `.fcproj` goes offline** when it sits in another folder (media paths are relative to the project). Test edits on a copy in the same folder, or expect `MEDIA NOT FOUND` in renders.
-- 9:16 captions live in the gap between the top image and the face; keep zoom/card graphics out of that gap, and nudge the bottom pane down (not stretch the image) if the gap is too short.
+- 9:16 captions are on the seam between the top image and the bottom pane (above the face; if it overlaps, move the bottom crop down), not in a gap; keep zoom/card graphics out of the seam/face; never open a gap or stretch the image.

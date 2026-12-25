@@ -53,7 +53,7 @@ Plan keys: `layout` = `full` (fit width), `fill` (crop to fill; `fill_focus_x` o
    {"id":"essentialSound.generateDucking","params":{"clips":[<bgm clip>]}}
    {"id":"clip.audioGain","params":{"clips":[<bgm clip>],"mode":"set","db":-8}}
    ```
-6. Subtitles with `filmcraft-thai-subtitles`. Vertical cues stay short, in the gap between the top image and the face (never on the face), and out of the Shorts UI zone (bottom ~20 %, right edge).
+6. Subtitles with `filmcraft-thai-subtitles`. Vertical cues stay short, on the seam between the top image and the bottom pane (above the face; if it overlaps, move the bottom crop down), and out of the Shorts UI zone (bottom ~20 %, right edge).
 7. Export to a new file:
    ```bash
    "/c/Program Files/FilmCraft/filmcraft-cli.exe" exec file.exportMedia '{"path":"C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<job>_16x9.mp4","preset":"YouTube 1080p Full HD","loudnessLufs":-14,"wait":true}' --project "<p>.fcproj" --compact

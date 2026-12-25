@@ -7,11 +7,12 @@ Manifest (UTF-8, JSON array):
     {"sequence": 140, "preset": "YouTube Shorts 1080×1920"}
   ]
 
-Output names are derived: export/<Timeline>_16x9.mp4 or _9x16.mp4 from the
-sequence size, stripping a leading "9x16 NN "/"16x9 NN " and Windows-forbidden
-characters. Duplicate derived names are refused (no overwrite). Katy404's
-"Main 16x9"/"Short 9x16" intermediates keep their manifest "output"; use
---explicit-outputs for that old behavior.
+Output names are derived: <project folder>/export/<Timeline>_16x9.mp4 or
+_9x16.mp4 from the sequence size, stripping a leading "9x16 NN "/"16x9 NN "
+and Windows-forbidden characters. Use --out-dir DIR to choose another folder
+(names are still derived). Duplicate derived names are refused (no overwrite).
+Katy404's "Main 16x9"/"Short 9x16" intermediates keep their manifest "output";
+use --explicit-outputs for that old behavior.
 
 Videos go in one flat `export/` folder; SRT sidecars go in `subtitle/` with the
 same stem. This script exports video only — write the SRTs in the subtitle step.
@@ -32,6 +33,8 @@ Usage:
       --manifest manifest.json --dry-run
   python filmcraft_export_all.py --project "G:/.../job.fcproj" \
       --manifest manifest.json
+  python filmcraft_export_all.py --project "G:/.../job.fcproj" \
+      --manifest manifest.json --out-dir _staging
 
 Each export names its sequence (`"sequence": <item id>`); nothing is switched or
 saved for export. In the open window the caption preflight does switch to each
@@ -164,8 +167,8 @@ def timeline_base(name):
     return b.strip().rstrip(" .") or None
 
 
-def derive_output(project, sid, explicit_output=None):
-    """export/<Timeline>_<aspect>.mp4 from the sequence size.
+def derive_output(project, sid, explicit_output=None, out_dir=None):
+    """<project folder>/export/<Timeline>_<aspect>.mp4 (or out_dir/<same>).
 
     Only Katy404's Main 16x9 / Short 9x16 intermediates keep an explicit
     manifest output; every other sequence is renamed from its Timeline name.
@@ -189,7 +192,9 @@ def derive_output(project, sid, explicit_output=None):
     base = timeline_base(m["name"])
     if not base:
         raise ValueError(f"seq {sid}: name {m['name']!r} has no usable filename")
-    return f"export/{base}_{aspect}.mp4"
+    if out_dir is None:
+        out_dir = os.path.join(os.path.dirname(os.path.abspath(project)), "export")
+    return os.path.join(out_dir, f"{base}_{aspect}.mp4")
 
 
 def preflight(entries, project):
@@ -206,12 +211,13 @@ def preflight(entries, project):
     return problems
 
 
-def manifest_problems(entries, project, explicit_outputs=False):
+def manifest_problems(entries, project, explicit_outputs=False, out_dir=None):
     """Reject malformed entries, outputs that overwrite the project, and duplicate outputs.
 
     By default the output name is derived from the Timeline (no overwrite of a
-    name the script did not choose). --explicit-outputs keeps the old
-    manifest-output behavior for Katy404/intermediate names and tests.
+    name the script did not choose). out_dir is the default folder for that
+    derived name. --explicit-outputs keeps the old manifest-output behavior
+    for Katy404/intermediate names and tests.
     """
     if not isinstance(entries, list) or not entries:
         return ["manifest must be a non-empty JSON array"]
@@ -232,7 +238,7 @@ def manifest_problems(entries, project, explicit_outputs=False):
             out = str(e.get("output") or "")
         else:
             try:
-                out = derive_output(project, sid, e.get("output"))
+                out = derive_output(project, sid, e.get("output"), out_dir)
             except ValueError as ex:
                 problems.append(f"entry {i}: {ex}")
                 continue
@@ -306,6 +312,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--explicit-outputs", action="store_true",
                     help="use manifest output as-is (legacy/intermediate names); default derives names")
+    ap.add_argument("--out-dir", default=None,
+                    help="folder for derived outputs (default: <project folder>/export); names still from Timeline; ignored with --explicit-outputs")
     a = ap.parse_args()
 
     if not (os.path.isfile(CLI) or shutil.which(CLI)):
@@ -319,7 +327,8 @@ def main():
             return 1
     if a.limit and isinstance(entries, list):
         entries = entries[: a.limit]
-    problems = manifest_problems(entries, a.project, a.explicit_outputs)
+    out_dir = os.path.abspath(a.out_dir) if a.out_dir else os.path.join(os.path.dirname(os.path.abspath(a.project)), "export")
+    problems = manifest_problems(entries, a.project, a.explicit_outputs, out_dir)
     if problems:
         print("REFUSING to export: bad manifest\n  " + "\n  ".join(problems), file=sys.stderr)
         return 1
@@ -342,7 +351,7 @@ def main():
     print("via the open FilmCraft window" if live else "headless, from the saved project file", flush=True)
     for i, e in enumerate(entries, 1):
             out = (e["output"] if a.explicit_outputs
-                   else derive_output(a.project, int(e["sequence"]), e.get("output")))
+                   else derive_output(a.project, int(e["sequence"]), e.get("output"), out_dir))
             print(
                 f"[{i}/{len(entries)}] seq {e['sequence']} -> {out} "
                 f"[{e['preset']}]",

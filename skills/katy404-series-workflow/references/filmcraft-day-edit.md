@@ -18,7 +18,7 @@ Exports of this state: `export/Katy404_Day46_16x9_56.mp4`, `export/Katy404_Day46
 - Thai text from Descript (Whisper fallback only if Descript cannot be used), resegmented per `filmcraft-thai-subtitles`: one line, ≤14 code points,
   ~≤1.5 s per cue. A two-line split ("shortsubs") was rejected: redo by the skill, never wrap.
 - Caption style: Mitr Bold **56**, white, outline 6 black, no box, bottom centre; margin 0.19 (16:9),
-  0.45 (9:16). The user set 56 after size 16 proved unreadable.
+  seam 0.45 (9:16 standard; 0.683 for 608/1312). The user set 56 after size 16 proved unreadable.
 - Replacing captions = delete the old track; exactly one `TH Subs` per sequence.
 - The Day 46 standard has no title overlay; add graphics only when asked.
 
