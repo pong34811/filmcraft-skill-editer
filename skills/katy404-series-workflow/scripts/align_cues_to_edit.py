@@ -8,7 +8,7 @@ Model: airesearch/wav2vec2-large-xlsr-53-th (Thai CTC, chars + '|'), torchaudio.
 Needs: torch (CUDA optional), torchaudio >= 2.1, transformers, soundfile, numpy, ffmpeg on PATH.
 
 Usage:
-  python align_cues_to_edit.py --media "<JOB>/exports/Katy404_Day53_9x16_final.mp4" \
+  python align_cues_to_edit.py --media "<JOB>/export/Katy404_Day53_9x16_final.mp4" \
       --cues "<JOB>/_work/day53_cues_spoken.json" --out "<JOB>/katy404_day53_th.srt" \
       [--old "<JOB>/katy404_day53_th.srt.bak"] [--fps 60] [--lead 0.03] [--hold 0.25]
 

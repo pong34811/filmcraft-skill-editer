@@ -3,15 +3,20 @@
 
 Manifest (UTF-8, JSON array):
   [
-    {"sequence": 20, "output": "exports/16x9/clip_16x9.mp4",
+    {"sequence": 20, "output": "export/clip_16x9.mp4",
      "preset": "YouTube 1080p Full HD"},
-    {"sequence": 140, "output": "exports/9x16/clip_9x16.mp4",
+    {"sequence": 140, "output": "export/clip_9x16.mp4",
      "preset": "YouTube Shorts 1080×1920"}
   ]
+
+Videos go in one flat `export/` folder; SRT sidecars go in `subtitle/` with the
+same stem. This script exports video only — write the SRTs in the subtitle step.
+Do not leave sidecars inside `export/`.
 
 Preflight: every listed sequence must exist in the project and have a non-empty
 "TH Subs" caption track; nothing is exported otherwise. Exports burn captions
 (burnCaptions:true) and normalise loudness to -14 LUFS.
+After each export it probes the output with ffprobe and rejects a missing/zero-duration file.
 
 When the controlled FilmCraft window already shows the project, captions are
 checked and sequences exported in that window, so unsaved edits are included and
@@ -47,6 +52,24 @@ CLI = os.environ.get("FILMCRAFT_CLI") or shutil.which("filmcraft-cli") or r"C:\P
 CAPTION_NAME = "TH Subs"
 EXPORT_SETTINGS = {"burnCaptions": True, "loudnessLufs": -14}
 PORT = int(os.environ.get("FILMCRAFT_CONTROL_PORT", 9876))
+FFPROBE = shutil.which("ffprobe")
+
+
+def probe_duration(path):
+    """Seconds from ffprobe, or None when ffprobe is unavailable/unreadable."""
+    if not FFPROBE:
+        return None
+    try:
+        r = subprocess.run(
+            [FFPROBE, "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=nw=1:nk=1", str(path)],
+            capture_output=True, text=True, timeout=30,
+        )
+        if r.returncode != 0:
+            return None
+        return float(r.stdout.strip())
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
 
 
 def live_exec(project, *args):
@@ -78,6 +101,12 @@ def export_one(live, project, params):
     if not lines or bad or not target.is_file() or target.stat().st_size == 0:
         print(f"EXPORT FAILED: {params['path']} (see FilmCraft output above)", file=sys.stderr, flush=True)
         return False
+    dur = probe_duration(target)
+    if FFPROBE and (dur is None or dur <= 0):
+        print(f"EXPORT FAILED: {params['path']} (missing/zero duration)", file=sys.stderr, flush=True)
+        return False
+    if not FFPROBE:
+        print("WARNING: ffprobe not found; duration not verified", file=sys.stderr, flush=True)
     return True
 
 

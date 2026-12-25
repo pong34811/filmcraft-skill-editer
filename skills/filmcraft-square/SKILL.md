@@ -80,8 +80,8 @@ Build **16:9** (`1920×1080`) or **9:16** (`1080×1920`) sequences with `filmcra
    Use `[540,960]` for `9:16` center, or `graphics.align {"clip":id,"align":"hcenter"|"vcenter"}`.
 5. Export with the matching YouTube preset:
    ```bash
-   "C:/Program Files/FilmCraft/filmcraft-cli.exe" export "C:/Users/pc-server/OpenBot/Shared/filmcraft/exports/16x9/<job>_16x9.mp4" --preset "YouTube 1080p Full HD" --project "<p>.fcproj"
-   "C:/Program Files/FilmCraft/filmcraft-cli.exe" export "C:/Users/pc-server/OpenBot/Shared/filmcraft/exports/9x16/<job>_9x16.mp4" --preset "YouTube Shorts 1080x1920" --project "<p>.fcproj"
+   "C:/Program Files/FilmCraft/filmcraft-cli.exe" export "C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<job>_16x9.mp4" --preset "YouTube 1080p Full HD" --project "<p>.fcproj"
+      "C:/Program Files/FilmCraft/filmcraft-cli.exe" export "C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<job>_9x16.mp4" --preset "YouTube Shorts 1080x1920" --project "<p>.fcproj"
    ```
 
 ## Verify
@@ -91,7 +91,7 @@ Build **16:9** (`1920×1080`) or **9:16** (`1080×1920`) sequences with `filmcra
 ffprobe -v error -show_entries stream=codec_name,width,height,sample_aspect_ratio,r_frame_rate -of compact "<out>.mp4"
 ```
 
-The check passes when `ffprobe` shows `width=1920|height=1080` (`16:9`) or `width=1080|height=1920` (`9:16`) at `sample_aspect_ratio=1:1`, and rendered QC frames on both a `VTuber Zoom`/`VTuber Full` beat and a gameplay beat show the avatar centered and clear of bottom captions (`C1`). Use `graphics.list {"clip":id}` to read back any square shape (`kind`, `quad`, `canvas`).
+The check passes when `ffprobe` shows `width=1920|height=1080` (`16:9`) or `width=1080|height=1920` (`9:16`) at `sample_aspect_ratio=1:1`, and rendered QC frames on both a `VTuber Zoom`/`VTuber Full` beat and a gameplay beat show the avatar centered and clear of the caption gap/face (`C1`). Use `graphics.list {"clip":id}` to read back any square shape (`kind`, `quad`, `canvas`).
 
 ## Pitfalls
 
@@ -104,3 +104,4 @@ The check passes when `ffprobe` shows `width=1920|height=1080` (`16:9`) or `widt
 - **Punch-in without keyframes:** `timeline.razor {"time":ticks,"track":"V1"}` at the zoom start and end (razor on V1 leaves A1 whole), then on the middle clip set `motion.scale 150` and `position [480,270]`. That crops the bottom-right quadrant (where the Katy404 avatar sits) with no black edges. Ticks: 254016000000 per second.
 - **Clip gain runs after clip effects.** A `hard_limiter` on a clip does not stop peaks that its `gainDb` adds. Put the limiter on the mix bus instead: `mixer.addInsert {"strip":"Mix","effect":"hard_limiter","postFader":true}`, then `mixer.setInsert {"strip":"Mix","slot":0,"params":{"max":-1.5}}`. Check the export with `ffmpeg -af ebur128=peak=true` (target about −14 LUFS, true peak ≤ −1 dBFS).
 - **A copied `.fcproj` goes offline** when it sits in another folder (media paths are relative to the project). Test edits on a copy in the same folder, or expect `MEDIA NOT FOUND` in renders.
+- 9:16 captions live in the gap between the top image and the face; keep zoom/card graphics out of that gap, and nudge the bottom pane down (not stretch the image) if the gap is too short.

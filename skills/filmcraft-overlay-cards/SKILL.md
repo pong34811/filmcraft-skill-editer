@@ -17,7 +17,7 @@ Place consistent, speech-synced overlay reference cards (การ์ดภา�
 
 - **Design:** Dark navy card (`#0d1b2a`) with a thin cyan/violet border. Render every card in a batch to consistent pixel dimensions so apparent on-screen size stays uniform.
 - **16:9 placement:** Center of frame (`position: [960, 540]`), scaled so card width is **~29% of frame width** (~557 px on 1920×1080). Center placement intentionally overlaps part of the scoreboard per channel reference.
-- **9:16 placement:** Mirror into the paired `Short 9x16` sequence using the **exact same start/end timestamps** as `Main 16x9`, centered horizontally (`x = 540`) and scaled consistently without covering the bottom `TH Subs` margin (`0.45`) or VTuber face.
+- **9:16 placement:** Mirror into the paired `Short 9x16` sequence using the **exact same start/end timestamps** as `Main 16x9`, centered horizontally (`x = 540`) and scaled consistently without covering the `TH Subs` gap between the top pane and the VTuber face (see `filmcraft-project-export` §9:16 caption placement), and keep cards off the face.
 - **Transition:** Apply `cross_dissolve` (**8 frames**) on both card in and card out.
 - **Timing & uniqueness:** Sync every card's in/out directly to the spoken cue (from audio/Descript timings, e.g. Shen 9.8–11.2 s). Do not reuse the same card image twice within the same clip unless intentionally repeated.
 
@@ -46,7 +46,7 @@ Place consistent, speech-synced overlay reference cards (การ์ดภา�
 
 Pass when:
 - Both `Main 16x9` and `Short 9x16` sequences list every card on its overlay track at matching spoken timestamps with 8-frame `cross_dissolve` transitions;
-- Rendered midpoint frames show uniform card width (~29% in 16:9), crisp dark navy fill with thin cyan/violet border, and clear separation from `TH Subs` in `9:16`;
+- Rendered midpoint frames show uniform card width (~29% in 16:9), crisp dark navy fill with thin cyan/violet border, and clear separation from the `TH Subs` gap/face in `9:16`;
 - No single clip contains unintentional duplicate card images.
 
 ## Pitfalls
@@ -54,4 +54,4 @@ Pass when:
 - Guessing card timestamps from rough summaries desyncs the visual punchline from speech (e.g., Shen, hotel, Zed cues); always align to the spoken word.
 - Running `--bridge` edits without a final `file.save` leaves changes only in memory; always save before rendering QC frames or exporting.
 - Placing `.png`/`.jpg` cards on the same track as `rounded_crop` VTuber clips risks interfering with layout scripts; keep cards on a higher dedicated overlay track.
-- After adding or retiming overlay cards, any existing MP4s in `exports/16x9` or `exports/9x16` are stale and must be re-exported.
+- After adding or retiming overlay cards, any existing MP4s in `export/` are stale and must be re-exported; keep their SRTs in `subtitle/` in step.

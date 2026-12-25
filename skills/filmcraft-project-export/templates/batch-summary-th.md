@@ -1,6 +1,6 @@
 <!-- Multi-clip batch wrap-up ("สรุปงานตัดต่อ <ช่อง> (<วันที่>)"). Fill every <...> from evidence:
      inspect project (timelines), captions.list per sequence (cue counts), rendered frames (cards/layout),
-     batch_closeout_check.py (exports/SRT open items), git status (skills). Plain Thai, short bullets. -->
+     batch_closeout_check.py (export/subtitle open items), git status (skills). Plain Thai, short bullets. -->
 **สรุปงานตัดต่อ <ช่อง> (<วันที่>)**
 ไฟล์งานกลางมีไฟล์เดียวคือ `<project>.fcproj` ในนั้นมี <2N> Timeline คือ <N> คลิป คลิปละ 2 แบบ (แนวนอน 16:9 กับแนวตั้ง 9:16)
 

@@ -5,7 +5,7 @@ The user's approved FilmCraft result for the rice series is
 (`Main 16x9` = item 12, `Short 9x16` = item 19). Original builder:
 `Shared/filmcraft/scripts/build_day46_unified.py`. `scripts/build_fc_day.py` with
 `templates/day46-filmcraft-plan.json` rebuilds it clip for clip (rendered frames md5-identical).
-Exports of this state: `exports/16x9/Katy404_Day46_16x9_56.mp4`, `exports/9x16/Katy404_Day46_9x16_56.mp4`.
+Exports of this state: `export/Katy404_Day46_16x9_56.mp4`, `export/Katy404_Day46_9x16_56.mp4` (SRTs in `subtitle/`).
 
 ## User decisions (binding, 2026-12-06)
 
@@ -109,7 +109,7 @@ Source W×H, motion anchor at the source centre; `position` = where that centre 
 3. Show it: `build_fc_day.py` already opened the project in the FilmCraft window and built it there. If it
    printed `NOT VISIBLE`, fix the reason and run `filmcraft_control.py launch --project <p>`. From then on edit through the bridge only and save with `{"id":"file.save","params":{}}`.
 4. Export each sequence from an active copy with a one-line job file:
-   `{"id":"file.exportMedia","params":{"path":"C:/Users/pc-server/OpenBot/Shared/filmcraft/exports/16x9/<name>.mp4","format":"h264","burnCaptions":true,"loudnessLufs":-14,"captionSidecar":"srt","wait":true}}`
+   `{"id":"file.exportMedia","params":{"path":"C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<name>.mp4","format":"h264","burnCaptions":true,"loudnessLufs":-14,"captionSidecar":"srt","wait":true}}`
    run as `filmcraft-cli --project <active copy> run <job>.jsonl --compact`. The software encoder
    took 1200 s per file (2.9 fps) with both jobs in parallel: run it in the background and poll.
 5. QC each MP4 (commands from the Day 46 export job):
