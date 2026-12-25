@@ -9,7 +9,7 @@ CLI = os.environ.get("FILMCRAFT_CLI", r"C:\Program Files\FilmCraft\filmcraft-cli
 PORT = os.environ.get("FILMCRAFT_CONTROL_PORT", "9876")
 BR = ["--bridge", f"127.0.0.1:{PORT}", "--compact"]
 CAPTION_NAME = "TH Subs"
-# 0.45 is the seam margin for the standard 1056/864 layout; use 0.683 for 608/1312.
+# 0.45 is the max bottom margin for 1056/864; 0.683 is clamped to 0.45. 608/1312 uses top 0.2974/size 46/outline 8 (centered on the seam).
 STYLE = {
     "vdo": dict(font="Mitr", fontStyle="Bold", size=56, color="#ffffff", outline=6, outlineColor="#000000",
                 background=False, anchor="bottom", align="center", margin=0.19),

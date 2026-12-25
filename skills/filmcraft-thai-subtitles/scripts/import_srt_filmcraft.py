@@ -7,7 +7,8 @@ Two targets:
 
 Usage:
   python import_srt_filmcraft.py (--project P | --live) --srt S [--sequence ID]
-      [--name "TH Subs"] [--format 16x9|9x16] [--replace] [--no-save]
+      [--name "TH Subs"] [--format 16x9|9x16] [--layout 1056x864|608x1312]
+      [--anchor top|bottom] [--outline N] [--replace] [--no-save]
       [--font Mitr --font-style Bold --size N --margin F]
 
 Steps: (open sequence) -> refuse if a track named --name exists (exit 3) unless
@@ -26,9 +27,19 @@ from pathlib import Path
 
 CLI = os.environ.get("FILMCRAFT_CLI", r"C:\Program Files\FilmCraft\filmcraft-cli.exe")
 TOKEN_FILE = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "hermes" / "filmcraft-control-token"
-# Current shared-project style, read back from katy404_day46.fcproj:
-# Mitr Bold size 56 in both formats; 0.45 is the seam margin for the standard 1056/864 layout (0.683 for 608/1312).
-STYLE = {"16x9": {"size": 56, "margin": 0.19}, "9x16": {"size": 56, "margin": 0.45}}
+# Tested on FilmCraft 0.21.0 with a 1080x1920 test project (not Tygarina):
+# 608/1312: anchor top, margin 0.2974, size 46, outline 8 -> caption centered on the 608 seam
+#           (text bbox 579-636, center 607.5).
+# 1056/864: anchor bottom, margin 0.45, size 56, outline 6 -> text bottom 1019,
+#           ~37 px above the 1056 seam, above the face, not centered.
+# 0.683 bottom is clamped by FilmCraft to 0.45 (readback margin 0.449999988) and is unusable.
+STYLE = {
+    "16x9": {"size": 56, "margin": 0.19, "anchor": "bottom", "outline": 6},
+    "9x16": {
+        "1056x864": {"size": 56, "margin": 0.45, "anchor": "bottom", "outline": 6},
+        "608x1312": {"size": 46, "margin": 0.2974, "anchor": "top", "outline": 8},
+    },
+}
 
 
 class Target:
@@ -78,8 +89,14 @@ def main():
     ap.add_argument("--font-style", default="Bold")
     ap.add_argument("--size", type=float,
                     help="override text size; channel default is 56 in both formats")
+    ap.add_argument("--layout", choices=["1056x864", "608x1312"], default="1056x864",
+                    help="9:16 layout: 1056x864 (default; bottom 0.45/size 56/outline 6; text bottom ~37 px above the seam, above the face, not centered) or 608x1312 (top 0.2974/size 46/outline 8; tested centered on the seam); 0.683 bottom is clamped to 0.45")
+    ap.add_argument("--anchor", choices=["top", "bottom"], default=None,
+                    help="override caption anchor; defaults to the layout (bottom for 1056x864, top for 608x1312)")
+    ap.add_argument("--outline", type=float, default=None,
+                    help="override outline width; defaults to the layout (6 for 1056x864, 8 for 608x1312)")
     ap.add_argument("--margin", type=float,
-                    help="override margin; channel defaults are 0.19 (16x9) and the 0.45 seam margin for 9x16 standard (0.683 for 608/1312)")
+                    help="override margin; defaults are 0.19 (16x9), 0.45 bottom (1056x864) or 0.2974 top (608x1312)")
     a = ap.parse_args()
 
     srt = str(Path(a.srt).resolve())
@@ -107,24 +124,40 @@ def main():
 
     res = t.run("captions.import", {"path": srt, "name": a.name, "language": "th"}, save=save)
     track = res["track"]
-    st = STYLE[a.format]
+    if a.format == "9x16":
+        st = STYLE["9x16"][a.layout]
+    else:
+        st = STYLE["16x9"]
+    anchor = a.anchor if a.anchor is not None else st["anchor"]
+    outline = a.outline if a.outline is not None else st["outline"]
     t.run("captions.setStyle", {
         "track": track, "font": a.font, "fontStyle": a.font_style,
-        "size": a.size or st["size"], "color": "#ffffff", "outline": 6,
-        "outlineColor": "#000000", "background": False, "anchor": "bottom",
-        "align": "center", "margin": a.margin if a.margin is not None else st["margin"]}, save=save)
+        "size": a.size or st["size"], "color": "#ffffff",
+        "outline": outline, "outlineColor": "#000000", "background": False,
+        "anchor": anchor, "align": "center",
+        "margin": a.margin if a.margin is not None else st["margin"]}, save=save)
     saved = None
     if a.live and not a.no_save:
         saved = t.run("file.save")  # saves the app's open project to its own path
 
     got_t = next(x for x in t.run("captions.list")["tracks"] if x["id"] == track)
     got = len(got_t["captions"])
+    style_want = {"font": a.font, "size": a.size or st["size"],
+                  "margin": a.margin if a.margin is not None else st["margin"],
+                  "anchor": anchor, "outline": outline}
+    got_style = got_t["style"]
+    style_ok = (got_style.get("font") == a.font
+                and abs(got_style.get("size", 0) - style_want["size"]) < 0.01
+                and abs(got_style.get("margin", -1) - style_want["margin"]) < 0.001
+                and got_style.get("anchor") == style_want["anchor"]
+                and abs(got_style.get("outline", -1) - style_want["outline"]) < 0.01)
     print(json.dumps({"target": a.project or f"live:{a.port}", "sequence": res["sequence"],
                       "track": track, "label": got_t["label"], "srt_cues": want, "imported": got,
-                      "warnings": res.get("warnings"), "font": got_t["style"].get("font"),
+                      "warnings": res.get("warnings"), "font": got_style.get("font"),
+                      "style": style_want, "readback_style": {k: got_style.get(k) for k in ("font", "size", "margin", "anchor", "outline")},
                       "saved": (saved or {}).get("path") if a.live else (a.project if save else None)},
                      ensure_ascii=False))
-    if got != want or got_t["style"].get("font") != a.font:
+    if got != want or not style_ok:
         print("FAIL: readback mismatch", file=sys.stderr)
         sys.exit(1)
 

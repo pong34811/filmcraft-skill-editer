@@ -27,7 +27,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-# caption band (y, height) per frame height, from the Day 46 seam margins 0.19 / 0.45 (standard 1056/864; 0.683 full-slide)
+# caption band (y, height) per frame height, from the Day 46 bottom margins 0.19 / 0.45 (1056/864; 0.683 is clamped to 0.45; 608/1312 uses top 0.2974/size 46/outline 8)
 BANDS = {1080: (740, 240), 1920: (860, 320)}
 
 

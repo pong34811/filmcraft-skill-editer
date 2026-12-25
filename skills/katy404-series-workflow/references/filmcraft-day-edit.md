@@ -18,7 +18,7 @@ Exports of this state: `export/Katy404_Day46_16x9_56.mp4`, `export/Katy404_Day46
 - Thai text from Descript (Whisper fallback only if Descript cannot be used), resegmented per `filmcraft-thai-subtitles`: one line, ≤14 code points,
   ~≤1.5 s per cue. A two-line split ("shortsubs") was rejected: redo by the skill, never wrap.
 - Caption style: Mitr Bold **56**, white, outline 6 black, no box, bottom centre; margin 0.19 (16:9),
-  seam 0.45 (9:16 standard; 0.683 for 608/1312). The user set 56 after size 16 proved unreadable.
+  bottom 0.45/size 56/outline 6 (9:16 standard 1056/864; tested: text bottom ~37 px above the seam, above the face, not centered); for 608/1312 use top 0.2974/size 46/outline 8 (tested: centered on the seam); 0.683 bottom is clamped to 0.45. The user set 56 after size 16 proved unreadable.
 - Replacing captions = delete the old track; exactly one `TH Subs` per sequence.
 - The Day 46 standard has no title overlay; add graphics only when asked.
 
@@ -75,7 +75,7 @@ Segments (source frames): `[416,552] [577,815] [847,916] [935,1440] [1479,2155] 
 | V3 | VTuber Bottom | 10 | scale 148, position [−740.2,854.4], crop top 54.955 %: bottom 1080×960 band centred on avatar x = 2145 |
 | V4 | VTuber Full | 7 (beats) | scale 180, position [−1017,624]: full-screen avatar; created by placing on track `"new"` |
 | A1–A3 | as 16:9 | | |
-| C1 | TH Subs | 60 cues | margin 0.45 |
+| C1 | TH Subs | 60 cues | margin 0.45 (1056/864) / top 0.2974 size 46 (608/1312) |
 
 ## Layout math
 
@@ -96,7 +96,7 @@ Source W×H, motion anchor at the source centre; `position` = where that centre 
 
 - 16:9 margin 0.19: one line at lower centre above hearts/XP/hotbar; on zoom beats it sits left of
   the avatar, off the face. 0.08 lands on the HUD; 0.13 covers the armour row.
-- 9:16 margin 0.45 (the FilmCraft maximum): stacked view → on the game/avatar seam above the head
+- 9:16 bottom margin 0.45 (the FilmCraft maximum; 0.683 is clamped to 0.45) is not centered: at size 56 the text bottom sits ~37 px above the seam and above the face; 608/1312 uses top 0.2974/size 46/outline 8 and is centered on the seam (test center 607.5 vs seam 608). Stacked view → on the game/avatar seam above the head
   (can touch the hearts row); full-avatar beats → over the fringe, above the eyes. 0.22 covered
   mouth, eyes and mic.
 

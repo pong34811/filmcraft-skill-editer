@@ -10,7 +10,7 @@ This is the target state for a finished batch: one `.fcproj`, N clips, 2×N time
 
 ### Thai subtitles (every timeline)
 - Exactly one caption track `TH Subs`: Mitr Bold 56, one line, ≤14 Thai characters.
-- Margin from the bottom edge: 0.19 for 16:9, 0.45 for 9:16.
+- Margin from the bottom edge: 0.19 for 16:9; 0.45 max bottom for 1056/864 (text ~37 px above the seam, not centered); 608/1312 uses top 0.2974/size 46/outline 8 (centered); 0.683 is clamped to 0.45.
 - Cue count per clip is the same in both aspects. For scale, 10 short LoL clips came to about 680 cues per aspect.
 - Recurring Descript fixes on game footage:
   - Champion and item names come out as English look-alikes (`Chain` for Shen). Check every proper noun against the game.
