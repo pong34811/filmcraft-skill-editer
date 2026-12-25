@@ -22,6 +22,7 @@ Legacy layout (separate folders, still supported; SRTs are optional unless
 Exit 0 = nothing open, 1 = open items found, 2 = bad arguments/paths.
 """
 import argparse
+import json
 import os
 import re
 import shutil
@@ -75,6 +76,97 @@ def probe_duration(path):
         return None
 
 
+PREFIX_RE = re.compile(r"^(?:9x16|16x9)\s+\d{2,3}\s+")
+FORBIDDEN_RE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+LEGACY_NAMES = {"Main 16x9", "Short 9x16"}
+
+
+def project_sequences(project):
+    """{sequence id: {name, width, height}} from the saved .fcproj (read-only)."""
+    try:
+        with open(project, encoding="utf-8-sig") as f:
+            doc = json.load(f)
+    except (OSError, ValueError, KeyError):
+        return {}
+    out = {}
+    for key, item in doc.get("project", {}).get("items", {}).items():
+        kind = item.get("kind")
+        if not isinstance(kind, dict) or "Sequence" not in kind:
+            continue
+        st = kind["Sequence"].get("settings", {}) or {}
+        out[int(key)] = {
+            "name": item.get("name") or "",
+            "width": st.get("width"),
+            "height": st.get("height"),
+        }
+    return out
+
+
+def timeline_base(name):
+    """Strip a leading 9x16/16x9 NN prefix and Windows-forbidden characters."""
+    b = PREFIX_RE.sub("", name or "")
+    b = FORBIDDEN_RE.sub("", b)
+    return b.strip().rstrip(" .") or None
+
+
+def expected_stems(project):
+    """{aspect: [(seq id, MP4 stem, Timeline name)]} plus Katy404 legacy names."""
+    seqs = project_sequences(project)
+    if not seqs:
+        return {}, []
+    out = {"16x9": [], "9x16": []}
+    legacy = []
+    for sid, m in seqs.items():
+        w, h = m.get("width") or 0, m.get("height") or 0
+        if not w or not h:
+            continue
+        aspect = "16x9" if w > h else "9x16"
+        if m["name"] in LEGACY_NAMES:
+            legacy.append((sid, m["name"], aspect))
+            continue
+        base = timeline_base(m["name"])
+        if base:
+            out[aspect].append((sid, f"{base}_{aspect}", m["name"]))
+    return out, legacy
+
+
+def check_names(folder, expected, mp4s, srt_dir=None, label="export", mp4_expected=None):
+    """Flag MP4/SRT stems that are not the derived Timeline name (or missing one)."""
+    if not expected:
+        print(f"[{label}] no timeline metadata; name check skipped")
+        return 0
+    open_items = 0
+    stems = {stem.lower(): (sid, stem, name, aspect)
+             for aspect, items in expected.items()
+             for sid, stem, name in items}
+    mp4_stems = {stem.lower(): (sid, stem, name, aspect)
+                 for aspect, items in (mp4_expected or expected).items()
+                 for sid, stem, name in items}
+    present = {os.path.splitext(f)[0].lower() for f in mp4s}
+    for f in mp4s:
+        stem = os.path.splitext(f)[0]
+        if stem.lower() not in mp4_stems:
+            open_items += 1
+            print(f"  NAME MISMATCH {f}: not a Timeline name (expected e.g. "
+                  f"{next(iter(mp4_stems))}.mp4)")
+    for key, (sid, stem, name, aspect) in mp4_stems.items():
+        if key not in present:
+            open_items += 1
+            print(f"  MISSING NAME {stem}.mp4 (seq {sid}: {name})")
+    if srt_dir and os.path.isdir(srt_dir):
+        srt_stems = {os.path.splitext(f)[0].lower() for f in os.listdir(srt_dir)
+                     if f.lower().endswith(".srt")}
+        for f in sorted(os.listdir(srt_dir)):
+            if f.lower().endswith(".srt") and os.path.splitext(f)[0].lower() not in stems:
+                open_items += 1
+                print(f"  NAME MISMATCH SRT {f}: not a Timeline stem")
+        for key, (sid, stem, name, aspect) in stems.items():
+            if key not in srt_stems:
+                open_items += 1
+                print(f"  MISSING NAME SRT {stem}.srt (seq {sid}: {name})")
+    return open_items
+
+
 def check_exports(label, folder, expected, proj_mtime, force_aspect=None):
     """Check one flat folder (or a legacy single folder); returns open-item count."""
     open_items = 0
@@ -85,7 +177,7 @@ def check_exports(label, folder, expected, proj_mtime, force_aspect=None):
         return 1
     mp4s = sorted(f for f in os.listdir(folder) if f.lower().endswith(".mp4"))
     counts = {"16x9": 0, "9x16": 0, "?": 0}
-    print(f"[{label}] {len(mp4s)} MP4 (expected {expected}) in {folder}")
+    print(f"[{label}] {len(mp4s)} MP4 (expected {expected} per aspect) in {folder}")
     for f in mp4s:
         p = os.path.join(folder, f)
         mt = os.path.getmtime(p)
@@ -190,15 +282,24 @@ def main():
     if not FFPROBE:
         print("[WARN] ffprobe not found; MP4 duration check skipped")
     n = 0
+    expected, legacy = expected_stems(a.project)
+    if legacy:
+        print("[NAME] Katy404 legacy naming allowed: " + ", ".join(
+            f"seq {sid} {name!r} ({aspect})" for sid, name, aspect in legacy))
     if a.exports:
         mp4s = sorted(f for f in os.listdir(a.exports) if f.lower().endswith(".mp4")) if os.path.isdir(a.exports) else []
         n += check_exports("export", a.exports, a.clips, pm)
         n += check_pairs(a.exports, srt_dir, mp4s)
+        n += check_names(a.exports, expected, mp4s, srt_dir, "export")
     else:
         if a.exports16:
+            mp4s16 = sorted(f for f in os.listdir(a.exports16) if f.lower().endswith(".mp4")) if os.path.isdir(a.exports16) else []
             n += check_exports("16x9", a.exports16, a.clips, pm, "16x9")
+            n += check_names(a.exports16, expected, mp4s16, srt_dir, "16x9", {"16x9": expected["16x9"]} if expected else {})
         if a.exports9:
+            mp4s9 = sorted(f for f in os.listdir(a.exports9) if f.lower().endswith(".mp4")) if os.path.isdir(a.exports9) else []
             n += check_exports("9x16", a.exports9, a.clips, pm, "9x16")
+            n += check_names(a.exports9, expected, mp4s9, srt_dir, "9x16", {"9x16": expected["9x16"]} if expected else {})
     if srt_dir and not os.path.isdir(srt_dir):
         print(f"[SRT] MISSING folder: {srt_dir}")
         n += 1

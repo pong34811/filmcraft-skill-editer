@@ -3,11 +3,15 @@
 
 Manifest (UTF-8, JSON array):
   [
-    {"sequence": 20, "output": "export/clip_16x9.mp4",
-     "preset": "YouTube 1080p Full HD"},
-    {"sequence": 140, "output": "export/clip_9x16.mp4",
-     "preset": "YouTube Shorts 1080×1920"}
+    {"sequence": 20, "preset": "YouTube 1080p Full HD"},
+    {"sequence": 140, "preset": "YouTube Shorts 1080×1920"}
   ]
+
+Output names are derived: export/<Timeline>_16x9.mp4 or _9x16.mp4 from the
+sequence size, stripping a leading "9x16 NN "/"16x9 NN " and Windows-forbidden
+characters. Duplicate derived names are refused (no overwrite). Katy404's
+"Main 16x9"/"Short 9x16" intermediates keep their manifest "output"; use
+--explicit-outputs for that old behavior.
 
 Videos go in one flat `export/` folder; SRT sidecars go in `subtitle/` with the
 same stem. This script exports video only — write the SRTs in the subtitle step.
@@ -37,6 +41,7 @@ Env FILMCRAFT_CLI overrides the CLI path (else PATH, then the default install).
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -128,6 +133,65 @@ def sequence_captions(project):
     return out
 
 
+
+PREFIX = re.compile(r"^(?:9x16|16x9)\s+\d{2,3}\s+")
+FORBIDDEN = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+LEGACY_NAMES = {"Main 16x9", "Short 9x16"}
+
+
+def timeline_meta(project):
+    """{sequence id: {name, width, height}} from the saved .fcproj (read-only)."""
+    with open(project, encoding="utf-8-sig") as f:
+        doc = json.load(f)
+    out = {}
+    for key, item in doc["project"]["items"].items():
+        kind = item.get("kind")
+        if not isinstance(kind, dict) or "Sequence" not in kind:
+            continue
+        st = kind["Sequence"].get("settings", {}) or {}
+        out[int(key)] = {
+            "name": item.get("name") or "",
+            "width": st.get("width"),
+            "height": st.get("height"),
+        }
+    return out
+
+
+def timeline_base(name):
+    """Strip a leading 9x16/16x9 NN prefix and Windows-forbidden characters."""
+    b = PREFIX.sub("", name or "")
+    b = FORBIDDEN.sub("", b)
+    return b.strip().rstrip(" .") or None
+
+
+def derive_output(project, sid, explicit_output=None):
+    """export/<Timeline>_<aspect>.mp4 from the sequence size.
+
+    Only Katy404's Main 16x9 / Short 9x16 intermediates keep an explicit
+    manifest output; every other sequence is renamed from its Timeline name.
+    """
+    meta = timeline_meta(project)
+    if sid not in meta:
+        raise ValueError(f"seq {sid}: not a sequence in {project}")
+    m = meta[sid]
+    w, h = m.get("width") or 0, m.get("height") or 0
+    if not w or not h:
+        raise ValueError(f"seq {sid}: missing width/height for {m['name']!r}")
+    if w == h:
+        raise ValueError(f"seq {sid}: square sequence {m['name']!r} has no 16:9/9:16 aspect")
+    aspect = "16x9" if w > h else "9x16"
+    if m["name"] in LEGACY_NAMES:
+        if not explicit_output:
+            raise ValueError(
+                f"seq {sid}: {m['name']!r} is a Katy404 intermediate name; pass its explicit output"
+            )
+        return os.path.normpath(explicit_output)
+    base = timeline_base(m["name"])
+    if not base:
+        raise ValueError(f"seq {sid}: name {m['name']!r} has no usable filename")
+    return f"export/{base}_{aspect}.mp4"
+
+
 def preflight(entries, project):
     caps = sequence_captions(project)
     problems = []
@@ -142,23 +206,36 @@ def preflight(entries, project):
     return problems
 
 
-def manifest_problems(entries, project):
-    """Reject malformed entries, outputs that overwrite the project, and duplicate outputs."""
+def manifest_problems(entries, project, explicit_outputs=False):
+    """Reject malformed entries, outputs that overwrite the project, and duplicate outputs.
+
+    By default the output name is derived from the Timeline (no overwrite of a
+    name the script did not choose). --explicit-outputs keeps the old
+    manifest-output behavior for Katy404/intermediate names and tests.
+    """
     if not isinstance(entries, list) or not entries:
         return ["manifest must be a non-empty JSON array"]
     problems = []
     seen = {}
     proj = os.path.normcase(os.path.abspath(project))
     for i, e in enumerate(entries, 1):
-        if not isinstance(e, dict) or not all(k in e for k in ("sequence", "output", "preset")):
-            problems.append(f"entry {i}: needs sequence, output and preset")
+        if not isinstance(e, dict) or not all(k in e for k in ("sequence", "preset")):
+            extra = ", output" if explicit_outputs else ""
+            problems.append(f"entry {i}: needs sequence{extra} and preset")
             continue
         try:
             sid = int(e["sequence"])
         except (TypeError, ValueError):
             problems.append(f"entry {i}: sequence must be an integer")
             continue
-        out = str(e["output"])
+        if explicit_outputs:
+            out = str(e.get("output") or "")
+        else:
+            try:
+                out = derive_output(project, sid, e.get("output"))
+            except ValueError as ex:
+                problems.append(f"entry {i}: {ex}")
+                continue
         key = os.path.normcase(os.path.abspath(out)) if out else ""
         if not key:
             problems.append(f"seq {sid}: empty output path")
@@ -227,6 +304,8 @@ def main():
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--explicit-outputs", action="store_true",
+                    help="use manifest output as-is (legacy/intermediate names); default derives names")
     a = ap.parse_args()
 
     if not (os.path.isfile(CLI) or shutil.which(CLI)):
@@ -240,7 +319,7 @@ def main():
             return 1
     if a.limit and isinstance(entries, list):
         entries = entries[: a.limit]
-    problems = manifest_problems(entries, a.project)
+    problems = manifest_problems(entries, a.project, a.explicit_outputs)
     if problems:
         print("REFUSING to export: bad manifest\n  " + "\n  ".join(problems), file=sys.stderr)
         return 1
@@ -262,20 +341,22 @@ def main():
 
     print("via the open FilmCraft window" if live else "headless, from the saved project file", flush=True)
     for i, e in enumerate(entries, 1):
-        print(
-            f"[{i}/{len(entries)}] seq {e['sequence']} -> {e['output']} "
-            f"[{e['preset']}]",
-            flush=True,
-        )
-        if a.dry_run:
-            continue
-        # file.exportMedia takes burnCaptions and loudnessLufs as top-level parameters.
-        params = {
-            "path": e["output"], "preset": e["preset"], "sequence": int(e["sequence"]),
-            "range": "entire", **EXPORT_SETTINGS, "wait": True,
-        }
-        if not export_one(live, a.project, params):
-            return 1
+            out = (e["output"] if a.explicit_outputs
+                   else derive_output(a.project, int(e["sequence"]), e.get("output")))
+            print(
+                f"[{i}/{len(entries)}] seq {e['sequence']} -> {out} "
+                f"[{e['preset']}]",
+                flush=True,
+            )
+            if a.dry_run:
+                continue
+            # file.exportMedia takes burnCaptions and loudnessLufs as top-level parameters.
+            params = {
+                "path": out, "preset": e["preset"], "sequence": int(e["sequence"]),
+                "range": "entire", **EXPORT_SETTINGS, "wait": True,
+            }
+            if not export_one(live, a.project, params):
+                return 1
     print("DONE", len(entries), flush=True)
     return 0
 
