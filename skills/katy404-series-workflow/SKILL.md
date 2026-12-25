@@ -53,9 +53,9 @@ A QC from before the last change (caption size, re-split, re-export) or the expo
    python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/fc_day_inspect.py" "$JOB/katy404_day<N>.fcproj"
    ```
    Both sequences same frames, one `TH Subs` each with size/margins above. MD5 equal to the Shared master if one exists; every media path in the project points into `G:`.
-2. File QC, once per MP4 (use `exports/9x16` for the vertical file):
+2. File QC, once per MP4 (use `export/` for the vertical file; SRTs in `subtitle/`):
    ```bash
-   python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/closeout_qc.py" "$JOB/Katy404_Day<N>_16x9_56.mp4" --compare-dir "C:/Users/pc-server/OpenBot/Shared/filmcraft/exports/16x9" --strip-dir "C:/Users/pc-server/AppData/Local/hermes/cache/scratch/day<N>_closeout"
+   python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/closeout_qc.py" "$JOB/Katy404_Day<N>_16x9_56.mp4" --compare-dir "C:/Users/pc-server/OpenBot/Shared/filmcraft/export" --strip-dir "C:/Users/pc-server/AppData/Local/hermes/cache/scratch/day<N>_closeout"
    ```
    Exit 0 = PASS: h264/aac, 1920×1080 / 1080×1920, −14±0.5 LUFS, true peak ≤ −1, no black, MD5 equal to the Shared export.
 3. Look at each `<name>_capband.png` (tile n = second n, row-major): every cue whole and clear of face, hotbar and hearts. Report touching cues with their second; at the 0.45 clamp they cannot go higher, so list them as open.

@@ -1,5 +1,7 @@
 # Day 46 close-out (as delivered 2026-12-06, checked 2026-12-07)
 
+This record predates the `export/` + `subtitle/` migration; its paths are historical.
+
 Worked example for the FilmCraft close-out step and the whole-project summary
 (`templates/project-summary-th.md`). Day 46 standard itself: `filmcraft-day-edit.md`.
 

@@ -53,12 +53,12 @@ Plan keys: `layout` = `full` (fit width), `fill` (crop to fill; `fill_focus_x` o
    {"id":"essentialSound.generateDucking","params":{"clips":[<bgm clip>]}}
    {"id":"clip.audioGain","params":{"clips":[<bgm clip>],"mode":"set","db":-8}}
    ```
-6. Subtitles with `filmcraft-thai-subtitles`. Vertical cues stay short, above the avatar's face, and out of the Shorts UI zone (bottom ~20 %, right edge).
+6. Subtitles with `filmcraft-thai-subtitles`. Vertical cues stay short, in the gap between the top image and the face (never on the face), and out of the Shorts UI zone (bottom ~20 %, right edge).
 7. Export to a new file:
    ```bash
-   "/c/Program Files/FilmCraft/filmcraft-cli.exe" exec file.exportMedia '{"path":"C:/Users/pc-server/OpenBot/Shared/filmcraft/exports/16x9/<job>_16x9.mp4","preset":"YouTube 1080p Full HD","loudnessLufs":-14,"wait":true}' --project "<p>.fcproj" --compact
+   "/c/Program Files/FilmCraft/filmcraft-cli.exe" exec file.exportMedia '{"path":"C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<job>_16x9.mp4","preset":"YouTube 1080p Full HD","loudnessLufs":-14,"wait":true}' --project "<p>.fcproj" --compact
    ```
-   For 9:16 use preset `"YouTube Shorts 1080×1920"` and `exports/9x16/`.
+   For 9:16 use preset `"YouTube Shorts 1080×1920"` and `export/`; write the SRT to `subtitle/`.
 
 Useful extras: `effects.list '{"kind":"VideoTransition"}'` / `'{"kind":"Video"}'` (real ids), `effects.apply` (`camera_shake`, `vignette`, `rgb_split`, `drop_shadow`), `clip.speedDuration`, `lumetri.applyPreset`, `markers.add`.
 

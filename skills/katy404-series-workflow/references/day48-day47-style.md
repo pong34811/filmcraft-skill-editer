@@ -14,13 +14,15 @@ G:/My Drive/FilmCraft/Katy404/Minecraft/วันที่ <N> ปลูกข�
   katy404_day<N>_setup.jsonl           bin + import + two sequences
   katy404_day<N>_main_th.srt / _short_th.srt
   scripts/katy404_day<N>_{setup,16x9_place,16x9_fx,9x16_place,9x16_fx}.jsonl
-  exports/Katy404_Day<N>_16x9_final.mp4 (+ .srt sidecar)
-  exports/Katy404_Day<N>_9x16_final.mp4 (+ .srt sidecar)
+  export/Katy404_Day<N>_16x9_final.mp4
+  subtitle/Katy404_Day<N>_16x9_final.srt
+  export/Katy404_Day<N>_9x16_final.mp4
+  subtitle/Katy404_Day<N>_9x16_final.srt
   _qc/                                 rendered QC frames (png)
   _backup/                             old .fcproj + exports_old_<stamp>/
 ```
 
-- No `exports/16x9` / `exports/9x16` subfolders any more: both finals sit in `exports/`.
+- No `exports/16x9` / `exports/9x16` subfolders any more: both finals sit in `export/`, with SRTs in `subtitle/`.
 - Backup stamps on disk use the Thai year (`exports_old_25691209`,
   `katy404_day48_before_day47style_25691209-092644.fcproj`); the summary text wrote a different
   name — read the real `_backup` listing before quoting a path.

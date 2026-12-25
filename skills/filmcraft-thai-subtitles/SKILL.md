@@ -87,14 +87,14 @@ P="<footage_dir>/<job>.fcproj"   # fall back to Shared/filmcraft/projects/<job>.
    `exec captions.export '{"path":"<W>/<job>_th_final.srt","track":id}'`.
 7. Export with burned-in captions, an SRT sidecar, or both:
    ```bash
-   "$F" exec file.exportMedia '{"path":"C:/Users/pc-server/OpenBot/Shared/filmcraft/exports/16x9/<job>.mp4","preset":"YouTube 1080p Full HD","burnCaptions":true,"captionSidecar":"srt","wait":true}' --project "$P"
+   "$F" exec file.exportMedia '{"path":"C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<job>.mp4","preset":"YouTube 1080p Full HD","burnCaptions":true,"captionSidecar":"srt","wait":true}' --project "$P"
    ```
 
 ### Command reference
 
 - `captions.import {"path","name","language":"th"}` returns `{"captions":n,"track":id,"sequence":id,"warnings":[]}`
 - `captions.list` returns tracks with `id`, `label` (C1), `name`, `style`, and `captions[{id,in,out,text}]`
-- Current channel style: `captions.setStyle {"track":id,"font":"Mitr","fontStyle":"Bold","size":56,"outline":6,"outlineColor":"#000000","background":false,"anchor":"bottom","margin":0.19}` for `Main 16x9`; use the same settings with `margin:0.45` for `Short 9x16`.
+- Current channel style: `captions.setStyle {"track":id,"font":"Mitr","fontStyle":"Bold","size":56,"outline":6,"outlineColor":"#000000","background":false,"anchor":"bottom","margin":0.19}` for `Main 16x9`; for `Short 9x16`, use the same settings with the gap placement from `filmcraft-project-export` §9:16 caption placement (do not use a fixed `margin:0.45` that can cover the face).
 - `captions.deleteTrack {"track":id}`, `captions.setTimes`, `captions.trim`, `captions.move`
 - `fonts.list` shows the installed family `Mitr`.
 

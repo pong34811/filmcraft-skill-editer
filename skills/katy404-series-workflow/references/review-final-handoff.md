@@ -23,11 +23,11 @@ Rename only when ALL of these are true:
 ## Procedure
 
 1. **QC the pair (read-only).** Invoke through the `terminal` tool:
-   `python "<skill_dir>/scripts/closeout_qc.py" "<JOB>/exports/Katy404_Day<N>_16x9_review.mp4" "<JOB>/exports/Katy404_Day<N>_9x16_review.mp4" --strip-dir "<scratch>/day<N>_review"`
+   `python "<skill_dir>/scripts/closeout_qc.py" "<JOB>/export/Katy404_Day<N>_16x9_review.mp4" "<JOB>/export/Katy404_Day<N>_9x16_review.mp4" --strip-dir "<scratch>/day<N>_review"`
    Expect exit 0 and `PASS`. Record the LUFS/true peak it prints, not the exporter's claim. Day 55 measured −14.1 LUFS / TP −1.3 on both, 3564 frames, 59.413 s, black 0.
 2. **Check the SRT pair.** md5 both `.srt` (must be equal), count cues (`grep -c -- '-->'`), then md5 against the job folder's SRT. Record any difference with its byte count and cue count — a matching cue count does not mean matching text.
 3. **Close open items one at a time.** For each: what was expected, what was heard or seen, who confirmed, and the exact time range. Leave an item open rather than guessing.
-4. **Rename only when the gate is fully green.** In `exports/`: `mv Katy404_Day<N>_16x9_review.mp4 Katy404_Day<N>_16x9_final.mp4` (and the `_9x16` pair), then the same for the two `.srt`. Move the review pair to `_qc/review/` (move, not copy) so the approved proof survives and `exports/` holds only the shipped pair.
+4. **Rename only when the gate is fully green.** In `export/` (SRTs in `subtitle/`): `mv Katy404_Day<N>_16x9_review.mp4 Katy404_Day<N>_16x9_final.mp4` (and the `_9x16` pair), then the same for the two `.srt`. Move the review pair to `_qc/review/` (move, not copy) so the approved proof survives and `export/` + `subtitle/` hold only the shipped pair.
 5. **Verify the rename.** Re-run `closeout_qc.py` on the `_final` files and confirm each MD5 equals the MD5 captured before the rename. A rename must not change content; a moved MD5 means something else touched the file.
 6. **If a gate fails, do not rename.** Fix the content, re-export both aspects with `file.exportMedia` (`burnCaptions:true`, `loudnessLufs:-14`), re-run QC, then rename the new pair. Report the blocker instead of shipping `_final` with a caveat.
 
@@ -39,8 +39,8 @@ Rename only when ALL of these are true:
 - A long export still running can leave a half-written `_review` that probes fine but has a short duration — check frame count and duration against the timeline before QC.
 - Two aspects must come from the same project state; if one was exported before the other's last edit, the frame counts can still match while the content differs. Compare the MD5 of the earlier export only when the project was not touched between them.
 - Renaming on a drive that syncs (Google Drive) can briefly expose both names; wait for the sync to settle before telling the user the folder is clean.
-- An older `_preview` (no burned captions, often near −11 LUFS) left in `exports/` is not a deliverable and will be mistaken for one; move it out or delete it before the folder is called final.
+- An older `_preview` (no burned captions, often near −11 LUFS) left in `export/` is not a deliverable and will be mistaken for one; move it out or delete it before the folder is called final.
 
 ## Verification
 
-`closeout_qc.py` on both `_final` files exits 0 and prints PASS; each MD5 equals the pre-rename MD5; `exports/` holds exactly four files (two MP4 + two SRT) and no `_review` left behind. If any of those three fails, the handoff is not done.
+`closeout_qc.py` on both `_final` files exits 0 and prints PASS; each MD5 equals the pre-rename MD5; `export/` holds two MP4 and `subtitle/` holds two SRT and no `_review` left behind. If any of those three fails, the handoff is not done.
