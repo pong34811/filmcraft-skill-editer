@@ -58,7 +58,15 @@ for _s in (sys.stdout, sys.stderr):  # preset names hold × : the Windows consol
 
 CLI = os.environ.get("FILMCRAFT_CLI") or shutil.which("filmcraft-cli") or r"C:\Program Files\FilmCraft\filmcraft-cli.exe"
 CAPTION_NAME = "TH Subs"
-EXPORT_SETTINGS = {"burnCaptions": True, "loudnessLufs": -14}
+EXPORT_SETTINGS = {
+    "burnCaptions": True,
+    "hardwareEncoding": "auto",
+    # Presets ship with GPU rendering off; -2.5 dBTP leaves room for AAC overshoot.
+    "settings": {
+        "gpuRendering": "auto",
+        "effects": {"loudness": {"enabled": True, "target_lufs": -14, "true_peak_dbtp": -2.5}},
+    },
+}
 PORT = int(os.environ.get("FILMCRAFT_CONTROL_PORT", 9876))
 FFPROBE = shutil.which("ffprobe")
 
@@ -359,7 +367,7 @@ def main():
             )
             if a.dry_run:
                 continue
-            # file.exportMedia takes burnCaptions and loudnessLufs as top-level parameters.
+            # file.exportMedia takes burnCaptions and hardwareEncoding at top level; the rest goes in settings.
             params = {
                 "path": out, "preset": e["preset"], "sequence": int(e["sequence"]),
                 "range": "entire", **EXPORT_SETTINGS, "wait": True,

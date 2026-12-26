@@ -112,7 +112,7 @@ _Adapted from `check-render` in [`kanishk-gangwar/filmcraft-mcp`](https://github
 - FilmCraft exports the active sequence only. Use a separate copy per aspect ratio and read back its dimensions before export.
 - The FilmCraft app can later save its in-memory project over a headless change. Never save a temporary render setup to the original `.fcproj`.
 - An export that lists `offlineMedia` can contain placeholder frames; stop and relink media before delivery.
-- `loudnessLufs:-14` is explicit because H.264/YouTube presets may not normalize audio by themselves.
+- Set loudness explicitly in `settings.effects.loudness` (`target_lufs:-14`, `true_peak_dbtp:-2.5`) because not every preset normalizes audio; do not also pass `loudnessLufs`.
 - Do not overwrite a previous final MP4. Choose a new filename or ask before replacing it.
 - Never deliver or QC an MP4 whose timestamp predates the latest `.fcproj` edit (for example, after fixing subtitles or overlay cards in `Main 16x9` or `Short 9x16`); stale exports hide the latest changes.
 - Use FFmpeg for analysis and still extraction only; avoid re-encoding an already-final H.264 export unless the user requests it.

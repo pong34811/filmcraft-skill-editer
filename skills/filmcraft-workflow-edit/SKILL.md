@@ -56,7 +56,7 @@ Plan keys: `layout` = `full` (fit width), `fill` (crop to fill; `fill_focus_x` o
 6. Subtitles with `filmcraft-thai-subtitles`. Vertical cues stay short, on the seam between the top image and the bottom pane (above the face; if it overlaps, move the bottom crop down), and out of the Shorts UI zone (bottom ~20 %, right edge).
 7. Export to a new file:
    ```bash
-   "/c/Program Files/FilmCraft/filmcraft-cli.exe" exec file.exportMedia '{"path":"C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<job>_16x9.mp4","preset":"YouTube 1080p Full HD","loudnessLufs":-14,"wait":true}' --project "<p>.fcproj" --compact
+   "/c/Program Files/FilmCraft/filmcraft-cli.exe" exec file.exportMedia '{"path":"C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<job>_16x9.mp4","preset":"YouTube 1080p Full HD","hardwareEncoding":"auto","settings":{"gpuRendering":"auto","effects":{"loudness":{"enabled":true,"target_lufs":-14,"true_peak_dbtp":-2.5}}},"wait":true}' --project "<p>.fcproj" --compact
    ```
    For 9:16 use preset `"YouTube Shorts 1080×1920"` and `export/`; write the SRT to `subtitle/`.
 
@@ -97,7 +97,7 @@ Render the hook, each punch (+0.4 s), each transition midpoint, and the tail. Pa
 - Point text is not centred until `graphics.set` sets `"align":"center"`.
 - In `stack`, a big `punch` pushes the avatar panel over the game band and off the sides. Keep stack punches ≤ 1.07 or lower `avatar_scale`.
 - `avatar_crop`, `game_y`, `avatar_y`, and focus points are per recording. Measure them on a rendered frame for each job.
-- "YouTube 1080p Full HD" does not normalise loudness; pass `loudnessLufs:-14` (tested: −14.1 LUFS). The Shorts preset already targets −14 LUFS.
+- "YouTube 1080p Full HD" does not normalise loudness, and both presets ship with GPU rendering off. Pass `"hardwareEncoding":"auto","settings":{"gpuRendering":"auto","effects":{"loudness":{"enabled":true,"target_lufs":-14,"true_peak_dbtp":-2.5}}}` to every `file.exportMedia`, then measure I/TP on the delivered file.
 - Software export runs ~9.5 fps at 1080p60 (14 s took 88 s). Budget ~6 min per minute of output.
 - Do not edit headlessly (`--headless`, `--project ... --save`) while the project is open in the app; its next save overwrites those edits. Go through the window.
 - `exec` without `--save` writes nothing. `sequence.open` and `graphics.set` print `null` on success; read back with `fc_timeline.py`.

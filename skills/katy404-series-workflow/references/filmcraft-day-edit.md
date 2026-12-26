@@ -109,7 +109,7 @@ Source W×H, motion anchor at the source centre; `position` = where that centre 
 3. Show it: `build_fc_day.py` already opened the project in the FilmCraft window and built it there. If it
    printed `NOT VISIBLE`, fix the reason and run `filmcraft_control.py launch --project <p>`. From then on edit through the bridge only and save with `{"id":"file.save","params":{}}`.
 4. Export each sequence from an active copy with a one-line job file:
-   `{"id":"file.exportMedia","params":{"path":"C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<name>.mp4","format":"h264","burnCaptions":true,"loudnessLufs":-14,"captionSidecar":"srt","wait":true}}`
+   `{"id":"file.exportMedia","params":{"path":"C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<name>.mp4","format":"h264","burnCaptions":true,"hardwareEncoding":"auto","settings":{"gpuRendering":"auto","effects":{"loudness":{"enabled":true,"target_lufs":-14,"true_peak_dbtp":-2.5}}},"captionSidecar":"srt","wait":true}}`
    run as `filmcraft-cli --project <active copy> run <job>.jsonl --compact`. The software encoder
    took 1200 s per file (2.9 fps) with both jobs in parallel: run it in the background and poll.
 5. QC each MP4 (commands from the Day 46 export job):

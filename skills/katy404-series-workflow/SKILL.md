@@ -1,7 +1,7 @@
 ---
 name: katy404-series-workflow
 description: Use when editing a Katy404 rice day, build to close-out.
-version: 0.3.0
+version: 0.3.1
 author: Hermes
 metadata:
   hermes:
@@ -70,7 +70,7 @@ Day exports ship as a pair: `Katy404_Day<N>_16x9_review.mp4` + `.srt` and `Katy4
 
 Rename only when ALL hold: `closeout_qc.py` exits 0 on both review MP4s (h264/aac, size, fps, equal frame counts, −14±0.5 LUFS, TP ≤ −1, no black); both MP4s share one frame count (one cut, not two edits); one SRT for both aspects that is md5-identical beside each MP4 and matches the SRT imported into the project; every open item closed by ear or frame (zombie 11–17 s, the 1,000 vs 10,000 numeral at 24–26 s, the 6 zoom beats on speech — a spoken number is never trusted from ASR, and a wrong digit forces a re-export); nothing edited in the project after the export; and the user's own QC signed off. Full runbook, SRT pairing check and traps: `SK/references/review-final-handoff.md`.
 
-- If a gate fails: fix the content, re-export both aspects with `file.exportMedia` (`burnCaptions:true`, `loudnessLufs:-14`), re-run QC, then rename. Never ship `_final` with a caveat.
+- If a gate fails: fix the content, re-export both aspects with `file.exportMedia` (`burnCaptions:true`, `"hardwareEncoding":"auto","settings":{"gpuRendering":"auto","effects":{"loudness":{"enabled":true,"target_lufs":-14,"true_peak_dbtp":-2.5}}}`), re-run QC, then rename. Never ship `_final` with a caveat.
 - Day 55 evidence: 3564 f / 59.413 s each, −14.1 LUFS, TP −1.3, 0 black → PASS; both export SRTs md5 `7aec5d03…` (67 cues) but the job-folder `katy404_day55_th_review.srt` was 4479 bytes with a different md5 — same cue count, different bytes, so the sidecar is not proof it is the baked one.
 
 ## Verify

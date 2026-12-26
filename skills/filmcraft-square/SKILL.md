@@ -1,7 +1,7 @@
 ---
 name: filmcraft-square
 description: Use when making 16:9 or 9:16 VTuber zoom or square boxes.
-version: 0.3.1
+version: 0.3.2
 ---
 
 # FilmCraft Square (16:9 & 9:16 VTuber Zoom)
@@ -80,8 +80,8 @@ Build **16:9** (`1920×1080`) or **9:16** (`1080×1920`) sequences with `filmcra
    Use `[540,960]` for `9:16` center, or `graphics.align {"clip":id,"align":"hcenter"|"vcenter"}`.
 5. Export with the matching YouTube preset:
    ```bash
-   "C:/Program Files/FilmCraft/filmcraft-cli.exe" export "C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<job>_16x9.mp4" --preset "YouTube 1080p Full HD" --project "<p>.fcproj"
-      "C:/Program Files/FilmCraft/filmcraft-cli.exe" export "C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<job>_9x16.mp4" --preset "YouTube Shorts 1080x1920" --project "<p>.fcproj"
+   "C:/Program Files/FilmCraft/filmcraft-cli.exe" export "C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<job>_16x9.mp4" --preset "YouTube 1080p Full HD" --gpu-rendering auto --settings '{"hardwareEncoding":"auto","effects":{"loudness":{"enabled":true,"target_lufs":-14,"true_peak_dbtp":-2.5}}}' --project "<p>.fcproj"
+      "C:/Program Files/FilmCraft/filmcraft-cli.exe" export "C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<job>_9x16.mp4" --preset "YouTube Shorts 1080×1920" --gpu-rendering auto --settings '{"hardwareEncoding":"auto","effects":{"loudness":{"enabled":true,"target_lufs":-14,"true_peak_dbtp":-2.5}}}' --project "<p>.fcproj"
    ```
 
 ## Verify
