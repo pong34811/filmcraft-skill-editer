@@ -1,7 +1,7 @@
 ---
 name: filmcraft-workflow-edit
 description: Use when editing 16:9/9:16 clips, add hooks and zooms.
-version: 0.2.1
+version: 0.2.2
 ---
 
 # FilmCraft Workflow Edit (16:9 + 9:16)
@@ -66,14 +66,15 @@ Useful extras: `effects.list '{"kind":"VideoTransition"}'` / `'{"kind":"Video"}'
 
 Before finalizing the cut list, score raw candidate clips and pick the cleanest in/out window per clip using `filmcraft-cli` (0.21.1) and FFmpeg:
 
-1. Probe clip metadata and detect scene boundaries (verified on `filmcraft-cli 0.21.1`):
+1. **Open the target sequence first** (`sequence.open {"item": <seq_id>}`), then probe clip metadata and detect scene boundaries (verified on `filmcraft-cli 0.21.1`). Pass the placed `clip` id from `inspect sequence` and **at least one action flag** (`applyCuts`, `createSubclips`, or `generateMarkers`):
    ```bash
    "/c/Program Files/FilmCraft/filmcraft-cli.exe" probe "<source>.mp4"
    "/c/Program Files/FilmCraft/filmcraft-cli.exe" exec clip.sceneEditDetection '{"clips":[<clip_id>],"sensitivity":50,"minShotFrames":6,"applyCuts":false,"generateMarkers":true,"wait":true}' --bridge 127.0.0.1:9876 --compact
    ```
-   (Use `"applyCuts":false` first and pass the placed `clip` id from `inspect sequence`. Verified on `filmcraft-cli 0.21.1`: returns exact cut ticks in `result.clips[0].cuts` / `mediaCuts` — 254016000000 ticks/s — while headless `inspect sequence` showed `markers: []`.)
+   (Use `"applyCuts":false` first so you inspect proposed boundaries without splitting clips prematurely. Verified on `filmcraft-cli 0.21.1`: returns exact cut ticks in `result.clips[0].cuts` / `mediaCuts` — 254016000000 ticks/s — while headless `inspect sequence` showed `markers: []`.)
 2. Render midpoint thumbnails (or extract a contact sheet) to review **sharpness, camera shake, exposure, and color balance**. For portrait/vertical review sheets of wide shots, crop a landscape slice around the main subject so framing stays legible.
 3. Choose the strongest steady window per shot (avoid motion-blurred tails, exposure pops, and dead-air heads) before writing `plan16.json` for `fc_cutplan.py`.
+4. To check for duplicate frames on a sequence (`sequence.duplicateFrames`), make sure the **target sequence is active**, remember video tracks are **`V1`-based** (not `V0`), and note results may include **cross-aspect duplicate pairs** (e.g. matching source frames across 16:9 and 9:16 sequences).
 
 _Adapted from `select-shots` in [`kanishk-gangwar/filmcraft-mcp`](https://github.com/kanishk-gangwar/filmcraft-mcp) (MIT License); adapted for `filmcraft-cli` 0.21.1 while keeping `jhonsu01/filmcraft-mcp-server` as the MCP server._
 
@@ -91,6 +92,7 @@ Render the hook, each punch (+0.4 s), each transition midpoint, and the tail. Pa
 ## Pitfalls
 
 - `timeline.razor` with `"track":"V1"` cuts video only; audio stays one clip and ripple deletes desync. Omit `track`, or build from the cut list with `sourceIn`/`duration` as `fc_cutplan.py` does.
+- `timeline.trim` (`{"clip":id,"edge":"in|out","mode":"regular|ripple","delta":ticks|"deltaFrames":i64,"linked":bool?}`): the default `linked` behavior can ripple/trim linked clips too far (leaving 1-frame stubs in real edits). Pass `"linked": false` explicitly when trimming a single clip, or prefer export `--range custom --start <s> --end <e>` for short clips.
 - Keyframe scale and position together. A position keyframe with no matching scale left a black bar; `fc_cutplan.py` clamps position so the image covers the frame.
 - Point text is not centred until `graphics.set` sets `"align":"center"`.
 - In `stack`, a big `punch` pushes the avatar panel over the game band and off the sides. Keep stack punches ≤ 1.07 or lower `avatar_scale`.

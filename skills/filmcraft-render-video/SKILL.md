@@ -1,7 +1,7 @@
 ---
 name: filmcraft-render-video
 description: Use when exporting FilmCraft sequences as MP4.
-version: 0.0.5
+version: 0.0.6
 ---
 
 # FilmCraft Video Render
@@ -45,16 +45,17 @@ Do not use this skill to cut or revise a sequence; use `filmcraft-workflow-edit`
    "$F" inspect sequence --project "$SCRATCH/<job>_<unique>_short_render.fcproj" --compact
    ```
    Confirm the readback is 1920×1080 for the horizontal copy and 1080×1920 for the vertical copy, at the intended frame rate.
-3. Check that the destination filenames do not exist. Use `write_file` with the resolved absolute paths under `$JOB` to create `render_16x9.jsonl` and `render_9x16.jsonl`, each with one export command and a new output name. For burned-in Thai subtitles and an SRT sidecar:
+3. Check that the destination filenames do not exist. Use `write_file` with the resolved absolute paths under `$JOB` to create `render_16x9.jsonl` and `render_9x16.jsonl`, each with one export command and a new output name. Always enable hardware encoding (`"hardwareEncoding":"auto"`; preset defaults fall back to software x264 at ~13× slower than real-time) and set `"true_peak_dbtp":-2.5` to leave headroom for AAC encoding peak overshoot:
    ```jsonl
-   {"id":"file.exportMedia","params":{"path":"G:/My Drive/Projects/<channel>/<job>/render_16x9.mp4","format":"h264","burnCaptions":true,"captionSidecar":"srt","loudnessLufs":-14,"wait":true}}
+   {"id":"file.exportMedia","params":{"path":"G:/My Drive/Projects/<channel>/<job>/render_16x9.mp4","format":"h264","hardwareEncoding":"auto","burnCaptions":true,"captionSidecar":"srt","loudnessLufs":-14,"settings":{"true_peak_dbtp":-2.5},"wait":true}}
    ```
+   When exporting via the `export` subcommand directly, pass `--gpu-rendering auto --settings '{"hardwareEncoding":"auto","true_peak_dbtp":-2.5}'`.
    Use `render_9x16.mp4` in the vertical JSONL. When captions are not wanted, set `burnCaptions` to `false` and omit `captionSidecar`. Run each export against its own copy, sequentially:
    ```bash
    "$F" --project "$SCRATCH/<job>_<unique>_main_render.fcproj" run "$JOB/render_16x9.jsonl" --compact
    "$F" --project "$SCRATCH/<job>_<unique>_short_render.fcproj" run "$JOB/render_9x16.jsonl" --compact
    ```
-   Require `ok:true`, a non-zero frame count, an empty `offlineMedia` list, and no export warnings. Do not start a second render if the first call times out; check the output file and process state first.
+   Require `ok:true`, `"encoder"` confirming hardware/NVENC ran (not software), a non-zero frame count, an empty `offlineMedia` list, and no export warnings. Wait for the export command to finish completely before probing or running `check-render` on the output file. Do not start a second render if the first call times out; check the output file and process state first.
 4. If a verified MP4 is already rendered elsewhere and only needs delivery, copy it without re-encoding. Compare SHA-256 hashes of source and destination, then probe the destination file.
 
 ## Verify
@@ -75,19 +76,29 @@ Pass when the MP4 is H.264 with AAC audio, dimensions match the intended sequenc
 
 ## Automated Render Check (`check-render` pattern)
 
-Beyond basic `ffprobe`/`ebur128`/`blackdetect`, check for frozen stretches, static intros, and duplicate frames on the exported file (verified on `filmcraft-cli 0.21.1`):
+Beyond basic `ffprobe`/`ebur128`/`blackdetect`, **wait until the export finishes completely**, then check for frozen stretches, static intros, duplicate frames, and **inspect 1 frame per second** on the exported file (verified on `filmcraft-cli 0.21.1`):
 
 ```bash
 OUT="$JOB/render_16x9.mp4"
+FRAMES="$SCRATCH/check_frames"
+mkdir -p "$FRAMES"
 # 1. Exact duration, bitrate, resolution, fps, and audio stream presence
 ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,bit_rate -show_entries format=duration,size,bit_rate -of json "$OUT"
 # 2. Frozen stretches and static intros (flags frames unchanged for >= 0.5 s)
 ffmpeg -hide_banner -nostats -i "$OUT" -vf "freezedetect=n=-60dB:d=0.5" -an -f null -
 # 3. Black gaps and hard cuts to black
 ffmpeg -hide_banner -nostats -i "$OUT" -vf "blackdetect=d=0.1:pix_th=0.10" -an -f null -
-# 4. FilmCraft timeline duplicate-frame report (verified command in CLI 0.21.1)
+# 4. Extract 1 frame per second for visual inspection (captions, 2-layer 9:16 layout, no edge artifacts, clean ending)
+ffmpeg -hide_banner -loglevel error -i "$OUT" -vf "fps=1" -y "$FRAMES/f_%03d.png"
+# 5. FilmCraft timeline duplicate-frame report (must have the target sequence active; tracks start at V1; may include cross-aspect pairs)
 "$F" exec sequence.duplicateFrames '{}' --project "$SCRATCH/<job>_<unique>_main_render.fcproj" --compact
 ```
+
+Review the extracted 1-fps frames (`$FRAMES/f_*.png`) to confirm:
+- captions are visible and readable throughout (not missing or clipped),
+- `9:16` shows the full 2-layer layout across **every** clip (no full-screen accidental clips),
+- no stray avatar/hair/shoulder artifacts appear at the pane edges, and
+- the clip ends cleanly (not mid-sentence).
 
 Treat a reported freeze at `0.00 s` as a static intro, mid-clip freezes as potential stalls/dropped frames, and black intervals as unexpected gaps or hard cuts to black. Note any intentional hold frame (e.g. end card or `clip.frameHold`) separately so QC does not confuse it with a defect.
 
