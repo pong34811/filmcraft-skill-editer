@@ -68,10 +68,10 @@ wiki/              ฐานความรู้ภาษาไทย (index, �
 - ตัวแปร `FILMCRAFT_CONTROL_TOKEN` (ใช้ค่าเดียวกันทั้งแอปและ CLI) สำหรับแก้สดผ่าน control port
 - Descript MCP (`https://api.descript.com/v2/mcp`) สำหรับถอดเสียงภาษาไทย
 - Python 3.12+ และ [`uv`](https://docs.astral.sh/uv/) (ใช้ `pyproject.toml` + `uv.lock`) และ ffmpeg/ffprobe สำหรับสคริปต์ตรวจไฟล์
-  - สคริปต์ stdlib (ส่วนใหญ่ใน repo): `uv run --no-sync python <script.py> ...`
+  - สคริปต์ stdlib (ส่วนใหญ่ใน repo): `uv run --no-sync python <script.py> ...` *(หมายเหตุ: `--no-sync` ไม่ติดตั้ง dependency ให้ ใช้เฉพาะสคริปต์ stdlib หรือเมื่อ `.venv` ติดตั้งกลุ่มที่ต้องใช้ไว้แล้วเท่านั้น)*
   - กลุ่มเสียง (`numpy`, `soundfile`, `pythainlp`): `uv run --group audio python <script.py> ...`
-  - กลุ่มถอดเสียง (`faster-whisper`): `uv run --group asr python <script.py> ...`
-  - กลุ่มบังคับจับเวลาซับไทย (`torch`, `torchaudio`, `transformers`): `uv run --group align python <script.py> ...`
+  - กลุ่มถอดเสียง (`faster-whisper` + CUDA DLLs บน Windows): `uv run --group asr python <script.py> ...`
+  - กลุ่มบังคับจับเวลาซับไทย (`torch`/`torchaudio` cu128 บน Windows, `transformers`): `uv run --group align python <script.py> ...`
 
 ## ติดตั้งให้ agent
 

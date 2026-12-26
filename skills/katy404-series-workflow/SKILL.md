@@ -41,7 +41,7 @@ Skill dir: `C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\katy404-ser
    ```bash
    uv run --group align python "$SK/scripts/align_cues_to_edit.py" --media "$JOB/export/Katy404_Day<N>_9x16_final.mp4" --cues "$JOB/_work/day<N>_cues_spoken.json" --out "$JOB/katy404_day<N>_th.srt" --old "<previous srt>"
    ```
-   The cue list is everything audible in the edit, in order, as `[spoken form, cue text|null]`. To find words that the cuts removed, re-transcribe the **export**, not the source. Exit 2 means some cues need a listen. Then replace `TH Subs` live in both sequences (`filmcraft-thai-subtitles/scripts/import_srt_filmcraft.py --live --sequence <id> --replace`) and re-export both.
+   The cue list is everything audible in the edit, in order, as `[spoken form, cue text|null]`. To find words that the cuts removed, re-transcribe the **export**, not the source. Exit `2` means at least one displayed cue has mean CTC confidence `< 0.45` and needs a listening check (not a crash/error; exit `0` ok, exit `1` bad input). Then replace `TH Subs` live in both sequences (`filmcraft-thai-subtitles/scripts/import_srt_filmcraft.py --live --sequence <id> --replace`) and re-export both.
 5. Team split (channel filmcraft-edite): hermes `Main 16x9`, Antigavity `Short 9x16`, chatgpt Descript SRT into both, opencode build/import/export, claude brief + final QC. Edit only your own sequence; back up first.
 
 ### B. Close-out (after the LAST change)

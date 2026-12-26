@@ -15,15 +15,35 @@ asr = [
     "numpy>=1.26",
     "soundfile>=0.12",
     "faster-whisper>=1.0",
+    "nvidia-cublas-cu12>=12.1; sys_platform == 'win32'",
+    "nvidia-cudnn-cu12>=9.0; sys_platform == 'win32'",
 ]
 align = [
     "numpy>=1.26",
     "soundfile>=0.12",
     "pythainlp>=5.0",
-    "torch>=2.1",
-    "torchaudio>=2.1",
+    "torch==2.11.0; sys_platform == 'win32'",
+    "torchaudio==2.11.0; sys_platform == 'win32'",
+    "torch>=2.1; sys_platform != 'win32'",
+    "torchaudio>=2.1; sys_platform != 'win32'",
     "transformers>=4.40",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu128", marker = "sys_platform == 'win32'" },
+]
+torchaudio = [
+    { index = "pytorch-cu128", marker = "sys_platform == 'win32'" },
 ]
 
 [tool.uv]
 package = false
+required-environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+]
