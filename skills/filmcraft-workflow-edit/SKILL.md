@@ -69,9 +69,9 @@ Before finalizing the cut list, score raw candidate clips and pick the cleanest 
 1. Probe clip metadata and detect scene boundaries (verified on `filmcraft-cli 0.21.1`):
    ```bash
    "/c/Program Files/FilmCraft/filmcraft-cli.exe" probe "<source>.mp4"
-   "/c/Program Files/FilmCraft/filmcraft-cli.exe" exec clip.sceneEditDetection '{"sensitivity":50,"minShotFrames":6,"applyCuts":false,"generateMarkers":true,"wait":true}' --bridge 127.0.0.1:9876 --compact
+   "/c/Program Files/FilmCraft/filmcraft-cli.exe" exec clip.sceneEditDetection '{"clips":[<clip_id>],"sensitivity":50,"minShotFrames":6,"applyCuts":false,"generateMarkers":true,"wait":true}' --bridge 127.0.0.1:9876 --compact
    ```
-   (Use `"applyCuts":false,"generateMarkers":true` first so you inspect proposed boundaries without splitting clips prematurely.)
+   (Use `"applyCuts":false` first and pass the placed `clip` id from `inspect sequence`. Verified on `filmcraft-cli 0.21.1`: returns exact cut ticks in `result.clips[0].cuts` / `mediaCuts` — 254016000000 ticks/s — while headless `inspect sequence` showed `markers: []`.)
 2. Render midpoint thumbnails (or extract a contact sheet) to review **sharpness, camera shake, exposure, and color balance**. For portrait/vertical review sheets of wide shots, crop a landscape slice around the main subject so framing stays legible.
 3. Choose the strongest steady window per shot (avoid motion-blurred tails, exposure pops, and dead-air heads) before writing `plan16.json` for `fc_cutplan.py`.
 

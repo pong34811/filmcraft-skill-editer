@@ -29,3 +29,6 @@ align = [
 
 [tool.uv]
 package = false
+required-environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+]

@@ -56,7 +56,8 @@ def run_engine(model_name, device, compute_type, batch_size, wav_items):
     t0 = time.time()
     print(f"[asr] loading {model_name} on {device} ({compute_type})...", flush=True)
     pipe = BatchedInferencePipeline(model=WhisperModel(model_name, device=device, compute_type=compute_type))
-    print(f"[asr] loaded {model_name} in {time.time() - t0:.1f}s", flush=True)
+    t_loaded = time.time()
+    print(f"[asr] loaded {model_name} in {t_loaded - t0:.1f}s", flush=True)
     results = {}
     for cid, xb, clips in wav_items:
         if not clips:
@@ -72,6 +73,7 @@ def run_engine(model_name, device, compute_type, batch_size, wav_items):
             k = min(range(len(clips)), key=lambda i: abs(clips[i]["start"] - s.start))
             out[k] = (out.get(k, "") + s.text).strip()
         results[cid] = out
+    print(f"[asr] transcribed {model_name} in {time.time() - t_loaded:.1f}s", flush=True)
     del pipe
     gc.collect()
     return results
