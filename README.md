@@ -72,6 +72,11 @@ wiki/              ฐานความรู้ภาษาไทย (index, �
   - กลุ่มเสียง (`numpy`, `soundfile`, `pythainlp`): `uv run --group audio python <script.py> ...`
   - กลุ่มถอดเสียง (`faster-whisper` + CUDA DLLs บน Windows): `uv run --group asr python <script.py> ...`
   - กลุ่มบังคับจับเวลาซับไทย (`torch`/`torchaudio` cu128 บน Windows, `transformers`): `uv run --group align python <script.py> ...`
+  - **หากเก็บ repo บนไดรฟ์เครือข่าย เช่น `Z:\`:** แนะนำตั้ง `UV_PROJECT_ENVIRONMENT` ชี้ไปยังโฟลเดอร์บน SSD `C:` ก่อนรัน `uv sync` / `uv run` (ทดสอบจริงกลุ่ม `asr+align`: ติดตั้ง `55.19 s` เทียบ `3,325.20 s` บน `Z:` เร็วขึ้น ~60× และ median `import torch, faster_whisper` `19.51 s` เทียบ `227.97 s` เร็วขึ้น ~11.7×):
+    ```powershell
+    $env:UV_PROJECT_ENVIRONMENT = "C:\Users\pc-server\tools\venvs\filmcraft-skill-editer"
+    uv sync --frozen --group asr --group align
+    ```
 
 ## ติดตั้งให้ agent
 
