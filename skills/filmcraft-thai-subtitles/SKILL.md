@@ -1,7 +1,7 @@
 ---
 name: filmcraft-thai-subtitles
 description: Use when making Thai subs for FilmCraft, SRT to captions.
-version: 0.1.5
+version: 0.1.6
 ---
 
 # FilmCraft Thai Subtitles
@@ -102,7 +102,7 @@ P="<footage_dir>/<job>.fcproj"   # fall back to Shared/filmcraft/projects/<job>.
    `exec captions.export '{"path":"<W>/<job>_th_final.srt","track":id}'`.
 7. Export with burned-in captions, an SRT sidecar, or both:
    ```bash
-   "$F" exec file.exportMedia '{"path":"C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<job>.mp4","preset":"YouTube 1080p Full HD","burnCaptions":true,"captionSidecar":"srt","wait":true}' --project "$P"
+   "$F" exec file.exportMedia '{"path":"C:/Users/pc-server/OpenBot/Shared/filmcraft/export/<job>.mp4","preset":"YouTube 1080p Full HD","burnCaptions":true,"captionSidecar":"srt","hardwareEncoding":"auto","settings":{"gpuRendering":"auto","effects":{"loudness":{"enabled":true,"target_lufs":-14,"true_peak_dbtp":-2.5}}},"wait":true}' --project "$P"
    ```
 
 ### Command reference
