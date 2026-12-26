@@ -2,9 +2,10 @@
 Timing = Silero VAD speech chunks on the edited audio (signal-based, no char-proportional guessing).
 Text A = Thai fine-tune CT2 model (env TH_WHISPER_CT2 / --th-model, fallback: medium),
 Text B = Whisper large-v3 (or --b-model).
-Runs models sequentially to fit inside 4 GB GPUs (e.g. GTX 1650) and prints a clear warning
-whenever falling back to CPU.
--> tx/<id>.json  {dur, device, compute_type, model_a, model_b, chunks:[{start,end,a,b,sim}]}"""
+Runs models sequentially to fit inside 4 GB GPUs (e.g. GTX 1650). On CUDA OOM it halves
+batch_size and retries down to 1 before falling back to CPU with a WARNING, preserving any
+already-completed engine/clip results.
+-> tx/<id>.json  {dur, device, compute_type, engine_a, engine_b, model_a, model_b, chunks:[{start,end,a,b,sim}]}"""
 import argparse, difflib, gc, glob, json, os, re, subprocess, sys, time
 import numpy as np, soundfile as sf
 
@@ -36,6 +37,16 @@ def parse_args():
     return ap.parse_args()
 
 
+def _is_oom_error(exc):
+    msg = str(exc).lower()
+    return any(tok in msg for tok in (
+        "out of memory",
+        "cuda failed with error",
+        "cublas_status_alloc_failed",
+        "cudnn_status_alloc_failed",
+    ))
+
+
 def boost(x):
     p = subprocess.run(
         ["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
@@ -50,33 +61,96 @@ def norm(t):
     return re.sub(r"[\s\.,!?\"'…ๆ\-]+", "", t)
 
 
-def run_engine(model_name, device, compute_type, batch_size, wav_items):
+def _load_pipeline(model_name, device, compute_type):
     from faster_whisper import BatchedInferencePipeline, WhisperModel
 
-    t0 = time.time()
-    print(f"[asr] loading {model_name} on {device} ({compute_type})...", flush=True)
-    pipe = BatchedInferencePipeline(model=WhisperModel(model_name, device=device, compute_type=compute_type))
-    t_loaded = time.time()
-    print(f"[asr] loaded {model_name} in {t_loaded - t0:.1f}s", flush=True)
+    return BatchedInferencePipeline(model=WhisperModel(model_name, device=device, compute_type=compute_type))
+
+
+def _transcribe_one(pipe, xb, clips, batch_size):
+    segs, _ = pipe.transcribe(
+        xb, language="th", task="transcribe", clip_timestamps=clips, batch_size=batch_size,
+        beam_size=5, without_timestamps=True, condition_on_previous_text=False,
+        no_repeat_ngram_size=6,
+    )
+    out = {}
+    for s in segs:
+        k = min(range(len(clips)), key=lambda i: abs(clips[i]["start"] - s.start))
+        out[k] = (out.get(k, "") + s.text).strip()
+    return out
+
+
+def run_engine(model_name, device, compute_type, batch_size, wav_items):
+    """Run one ASR engine sequentially with OOM backoff: halve batch_size on CUDA, then fall back to CPU.
+
+    Returns (results_by_cid, used_device, used_compute_type). Completed clips are preserved across retries.
+    """
     results = {}
-    for cid, xb, clips in wav_items:
+    used_device = device
+    used_compute = compute_type
+    cur_batch = max(1, int(batch_size))
+    t0 = time.time()
+    pipe = None
+
+    # 1. Load model (on CUDA OOM, fall back directly to CPU int8)
+    print(f"[asr] loading {model_name} on {used_device} ({used_compute})...", flush=True)
+    try:
+        pipe = _load_pipeline(model_name, used_device, used_compute)
+    except RuntimeError as exc:
+        if used_device == "cuda" and _is_oom_error(exc):
+            gc.collect()
+            print(
+                f"WARNING: CUDA out of memory loading {model_name} ({exc}); falling back to CPU (int8).",
+                file=sys.stderr, flush=True,
+            )
+            used_device, used_compute = "cpu", "int8"
+            pipe = _load_pipeline(model_name, used_device, used_compute)
+        else:
+            raise
+    t_loaded = time.time()
+    print(f"[asr] loaded {model_name} in {t_loaded - t0:.1f}s ({used_device}/{used_compute})", flush=True)
+
+    # 2. Transcribe clips (on CUDA OOM, halve batch_size down to 1, then fall back to CPU for unfinished clips)
+    pending = list(wav_items)
+    for cid, xb, clips in pending:
+        if cid in results:
+            continue
         if not clips:
             results[cid] = {}
             continue
-        segs, _ = pipe.transcribe(
-            xb, language="th", task="transcribe", clip_timestamps=clips, batch_size=batch_size,
-            beam_size=5, without_timestamps=True, condition_on_previous_text=False,
-            no_repeat_ngram_size=6,
-        )
-        out = {}
-        for s in segs:
-            k = min(range(len(clips)), key=lambda i: abs(clips[i]["start"] - s.start))
-            out[k] = (out.get(k, "") + s.text).strip()
-        results[cid] = out
-    print(f"[asr] transcribed {model_name} in {time.time() - t_loaded:.1f}s", flush=True)
+        while True:
+            try:
+                results[cid] = _transcribe_one(pipe, xb, clips, cur_batch)
+                break
+            except RuntimeError as exc:
+                if used_device == "cuda" and _is_oom_error(exc):
+                    gc.collect()
+                    if cur_batch > 1:
+                        next_batch = max(1, cur_batch // 2)
+                        print(
+                            f"WARNING: CUDA out of memory transcribing {cid} with {model_name} "
+                            f"(batch_size={cur_batch}); retrying with batch_size={next_batch}.",
+                            file=sys.stderr, flush=True,
+                        )
+                        cur_batch = next_batch
+                        continue
+                    print(
+                        f"WARNING: CUDA out of memory transcribing {cid} with {model_name} even at batch_size=1; "
+                        f"falling back to CPU (int8). Completed clips preserved: {len(results)}.",
+                        file=sys.stderr, flush=True,
+                    )
+                    del pipe
+                    pipe = None
+                    gc.collect()
+                    used_device, used_compute = "cpu", "int8"
+                    pipe = _load_pipeline(model_name, used_device, used_compute)
+                    continue
+                raise
+
+    print(f"[asr] transcribed {model_name} in {time.time() - t_loaded:.1f}s ({used_device}/{used_compute})", flush=True)
     del pipe
     gc.collect()
-    return results
+    return results, used_device, used_compute
 
 
 def main():
@@ -124,8 +198,8 @@ def main():
         return
 
     engine_inputs = [(cid, xb, clips) for cid, _dur, xb, clips, _out in wav_items]
-    all_a = run_engine(args.th_model, device, compute_type, args.batch_size, engine_inputs)
-    all_b = run_engine(args.b_model, device, compute_type, args.batch_size, engine_inputs)
+    all_a, dev_a, ct_a = run_engine(args.th_model, device, compute_type, args.batch_size, engine_inputs)
+    all_b, dev_b, ct_b = run_engine(args.b_model, device, compute_type, args.batch_size, engine_inputs)
 
     for cid, dur, _xb, clips, out in wav_items:
         A = all_a.get(cid, {})
@@ -138,8 +212,10 @@ def main():
         payload = {
             "id": cid,
             "dur": round(dur, 3),
-            "device": device,
-            "compute_type": compute_type,
+            "device": dev_b if dev_b == "cpu" else dev_a,
+            "compute_type": ct_b if dev_b == "cpu" else ct_a,
+            "engine_a": {"model": args.th_model, "device": dev_a, "compute_type": ct_a},
+            "engine_b": {"model": args.b_model, "device": dev_b, "compute_type": ct_b},
             "model_a": args.th_model,
             "model_b": args.b_model,
             "chunks": rows,
