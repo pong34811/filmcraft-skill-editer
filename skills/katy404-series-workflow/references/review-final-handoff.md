@@ -29,7 +29,7 @@ Rename only when ALL of these are true:
 3. **Close open items one at a time.** For each: what was expected, what was heard or seen, who confirmed, and the exact time range. Leave an item open rather than guessing.
 4. **Rename only when the gate is fully green.** In `export/` (SRTs in `subtitle/`): `mv Katy404_Day<N>_16x9_review.mp4 Katy404_Day<N>_16x9_final.mp4` (and the `_9x16` pair), then the same for the two `.srt`. Move the review pair to `_qc/review/` (move, not copy) so the approved proof survives and `export/` + `subtitle/` hold only the shipped pair.
 5. **Verify the rename.** Re-run `closeout_qc.py` on the `_final` files and confirm each MD5 equals the MD5 captured before the rename. A rename must not change content; a moved MD5 means something else touched the file.
-6. **If a gate fails, do not rename.** Fix the content, re-export both aspects with `file.exportMedia` (`burnCaptions:true`, `loudnessLufs:-14`), re-run QC, then rename the new pair. Report the blocker instead of shipping `_final` with a caveat.
+6. **If a gate fails, do not rename.** Fix the content, re-export both aspects with `file.exportMedia` (`burnCaptions:true`, `"hardwareEncoding":"auto","settings":{"gpuRendering":"auto","effects":{"loudness":{"enabled":true,"target_lufs":-14,"true_peak_dbtp":-2.5}}}`), re-run QC, then rename the new pair. Report the blocker instead of shipping `_final` with a caveat.
 
 ## Traps
 

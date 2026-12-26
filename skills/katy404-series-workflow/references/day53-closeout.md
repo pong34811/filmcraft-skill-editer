@@ -57,7 +57,7 @@ Fix (`scripts/align_cues_to_edit.py`, cue list `$JOB/_work/day53_cues_spoken.jso
    drop "ยอดผู้ติดตาม", "ของเคทีอยู่ที่" → "อยู่ที่", merge the 0.1 s "ของ" into "ของเคทีอยู่ที่". 65 → 61 cues.
 5. Live replace in both sequences: `import_srt_filmcraft.py --live --sequence 12 --format 16x9 --replace --no-save`,
    then `--sequence 19 --format 9x16 --replace` (saves). Read back: 61/61 cues, text and times equal to the SRT.
-6. Export both to a local scratch folder (`file.exportMedia`, `burnCaptions`, `loudnessLufs −14`, `captionSidecar srt`,
+6. Export both to a local scratch folder (`file.exportMedia`, `burnCaptions`, `"hardwareEncoding":"auto","settings":{"gpuRendering":"auto","effects":{"loudness":{"enabled":true,"target_lufs":-14,"true_peak_dbtp":-2.5}}}`, `captionSidecar srt`,
    ~4 min each), move old MP4/SRT to `_backup/subs_old_drift/`, copy up, compare byte sizes.
 
 ## Final numbers (measured by claude after the last change)
