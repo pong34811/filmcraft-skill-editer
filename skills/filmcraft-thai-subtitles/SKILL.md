@@ -1,7 +1,7 @@
 ---
 name: filmcraft-thai-subtitles
 description: Use when making Thai subs for FilmCraft, SRT to captions.
-version: 0.1.4
+version: 0.1.5
 ---
 
 # FilmCraft Thai Subtitles
@@ -28,6 +28,19 @@ Past batch work exposed three recurring subtitle failures: timings drift when cu
 
 1. Work from the **locked edited dialogue audio**. Reuse an existing Descript transcript for that exact edit; otherwise transcribe with Descript MCP (`import_media` or `transcribe_audio_video`, then `wait_for_job` and `export_transcript`). If Descript cannot be used (tools missing, sign-in/quota failure, or calls fail after testing the `descript` server), tell the lead and switch at once to local GPU **two-engine `faster-whisper` via `uv`** (automatically loads `nvidia-cublas-cu12` / `nvidia-cudnn-cu12` DLLs via `gpu_env.py`, runs models sequentially to fit 4 GB VRAM, reduces `batch_size` and falls back to CPU with `WARNING` on OOM while preserving completed results, and keeps Engine A/B agreement check; Engine A defaults to `medium` if `TH_WHISPER_CT2` is unset — set `TH_WHISPER_CT2` to your converted `biodatlab/whisper-th-large-v3-combined` CT2 dir for the Thai fine-tune):
    `uv run --group asr python "$K/transcribe_two_engine.py" --dir "<subs>/subfix"`
+   **Thai fine-tune setup (recommended, one-time, outside repo):** on a single test clip (Day 56, `60.821 s`, 190 Thai words), `biodatlab/whisper-th-large-v3-combined` (`Apache-2.0`) cut WER from `53.68%` (`medium`) / `36.84%` (`large-v3`) down to **`21.58%`** (CER `32.68%` → **`15.82%`**, peak VRAM `3840 MiB` on GTX 1650). Convert in an isolated venv and set `TH_WHISPER_CT2`:
+   ```powershell
+   # Run once in a separate conversion venv (outside repo, ~3 GB output)
+   uv venv --python 3.12 "$env:TEMP\ct2_conv_venv"
+   uv pip install --python "$env:TEMP\ct2_conv_venv\Scripts\python.exe" "ctranslate2>=4.5" "transformers>=4.40" "torch>=2.1" "huggingface_hub" "safetensors"
+   & "$env:TEMP\ct2_conv_venv\Scripts\ct2-transformers-converter.exe" `
+     --model biodatlab/whisper-th-large-v3-combined `
+     --output_dir "C:\Users\pc-server\tools\models\whisper-th-large-v3-combined-ct2" `
+     --copy_files tokenizer.json preprocessor_config.json --quantization float16
+   # Then set TH_WHISPER_CT2 before running transcribe_two_engine.py
+   $env:TH_WHISPER_CT2 = "C:\Users\pc-server\tools\models\whisper-th-large-v3-combined-ct2"
+   ```
+   (Still a draft — always proofread numbers/names against audio, e.g. `1,000` vs `หนึ่งหมื่น`, `Creeper`.)
    Only if `faster-whisper` cannot run at all, use the WhisperX CPU last-resort fallback (`C:/Users/pc-server/tools/whisperx-venv/Scripts/whisperx.exe "<dialogue.wav>" --model large-v3 --language th --no_align --device cpu --compute_type int8 --chunk_size 6 --output_format srt --output_dir "<subs>/whisper_raw"`). Never stop and wait for the user. Do not use FilmCraft transcription.
 2. Proofread the transcript (Descript or Whisper) against the edited audio, especially names, numbers, and words near cuts. Keep uncertain phrases flagged for a listen-through; do not invent text.
 3. Split cues only at audible word/phrase boundaries, keeping each cue within the source cue's timing. Do not divide time by character share or reuse a cue across a cut. Timing/alignment tools may measure cue times, but must not generate or replace transcript text.
