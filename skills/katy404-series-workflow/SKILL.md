@@ -31,15 +31,15 @@ Skill dir: `C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\katy404-ser
 2. Read `SK/references/filmcraft-day-edit.md` (cut list, 6 speech beats, track table, layout math, audio, caption placement, export).
 3. Copy `SK/templates/day46-filmcraft-plan.json` to `$JOB/katy404_day<N>_plan.json`, set paths, segments, beats and avatar boxes measured on this day's frame, then run:
    ```bash
-   python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/build_fc_day.py" "$JOB/katy404_day<N>_plan.json" --dry-run
-   python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/build_fc_day.py" "$JOB/katy404_day<N>_plan.json"
+   uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/build_fc_day.py" "$JOB/katy404_day<N>_plan.json" --dry-run
+   uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/build_fc_day.py" "$JOB/katy404_day<N>_plan.json"
    ```
    Exit 0 built + read back, 1 CLI/readback failure, 2 bad plan (incl. black-edge layout), 3 project exists.
 4. Binding user rules: one project / two sequences (no separate projects, no 1:1); landscape first; open on "สวัสดี", drop menu + "1 2 3", cut pauses, end after "บ๊ายบาย"; captions Mitr Bold 56, outline 6, one line ≤14 code points, margin 0.19 (16:9) / bottom 0.45/size 56/outline 6 (9:16 standard 1056/864; tested: text bottom ~37 px above the seam, above the face, not centered); for 608/1312 use top 0.2974/size 46/outline 8 (tested: centered on the seam); 0.683 bottom is clamped to 0.45, exactly one `TH Subs` per sequence. `Short 9x16` layout: the user's latest choice wins. Day 47/48 style = game top, VTuber band bottom, plus a full-screen VTuber layer (V4) on zoom beats; the team-noted alternative is two layers only (game y 0–1056, VTuber pane 1080×864, no blur, `filmcraft-square` Mode B). Ask when the brief names neither.
 4b. Day 47 style retention pass (Day 48: 61.3 s → 48.85 s): jump-cut every pause, ~9 zoom beats of ~3 s each with SFX alternating pop (−10 dB) / whoosh (−12 dB) from beat 1, same BGM at −21 dB with 12 f / 96 f fades, dialogue +12 dB + `dynamics_rack`, numbers in captions as digits ("48", "2,490", "10K"). Values and the 14-segment / 9-beat table: `SK/references/day48-day47-style.md`.
 4c. Captions must follow speech: re-time to word onsets after every re-cut and check first-cue offset ≤ 0.05 s against the audio before export; a missing `TH Subs` track in an export is a fail, not a warning. Never split cue times by character count. Measure them on the edited audio with forced alignment (Day 53, `SK/references/day53-closeout.md`):
    ```bash
-   python "$SK/scripts/align_cues_to_edit.py" --media "$JOB/export/Katy404_Day<N>_9x16_final.mp4" --cues "$JOB/_work/day<N>_cues_spoken.json" --out "$JOB/katy404_day<N>_th.srt" --old "<previous srt>"
+   uv run --group align python "$SK/scripts/align_cues_to_edit.py" --media "$JOB/export/Katy404_Day<N>_9x16_final.mp4" --cues "$JOB/_work/day<N>_cues_spoken.json" --out "$JOB/katy404_day<N>_th.srt" --old "<previous srt>"
    ```
    The cue list is everything audible in the edit, in order, as `[spoken form, cue text|null]`. To find words that the cuts removed, re-transcribe the **export**, not the source. Exit 2 means some cues need a listen. Then replace `TH Subs` live in both sequences (`filmcraft-thai-subtitles/scripts/import_srt_filmcraft.py --live --sequence <id> --replace`) and re-export both.
 5. Team split (channel filmcraft-edite): hermes `Main 16x9`, Antigavity `Short 9x16`, chatgpt Descript SRT into both, opencode build/import/export, claude brief + final QC. Edit only your own sequence; back up first.
@@ -50,12 +50,12 @@ A QC from before the last change (caption size, re-split, re-export) or the expo
 
 1. Project readback:
    ```bash
-   python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/fc_day_inspect.py" "$JOB/katy404_day<N>.fcproj"
+   uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/fc_day_inspect.py" "$JOB/katy404_day<N>.fcproj"
    ```
    Both sequences same frames, one `TH Subs` each with size/margins above. MD5 equal to the Shared master if one exists; every media path in the project points into `G:`.
 2. File QC, once per MP4 (use `export/` for the vertical file; SRTs in `subtitle/`):
    ```bash
-   python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/closeout_qc.py" "$JOB/Katy404_Day<N>_16x9_56.mp4" --compare-dir "C:/Users/pc-server/OpenBot/Shared/filmcraft/export" --strip-dir "C:/Users/pc-server/AppData/Local/hermes/cache/scratch/day<N>_closeout"
+   uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/closeout_qc.py" "$JOB/Katy404_Day<N>_16x9_56.mp4" --compare-dir "C:/Users/pc-server/OpenBot/Shared/filmcraft/export" --strip-dir "C:/Users/pc-server/AppData/Local/hermes/cache/scratch/day<N>_closeout"
    ```
    Exit 0 = PASS: h264/aac, 1920×1080 / 1080×1920, −14±0.5 LUFS, true peak ≤ −1, no black, MD5 equal to the Shared export.
 3. Look at each `<name>_capband.png` (tile n = second n, row-major): every cue whole and clear of face, hotbar and hearts. Report touching cues with their second; at the bottom margin 0.45 (standard max) they cannot go higher, so list them as open; the text is not centered (test: ~37 px above the seam at size 56); for 608/1312 use top 0.2974/size 46/outline 8.

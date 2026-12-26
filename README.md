@@ -67,7 +67,11 @@ wiki/              ฐานความรู้ภาษาไทย (index, �
 - FilmCraft และ `filmcraft-cli.exe` v0.21.0 (`C:\Program Files\FilmCraft\`)
 - ตัวแปร `FILMCRAFT_CONTROL_TOKEN` (ใช้ค่าเดียวกันทั้งแอปและ CLI) สำหรับแก้สดผ่าน control port
 - Descript MCP (`https://api.descript.com/v2/mcp`) สำหรับถอดเสียงภาษาไทย
-- Python 3 และ ffmpeg/ffprobe สำหรับสคริปต์ตรวจไฟล์
+- Python 3.12+ และ [`uv`](https://docs.astral.sh/uv/) (ใช้ `pyproject.toml` + `uv.lock`) และ ffmpeg/ffprobe สำหรับสคริปต์ตรวจไฟล์
+  - สคริปต์ stdlib (ส่วนใหญ่ใน repo): `uv run --no-sync python <script.py> ...`
+  - กลุ่มเสียง (`numpy`, `soundfile`, `pythainlp`): `uv run --group audio python <script.py> ...`
+  - กลุ่มถอดเสียง (`faster-whisper`): `uv run --group asr python <script.py> ...`
+  - กลุ่มบังคับจับเวลาซับไทย (`torch`, `torchaudio`, `transformers`): `uv run --group align python <script.py> ...`
 
 ## ติดตั้งให้ agent
 

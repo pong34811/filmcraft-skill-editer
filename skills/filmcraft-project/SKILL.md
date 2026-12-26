@@ -23,7 +23,7 @@ Create a new `.fcproj` headlessly with `filmcraft-cli.exe` (v0.21.0): a Footage 
    ```
 3. Create the project **in the same folder as the source footage** (`<footage_dir>`) using the helper script. Exit 0 means it was created and verified, 3 means the project already exists, and 1 means the CLI failed. The script also writes `<job>_setup.jsonl` next to the project.
    ```bash
-   python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-project/scripts/new_filmcraft_project.py" \
+   uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-project/scripts/new_filmcraft_project.py" \
      --project "<footage_dir>/<job>.fcproj" \
      --media "<footage_dir>/<source>.mp4" \
      --format both --fps 60
@@ -39,7 +39,7 @@ Create a new `.fcproj` headlessly with `filmcraft-cli.exe` (v0.21.0): a Footage 
    ```
 6. Show the project so the user can watch the edit; every later edit goes through this window:
    ```bash
-   python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-thai-subtitles/scripts/filmcraft_control.py" launch --project "<p>.fcproj"
+   uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-thai-subtitles/scripts/filmcraft_control.py" launch --project "<p>.fcproj"
    ```
 7. Report the path, the item ids, and the sequence settings to the channel in Thai.
 

@@ -38,7 +38,7 @@ Invoke every stage through the `terminal` tool with `HIGHLIGHT_JOB` exported; lo
 - `work/.venv/Scripts/python.exe pipeline.py inventory|features|shortlist|transcribe|sheets|packets|briefs` (cwd `D:/agent-seacrh-virus-cut/work`)
 - `work/.venv/Scripts/python.exe tools/gpu_smoke.py` (before `transcribe`)
 - `python snap.py <source_id> <seconds>...` (snap cuts to silence)
-- `py -3.13 scripts/fc_highlight_timelines.py import|sequences|verify ...`
+- `uv run --no-sync python scripts/fc_highlight_timelines.py import|sequences|verify ...`
 - `filmcraft-cli run <x>.jsonl --save-as <new>.fcproj --compact` (new) / `--project <p>.fcproj --save --compact` (existing)
 - `filmcraft-cli inspect project --project <p>.fcproj --compact > insp.json`
 - `filmcraft-cli probe <media> --compact` · `filmcraft-cli render --seconds S --out f.png --scale 0.25 --project <p>`
@@ -57,10 +57,10 @@ Invoke every stage through the `terminal` tool with `HIGHLIGHT_JOB` exported; lo
 9. **Probe gate.** `filmcraft-cli probe` one source. If it fails with `Incorrect function. (os error 1)`, copy the VODs to a local folder `D:/footage-cache/<channel>/<job>/` with identical names and pass `--media-dir`. Start the copy early (in parallel with analysis) as a background job; from git-bash wrap it in PowerShell, because `cmd //c robocopy "G:\..."` mangles the quoted paths and exits 0 having copied nothing: `powershell -NoProfile -Command "robocopy '<drive folder>' 'D:\footage-cache\<channel>\<job>' *.mp4 /J /NP /R:2 /W:5 /LOG:'<...>_copy.log'; exit \$LASTEXITCODE"` — robocopy exit 1 means files copied OK (only ≥8 is failure); read the log's Files/Bytes summary, then re-probe one local file. Before creating a project, also list the cache folder: a teammate may already have a `*-highlights.fcproj` there, and step 8's reuse/backup rule applies to it.
 10. **Build** (cwd = footage folder, skill dir = `$S`):
    ```
-   py -3.13 "$S/scripts/fc_highlight_timelines.py" import --inventory <work>/inventory.json --candidates <work>/candidates.json --out highlights_import.jsonl [--media-dir <local>] [--inspect insp.json]
+   uv run --no-sync python "$S/scripts/fc_highlight_timelines.py" import --inventory <work>/inventory.json --candidates <work>/candidates.json --out highlights_import.jsonl [--media-dir <local>] [--inspect insp.json]
    filmcraft-cli run highlights_import.jsonl --save-as "<p>.fcproj" --compact
    filmcraft-cli inspect project --project "<p>.fcproj" --compact > insp.json
-   py -3.13 "$S/scripts/fc_highlight_timelines.py" sequences --inventory ... --candidates ... --inspect insp.json --out highlights_sequences.jsonl
+   uv run --no-sync python "$S/scripts/fc_highlight_timelines.py" sequences --inventory ... --candidates ... --inspect insp.json --out highlights_sequences.jsonl
    filmcraft-cli run highlights_sequences.jsonl --project "<p>.fcproj" --save --compact
    ```
    Each clip = `file.newSequence` (1920×1080, 60 fps, 4V/4A) + `timeline.place` (`track:"V1"`, `seconds:0`, `sourceIn:{seconds}`, `duration:{seconds}`) — linked audio comes along. Re-runs skip sequences whose name already exists. Use `--width 1080 --height 1920` only for an ordered 9:16 pass.
@@ -88,4 +88,4 @@ Invoke every stage through the `terminal` tool with `HIGHLIGHT_JOB` exported; lo
 - Never leave `.fcproj` only in `D:/footage-cache/...`: the user looks in the ordered footage folder (`G:\My Drive\...`). Always copy `.fcproj`, `candidates.json`, and `highlights_report.md` back to `<footage>/` and verify they are present there before reporting done.
 
 ## Verification
-`py -3.13 "$S/scripts/fc_highlight_timelines.py" verify --candidates <work>/candidates.json --inspect insp.json` after a fresh `inspect project` → `N/N sequences OK` and exit 0 (every candidate has a sequence whose duration equals `end_s-start_s` ±0.05 s). Then render one frame per a few sequences with `filmcraft-cli render --seconds 1`; if `vision_analyze` has no credits/quota, do not claim visual verification — check the PNG is not a placeholder (full-range color, non-trivial stddev) and state that frames were not visually checked.
+`uv run --no-sync python "$S/scripts/fc_highlight_timelines.py" verify --candidates <work>/candidates.json --inspect insp.json` after a fresh `inspect project` → `N/N sequences OK` and exit 0 (every candidate has a sequence whose duration equals `end_s-start_s` ±0.05 s). Then render one frame per a few sequences with `filmcraft-cli render --seconds 1`; if `vision_analyze` has no credits/quota, do not claim visual verification — check the PNG is not a placeholder (full-range color, non-trivial stddev) and state that frames were not visually checked.

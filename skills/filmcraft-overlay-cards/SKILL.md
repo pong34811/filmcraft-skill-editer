@@ -26,7 +26,7 @@ Place consistent, speech-synced overlay reference cards (การ์ดภา�
 1. Back up the `.fcproj` to `<job_dir>/_backup/` before modifying timelines.
 2. Confirm the live app is open with `--control 9876` and the project loaded:
    ```bash
-   python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-thai-subtitles/scripts/filmcraft_control.py" status
+   uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-thai-subtitles/scripts/filmcraft_control.py" status
    ```
 3. Confirm every card image lives inside `<job_dir>` (keep job assets in the footage folder) and check no clip assigns the same image path twice by mistake.
 4. Import card PNGs into a dedicated bin (e.g. `Cards`) and place each card on an overlay video track above gameplay/VTuber at the exact speech-aligned start/end times using `--bridge 127.0.0.1:9876`:

@@ -44,7 +44,7 @@ Skill dir: `C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\youtube-dow
    Poll with `grep -c Merging "$ST/dl.log"; grep ERROR "$ST/dl.log"; tail -1 "$ST/dl.log"`. To resume, rerun the same command with the same `$ST` (archive skips finished videos).
 5. Copy and verify in one step (hashes staging first, copies only missing files, never overwrites a different file):
    ```bash
-   py -3.13 "SK/scripts/stage_copy_verify.py" "$ST" "<DEST>" --ids <id1>,<id2>,... --manifest "$ST/../<job>_manifest.json"
+   uv run --no-sync python "SK/scripts/stage_copy_verify.py" "$ST" "<DEST>" --ids <id1>,<id2>,... --manifest "$ST/../<job>_manifest.json"
    ```
 6. Delete `$ST` only after step 5 prints `ALL OK`, no yt-dlp still writes there, and the user has not asked to keep it. Report in Thai: titles, durations, total size, check result.
 

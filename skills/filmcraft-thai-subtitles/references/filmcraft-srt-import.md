@@ -6,12 +6,12 @@ Verified on filmcraft-cli / filmcraft.exe 0.21.0, Windows 11, sandbox projects.
 
 | Situation | Route | Command |
 |---|---|---|
-| `.fcproj` not open in any app | headless | `python scripts/import_srt_filmcraft.py --project P --srt S --format 16x9` |
-| App open with `--control` + token | live bridge | `python scripts/import_srt_filmcraft.py --live [--port 9876] --srt S --format 16x9 [--sequence id]` |
-| App open by double-click (no control port) | blocked | user saves + closes, then `python scripts/filmcraft_control.py launch --project P` |
+| `.fcproj` not open in any app | headless | `uv run --no-sync python scripts/import_srt_filmcraft.py --project P --srt S --format 16x9` |
+| App open with `--control` + token | live bridge | `uv run --no-sync python scripts/import_srt_filmcraft.py --live [--port 9876] --srt S --format 16x9 [--sequence id]` |
+| App open by double-click (no control port) | blocked | user saves + closes, then `uv run --no-sync python scripts/filmcraft_control.py launch --project P` |
 | GUI only | none | v0.21.0 has no menu item for `captions.import` (`menu: []`) |
 
-`python scripts/filmcraft_control.py status [--port N]` shows running `filmcraft.exe` command lines, whether the port listens, and which project the bridge sees.
+`uv run --no-sync python scripts/filmcraft_control.py status [--port N]` shows running `filmcraft.exe` command lines, whether the port listens, and which project the bridge sees.
 
 ## Live control channel
 
