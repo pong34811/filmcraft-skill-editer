@@ -45,17 +45,20 @@ Do not use this skill to cut or revise a sequence; use `filmcraft-workflow-edit`
    "$F" inspect sequence --project "$SCRATCH/<job>_<unique>_short_render.fcproj" --compact
    ```
    Confirm the readback is 1920×1080 for the horizontal copy and 1080×1920 for the vertical copy, at the intended frame rate.
-3. Check that the destination filenames do not exist. Use `write_file` with the resolved absolute paths under `$JOB` to create `render_16x9.jsonl` and `render_9x16.jsonl`, each with one export command and a new output name. Always enable hardware encoding (`"hardwareEncoding":"auto"`; preset defaults fall back to software x264 at ~13× slower than real-time) and set `"true_peak_dbtp":-2.5` to leave headroom for AAC encoding peak overshoot:
+3. Check that the destination filenames do not exist. Use `write_file` with the resolved absolute paths under `$JOB` to create `render_16x9.jsonl` and `render_9x16.jsonl`, each with one export command and a new output name. Always enable both `"hardwareEncoding":"auto"` and `"gpuRendering":"auto"` (preset defaults use software x264 / `gpuRendering: off`, much slower — measured 3 s 9:16 burned-caption NVENC: `gpuRendering` on **31.9 fps** vs off **7.9 fps**) and put loudness normalization inside `settings.effects.loudness` with `"true_peak_dbtp":-2.5` for AAC headroom (do not also pass `loudnessLufs`):
    ```jsonl
-   {"id":"file.exportMedia","params":{"path":"G:/My Drive/Projects/<channel>/<job>/render_16x9.mp4","format":"h264","hardwareEncoding":"auto","burnCaptions":true,"captionSidecar":"srt","loudnessLufs":-14,"settings":{"true_peak_dbtp":-2.5},"wait":true}}
+   {"id":"file.exportMedia","params":{"path":"G:/My Drive/Projects/<channel>/<job>/render_16x9.mp4","format":"h264","hardwareEncoding":"auto","burnCaptions":true,"captionSidecar":"srt","settings":{"gpuRendering":"auto","effects":{"loudness":{"enabled":true,"target_lufs":-14,"true_peak_dbtp":-2.5}}},"wait":true}}
    ```
-   When exporting via the `export` subcommand directly, pass `--gpu-rendering auto --settings '{"hardwareEncoding":"auto","true_peak_dbtp":-2.5}'`.
+   When exporting via the `export` subcommand directly, use the same `settings` structure:
+   ```bash
+   "$F" export "G:/My Drive/Projects/<channel>/<job>/render_16x9.mp4" --preset "YouTube 1080p Full HD" --gpu-rendering auto --settings '{"hardwareEncoding":"auto","effects":{"loudness":{"enabled":true,"target_lufs":-14,"true_peak_dbtp":-2.5}}}' --project "$SCRATCH/<job>_<unique>_main_render.fcproj"
+   ```
    Use `render_9x16.mp4` in the vertical JSONL. When captions are not wanted, set `burnCaptions` to `false` and omit `captionSidecar`. Run each export against its own copy, sequentially:
    ```bash
    "$F" --project "$SCRATCH/<job>_<unique>_main_render.fcproj" run "$JOB/render_16x9.jsonl" --compact
    "$F" --project "$SCRATCH/<job>_<unique>_short_render.fcproj" run "$JOB/render_9x16.jsonl" --compact
    ```
-   Require `ok:true`, `"encoder"` confirming hardware/NVENC ran (not software), a non-zero frame count, an empty `offlineMedia` list, and no export warnings. Wait for the export command to finish completely before probing or running `check-render` on the output file. Do not start a second render if the first call times out; check the output file and process state first.
+   Require `ok:true`, `"encoder"` confirming hardware/NVENC ran (not software), **`render_fps`** confirming GPU rendering actually engaged (`encoder: NVENC` alone can still run slowly at ~7.9 fps when `gpuRendering` is off), a non-zero frame count, an empty `offlineMedia` list, and no export warnings. Wait for the export command to finish completely before probing or running `check-render` on the output file. Do not start a second render if the first call times out; check the output file and process state first.
 4. If a verified MP4 is already rendered elsewhere and only needs delivery, copy it without re-encoding. Compare SHA-256 hashes of source and destination, then probe the destination file.
 
 ## Verify
