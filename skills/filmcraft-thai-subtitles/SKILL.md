@@ -62,24 +62,24 @@ P="<footage_dir>/<job>.fcproj"   # fall back to Shared/filmcraft/projects/<job>.
    - After splitting, check that the joined cue text equals the Descript text with whitespace removed. Lint with `caption_lint.py --max-chars 14 --min-seconds 0.5` (it counts every code point, including tone and vowel marks).
 3. Proofread the text against the audio, then run the lint, which must print `0 problem(s)`:
    ```bash
-   python $K/caption_lint.py "$W/<job>.srt"
+   uv run --no-sync python $K/caption_lint.py "$W/<job>.srt"
    ```
    Check game terms, champion names, numbers, and rude words that ASR often mangles (for example `Chain` vs `Shen`, `Timo` vs `Teemo`, `Mortikaiser` vs `Mordekaiser`, `Devia`). Flag any unconfirmed cue or proper noun for a listen-through against the source audio before burn-in export; ASR text is a draft until someone listens to it.
 4. Import and style the captions in the visible window (default, so the user can watch): run the `launch` and `--live` commands under "Project open in FilmCraft" below. `launch` starts the app or switches the open window to this project; exit 2 prints what blocks it.
    - **Hidden run (only when the user does not need to watch and the project is not open):** import headlessly. Exit 3 means a track named `TH Subs` already exists: pass `--replace` to swap it.
      ```bash
-     python $K/import_srt_filmcraft.py --project "$P" --srt "$W/<job>.srt" --format 16x9   # or 9x16
+     uv run --no-sync python $K/import_srt_filmcraft.py --project "$P" --srt "$W/<job>.srt" --format 16x9   # or 9x16
      ```
    - **Project open in FilmCraft:** do not write the file headlessly, because the app's next save overwrites it. If the app was opened without the control channel, ask the user to save and close it. Then import into the open window:
      ```bash
-     python $K/filmcraft_control.py launch --project "$P"          # exit 2 = blocked, see message
-     python $K/import_srt_filmcraft.py --live --srt "$W/<job>.srt" --format 16x9
+     uv run --no-sync python $K/filmcraft_control.py launch --project "$P"          # exit 2 = blocked, see message
+     uv run --no-sync python $K/import_srt_filmcraft.py --live --srt "$W/<job>.srt" --format 16x9
      ```
      The track appears in the timeline right away, and the script runs `file.save`.
    - **Multi-sequence project (batch):** never create new sequences (`file.newSequence` / `file.newSequenceFromClip`) or re-import exported videos when adding subtitles. List existing `"type": "Sequence"` items and import each `.srt` directly into its sequence:
      ```bash
      "$F" inspect project --project "$P" --compact   # filter items where type == "Sequence"
-     python $K/import_srt_filmcraft.py --project "$P" --sequence <seqId> --srt "$W/<clip>_th.srt" --format 16x9 --replace
+     uv run --no-sync python $K/import_srt_filmcraft.py --project "$P" --sequence <seqId> --srt "$W/<clip>_th.srt" --format 16x9 --replace
      ```
      Move source `"type": "Movie"` items into a `Footage` bin (`file.newBin` + `file.moveToBin`) so the project root shows only the sequences (e.g. 12 sequences, not 24 mixed items).
 5. Replacing subtitles: delete the old caption track, do not only disable it (`captions.deleteTrack {"track":id}`), so the old text can never burn in again. Back up the project first.

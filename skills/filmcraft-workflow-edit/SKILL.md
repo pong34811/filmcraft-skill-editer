@@ -30,7 +30,7 @@ Plan keys: `layout` = `full` (fit width), `fill` (crop to fill; `fill_focus_x` o
 1. Back up, then read state (headless `edit.undo` does not survive between CLI calls, so the backup is the only undo):
    ```bash
    cp "C:/Users/pc-server/OpenBot/Shared/filmcraft/projects/<job>.fcproj" "C:/Users/pc-server/OpenBot/Shared/filmcraft/projects/backup/<job>_before_edit_$(date +%H%M%S).fcproj"
-   python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-workflow-edit/scripts/fc_timeline.py" "C:/Users/pc-server/OpenBot/Shared/filmcraft/projects/<job>.fcproj"
+   uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-workflow-edit/scripts/fc_timeline.py" "C:/Users/pc-server/OpenBot/Shared/filmcraft/projects/<job>.fcproj"
    "/c/Program Files/FilmCraft/filmcraft-cli.exe" inspect project --project "C:/Users/pc-server/OpenBot/Shared/filmcraft/projects/<job>.fcproj" --compact
    ```
 2. Build the cut list (source seconds). Map dead air:
@@ -41,8 +41,8 @@ Plan keys: `layout` = `full` (fit width), `fill` (crop to fill; `fill_focus_x` o
 3. Mark beats: `punch` 1.1–1.2 with `focus` on the face or the game action at each joke, reaction, or reveal; about one visual change every 3–5 s. Put a `transition` only on scene changes (`whip`, `cross_zoom`, `flash`); use hard cuts elsewhere.
 4. Copy a template to `C:/Users/pc-server/OpenBot/Shared/filmcraft/scripts/<job>_plan16.json`, fill it in, then run (dry run first, new sequence name each run):
    ```bash
-   python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-workflow-edit/scripts/fc_cutplan.py" "C:/Users/pc-server/OpenBot/Shared/filmcraft/scripts/<job>_plan16.json" --dry-run
-   python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-workflow-edit/scripts/fc_cutplan.py" "C:/Users/pc-server/OpenBot/Shared/filmcraft/scripts/<job>_plan16.json"
+   uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-workflow-edit/scripts/fc_cutplan.py" "C:/Users/pc-server/OpenBot/Shared/filmcraft/scripts/<job>_plan16.json" --dry-run
+   uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-workflow-edit/scripts/fc_cutplan.py" "C:/Users/pc-server/OpenBot/Shared/filmcraft/scripts/<job>_plan16.json"
    ```
 5. Audio: write `<job>_audio.jsonl`, end it with `{"id":"file.save","params":{}}`, and `run` it with `--bridge 127.0.0.1:9876` (window opened in step 4):
    ```jsonl
@@ -65,7 +65,7 @@ Useful extras: `effects.list '{"kind":"VideoTransition"}'` / `'{"kind":"Video"}'
 ## Verify
 
 ```bash
-python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-workflow-edit/scripts/fc_timeline.py" "<p>.fcproj"
+uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-workflow-edit/scripts/fc_timeline.py" "<p>.fcproj"
 "/c/Program Files/FilmCraft/filmcraft-cli.exe" render --seconds <beat> --out "C:/Users/pc-server/OpenBot/Shared/filmcraft/qc/<job>_<beat>.png" --project "<p>.fcproj" --scale 0.25
 ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration -of compact "<out>.mp4"
 ffmpeg -nostats -i "<out>.mp4" -af ebur128=peak=true -f null - 2>&1 | grep -A3 "Integrated"

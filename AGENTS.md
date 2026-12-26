@@ -47,6 +47,7 @@ version: 0.0.1
 | FilmCraft app | `C:\Program Files\FilmCraft\filmcraft.exe` |
 | FilmCraft CLI | `C:\Program Files\FilmCraft\filmcraft-cli.exe` (v0.21.0) |
 | FilmCraft MCP server | `C:\Users\pc-server\tools\filmcraft-mcp-server`, registered in OpenBot as `filmcraft` |
+| Python runner | `uv` (`pyproject.toml` + `uv.lock`, Python `>=3.12,<3.14`): use `uv run --no-sync python <script.py>` for stdlib scripts, or `--group audio` / `--group asr` / `--group align` for scripts with dependencies |
 | Thai speech-to-text | Descript MCP first; Whisper fallback (WhisperX venv `C:\Users\pc-server\tools\whisperx-venv`) only when Descript cannot be used |
 
 Useful CLI commands:
