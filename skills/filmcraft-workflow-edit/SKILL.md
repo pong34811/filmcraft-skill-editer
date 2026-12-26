@@ -1,7 +1,7 @@
 ---
 name: filmcraft-workflow-edit
 description: Use when editing 16:9/9:16 clips, add hooks and zooms.
-version: 0.2.0
+version: 0.2.1
 ---
 
 # FilmCraft Workflow Edit (16:9 + 9:16)
@@ -61,6 +61,21 @@ Plan keys: `layout` = `full` (fit width), `fill` (crop to fill; `fill_focus_x` o
    For 9:16 use preset `"YouTube Shorts 1080×1920"` and `export/`; write the SRT to `subtitle/`.
 
 Useful extras: `effects.list '{"kind":"VideoTransition"}'` / `'{"kind":"Video"}'` (real ids), `effects.apply` (`camera_shake`, `vignette`, `rgb_split`, `drop_shadow`), `clip.speedDuration`, `lumetri.applyPreset`, `markers.add`.
+
+## Shot Selection (`select-shots` pattern)
+
+Before finalizing the cut list, score raw candidate clips and pick the cleanest in/out window per clip using `filmcraft-cli` (0.21.1) and FFmpeg:
+
+1. Probe clip metadata and detect scene boundaries (verified on `filmcraft-cli 0.21.1`):
+   ```bash
+   "/c/Program Files/FilmCraft/filmcraft-cli.exe" probe "<source>.mp4"
+   "/c/Program Files/FilmCraft/filmcraft-cli.exe" exec clip.sceneEditDetection '{"sensitivity":50,"minShotFrames":6,"applyCuts":false,"generateMarkers":true,"wait":true}' --bridge 127.0.0.1:9876 --compact
+   ```
+   (Use `"applyCuts":false,"generateMarkers":true` first so you inspect proposed boundaries without splitting clips prematurely.)
+2. Render midpoint thumbnails (or extract a contact sheet) to review **sharpness, camera shake, exposure, and color balance**. For portrait/vertical review sheets of wide shots, crop a landscape slice around the main subject so framing stays legible.
+3. Choose the strongest steady window per shot (avoid motion-blurred tails, exposure pops, and dead-air heads) before writing `plan16.json` for `fc_cutplan.py`.
+
+_Adapted from `select-shots` in [`kanishk-gangwar/filmcraft-mcp`](https://github.com/kanishk-gangwar/filmcraft-mcp) (MIT License); adapted for `filmcraft-cli` 0.21.1 while keeping `jhonsu01/filmcraft-mcp-server` as the MCP server._
 
 ## Verify
 

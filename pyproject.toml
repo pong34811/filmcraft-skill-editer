@@ -15,6 +15,8 @@ asr = [
     "numpy>=1.26",
     "soundfile>=0.12",
     "faster-whisper>=1.0",
+    "nvidia-cublas-cu12>=12.1; sys_platform == 'win32'",
+    "nvidia-cudnn-cu12>=9.0; sys_platform == 'win32'",
 ]
 align = [
     "numpy>=1.26",

@@ -1,7 +1,7 @@
 ---
 name: filmcraft-render-video
 description: Use when exporting FilmCraft sequences as MP4.
-version: 0.0.4
+version: 0.0.5
 ---
 
 # FilmCraft Video Render
@@ -72,6 +72,26 @@ ffmpeg -hide_banner -loglevel error -ss "$MID" -i "$OUT" -frames:v 1 -y "$QC"
 ```
 
 Pass when the MP4 is H.264 with AAC audio, dimensions match the intended sequence, fps and frame count match the project, integrated loudness is approximately −14 LUFS with true peak below 0 dBFS, and no black segments are reported. Inspect a hook, middle, and tail frame for visible captions, correct framing, and no face/HUD obstruction. For a copied delivery file, source and destination SHA-256 hashes must match. Note: this exporter check does not replace independent final QC by the lead (`claude`) after the last edit or subtitle change.
+
+## Automated Render Check (`check-render` pattern)
+
+Beyond basic `ffprobe`/`ebur128`/`blackdetect`, check for frozen stretches, static intros, and duplicate frames on the exported file (verified on `filmcraft-cli 0.21.1`):
+
+```bash
+OUT="$JOB/render_16x9.mp4"
+# 1. Exact duration, bitrate, resolution, fps, and audio stream presence
+ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,nb_frames,bit_rate -show_entries format=duration,size,bit_rate -of json "$OUT"
+# 2. Frozen stretches and static intros (flags frames unchanged for >= 0.5 s)
+ffmpeg -hide_banner -nostats -i "$OUT" -vf "freezedetect=n=-60dB:d=0.5" -an -f null -
+# 3. Black gaps and hard cuts to black
+ffmpeg -hide_banner -nostats -i "$OUT" -vf "blackdetect=d=0.1:pix_th=0.10" -an -f null -
+# 4. FilmCraft timeline duplicate-frame report (verified command in CLI 0.21.1)
+"$F" exec sequence.duplicateFrames '{}' --project "$SCRATCH/<job>_<unique>_main_render.fcproj" --compact
+```
+
+Treat a reported freeze at `0.00 s` as a static intro, mid-clip freezes as potential stalls/dropped frames, and black intervals as unexpected gaps or hard cuts to black. Note any intentional hold frame (e.g. end card or `clip.frameHold`) separately so QC does not confuse it with a defect.
+
+_Adapted from `check-render` in [`kanishk-gangwar/filmcraft-mcp`](https://github.com/kanishk-gangwar/filmcraft-mcp) (MIT License); adapted for `filmcraft-cli` 0.21.1 while keeping `jhonsu01/filmcraft-mcp-server` as the MCP server._
 
 ## Pitfalls
 

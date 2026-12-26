@@ -1,7 +1,7 @@
 ---
 name: filmcraft-thai-subtitles
 description: Use when making Thai subs for FilmCraft, SRT to captions.
-version: 0.1.3
+version: 0.1.4
 ---
 
 # FilmCraft Thai Subtitles
@@ -26,7 +26,9 @@ For the shared one-project/two-sequence workflow:
 
 Past batch work exposed three recurring subtitle failures: timings drift when cues are split by character count, segments can be duplicated across cuts, and unreviewed recognition can corrupt Thai or game names. Apply these rules (Descript first, Whisper fallback):
 
-1. Work from the **locked edited dialogue audio**. Reuse an existing Descript transcript for that exact edit; otherwise transcribe with Descript MCP (`import_media` or `transcribe_audio_video`, then `wait_for_job` and `export_transcript`). If Descript cannot be used (tools missing, sign-in/quota failure, or calls fail after testing the `descript` server), tell the lead and switch at once to the Whisper fallback: `C:/Users/pc-server/tools/whisperx-venv/Scripts/whisperx.exe "<dialogue.wav>" --model large-v3 --language th --no_align --device cpu --compute_type int8 --chunk_size 6 --output_format srt --output_dir "<subs>/whisper_raw"` (the default chunk size 30 gives ~28 s cues). Never stop and wait for the user. Do not use FilmCraft transcription.
+1. Work from the **locked edited dialogue audio**. Reuse an existing Descript transcript for that exact edit; otherwise transcribe with Descript MCP (`import_media` or `transcribe_audio_video`, then `wait_for_job` and `export_transcript`). If Descript cannot be used (tools missing, sign-in/quota failure, or calls fail after testing the `descript` server), tell the lead and switch at once to local GPU **two-engine `faster-whisper` via `uv`** (automatically loads `nvidia-cublas-cu12` / `nvidia-cudnn-cu12` DLLs via `gpu_env.py`, runs models sequentially to fit 4 GB VRAM, keeps Engine A/B agreement check, and prints `WARNING: falling back to CPU` if CUDA is unavailable):
+   `uv run --group asr python "$K/transcribe_two_engine.py" --dir "<subs>/subfix"`
+   Only if `faster-whisper` cannot run at all, use the WhisperX CPU last-resort fallback (`C:/Users/pc-server/tools/whisperx-venv/Scripts/whisperx.exe "<dialogue.wav>" --model large-v3 --language th --no_align --device cpu --compute_type int8 --chunk_size 6 --output_format srt --output_dir "<subs>/whisper_raw"`). Never stop and wait for the user. Do not use FilmCraft transcription.
 2. Proofread the transcript (Descript or Whisper) against the edited audio, especially names, numbers, and words near cuts. Keep uncertain phrases flagged for a listen-through; do not invent text.
 3. Split cues only at audible word/phrase boundaries, keeping each cue within the source cue's timing. Do not divide time by character share or reuse a cue across a cut. Timing/alignment tools may measure cue times, but must not generate or replace transcript text.
 4. Run `caption_lint.py --max-chars 14 --min-seconds 0.5`; resolve all issues while preserving the transcript wording and audio timing. Deliver a listen list for any unresolved text uncertainty.
