@@ -26,3 +26,4 @@ wiki/
 | filmcraft-square | `skills/filmcraft-square/` | สร้าง sequence แนวนอน `16:9` และแนวตั้ง `9:16`, Zoom Focus VTuber และกล่องสี่เหลี่ยม |
 | filmcraft-thai-subtitles | `skills/filmcraft-thai-subtitles/` | ซับไทยจาก Descript หรือ Whisper สำรอง (WhisperX venv) เข้า FilmCraft |
 | filmcraft-mcp-setup | `skills/filmcraft-mcp-setup/` | ตั้งค่า FilmCraft MCP server, `FILMCRAFT_CONTROL_TOKEN` และ control port `--bridge` |
+| filmcraft-clip-covers | `skills/filmcraft-clip-covers/` | ทำปกคลิป 16:9 และ 9:16 จากเฟรมจริงของคลิป |
