@@ -18,6 +18,7 @@
 | 10 | [[skills/youtube-downloader\|youtube-downloader]] | `skills/youtube-downloader/` | ✅ มี SKILL.md + หน้า wiki | โหลดวิดีโอ/เพลย์ลิสต์ YouTube ด้วย `yt-dlp` พักไฟล์ที่ `D:` แล้วคัดลอกลง `G:` พร้อมตรวจ SHA-256 + ความยาว (`stage_copy_verify.py`) |
 | 11 | [[skills/filmcraft-stream-highlights\|filmcraft-stream-highlights]] | `skills/filmcraft-stream-highlights/` | ✅ มี SKILL.md | ทำรายการฟุตเทจไลฟ์ยาว หาช่วงน่าสนใจ 30 วิ–3 นาที (เล่นเกม/สนุก/meme) แล้วสร้าง 1 sequence ต่อคลิปใน `.fcproj` เดียว (`fc_highlight_timelines.py`) · โปรไฟล์เกม/หัวข้อ (Goose Goose Duck, Backrooms, PEAK, R.E.P.O., FREE TALK) ใน `references/topics/` · เทียบวิธี StreamLadder ClipGPT (คะแนนไวรัล, แชต, "clip that") ใน `references/streamladder-clipgpt.md` |
 | 12 | [[skills/ffmpeg-skill\|ffmpeg-skill]] | `skills/ffmpeg-skill/` | ✅ มี SKILL.md + หน้า wiki | (third-party, kajisho5) ชุดสคริปต์ FFmpeg 41 เครื่องมือ: probe, ตัด, ต่อ, ซับ, loudness, export และตรวจไฟล์ตามแพลตฟอร์ม (`check.py`) |
+| 13 | [[skills/filmcraft-clip-covers\|filmcraft-clip-covers]] | `skills/filmcraft-clip-covers/` | ✅ มี SKILL.md + หน้า wiki | ทำปกคลิป 16:9 และ 9:16 จากเฟรมจริงของคลิปและภาพตัวละครอ้างอิง (`make_covers.py`, `frame_sheet.py`) พร้อมตรวจข้อมูลส่วนตัวและเครดิต |
 
 > ถอดเสียงไทยเป็นซับ: ใช้ Descript MCP เท่านั้น
 

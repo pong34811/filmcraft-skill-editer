@@ -13,5 +13,6 @@
 - [[skills/filmcraft-render-video]] — export MP4 จาก sequence ที่ตัดเสร็จ พร้อมตรวจไฟล์ส่งมอบ
 - [[skills/filmcraft-overlay-cards]] — วางการ์ดภาพประกอบตรงคำพูดทั้ง 16:9 และ 9:16
 - [[skills/filmcraft-project-export]] — งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างถึงปิดงาน
+- [[skills/filmcraft-clip-covers]] — ปกคลิป 16:9 และ 9:16 จากเฟรมจริงของคลิป
 
 เปิด Graph view จาก Command palette (`Ctrl+P` → `Open graph view`) ขณะเปิด Vault `filmcraft-skill-editer`.
