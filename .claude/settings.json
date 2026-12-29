@@ -1,0 +1,15 @@
+{
+  "extraKnownMarketplaces": {
+    "superpowers-dev": { "source": { "source": "github", "repo": "obra/superpowers", "ref": "v7.1.0" } },
+    "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail", "ref": "v5.4.0" } },
+    "astral-sh": { "source": { "source": "github", "repo": "astral-sh/agent-plugins", "ref": "5909ea5a409ca1c5cd089c5129fcd0c3467cf67f" } },
+    "caveman": { "source": { "source": "github", "repo": "JuliusBrussee/caveman", "ref": "v5.1.0" } }
+  },
+  "enabledPlugins": {
+    "superpowers@superpowers-dev": true,
+    "ponytail@ponytail": true,
+    "astral@astral-sh": true,
+    "caveman@caveman": true
+  },
+  "enabledMcpjsonServers": ["context7", "rea"]
+}

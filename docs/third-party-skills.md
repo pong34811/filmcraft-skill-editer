@@ -1,6 +1,30 @@
 # Third-party skills: install and compatibility
 
-ตรวจสอบเมื่อ 2026-12-29 รายงานนี้บันทึกเครื่องมือที่ติดตั้งใน scope ของผู้ใช้ ไม่ใช่ skill ที่ vendored อยู่ใน `skills/` เวอร์ชันและสถานะ upstream เป็น snapshot ณ วันที่ตรวจ
+ตรวจสอบเมื่อ 2026-12-29 ทั้ง 9 รายการและ `ffmpeg-skill` มาพร้อม repo แล้ว เวอร์ชันและสถานะ upstream เป็น snapshot ณ วันที่ตรวจ ขั้นตอนบนเครื่องใหม่อยู่ใน [README.md](../README.md)
+
+## Scope: repo
+
+| รายการ | รุ่นที่ล็อกใน repo | License | อยู่ที่ไหน | Claude Code | Codex | OpenCode |
+|---|---|---|---|---|---|---|
+| whisper | 1.1.0, `7e76370` | Apache-2.0 | `third_party/whisper/` | ได้ | ได้ | ได้ |
+| Descript Skills | `5f12371` | MIT | `third_party/descript-skills/` | ได้ 3 skill | ได้ 3 skill | ได้ 3 skill |
+| hyperframes | v0.10.81, `c2ec3b8` | Apache-2.0 | `third_party/hyperframes/` | ได้ 10 skill | ได้ 10 skill | ได้ 10 skill |
+| superpowers | tag `v7.1.0` | MIT | `.claude/settings.json` | ได้หลังติดตั้ง | ไม่ได้จาก repo นี้ | ไม่ได้จาก repo นี้ |
+| ponytail | tag `v5.4.0` | MIT | `.claude/settings.json` | ได้หลังติดตั้ง | ไม่ได้จาก repo นี้ | ไม่ได้จาก repo นี้ |
+| uv / astral | commit `5909ea5` | MIT หรือ Apache-2.0 | `.claude/settings.json` | ได้หลังติดตั้ง | ไม่ได้จาก repo นี้ | ไม่ได้จาก repo นี้ |
+| caveman | tag `v5.1.0` | Apache-2.0 | `.claude/settings.json` | ได้หลังติดตั้ง; ไม่มี dependencies ของ pnpm | ไม่ได้จาก repo นี้ | ไม่ได้จาก repo นี้ |
+| context7 | npm 4.9.20 | MIT | `.mcp.json` | เชื่อมต่อได้ | ไม่ได้จาก repo นี้ | ไม่ได้จาก repo นี้ |
+| rea | npm 7.2.0 | MIT | `.mcp.json` | เชื่อมต่อได้ (288 tools) | ไม่ได้จาก repo นี้ | ไม่ได้จาก repo นี้ |
+
+- ผลนี้มาจาก clone ใหม่บน Windows: Claude Code 2.1.358 ใช้ config เปล่าที่ยังไม่ login จึงยืนยันได้ว่าโหลด skill, plugin และ MCP แต่ยังไม่ได้สั่งงานจริง; Codex 0.180.0 และ OpenCode 2.6.7 ยังเห็น skill ระดับผู้ใช้ของเครื่องนี้ด้วย จึงนับเฉพาะที่อยู่ใน clone
+- skill ใน repo ที่ agent ทั้งสามเห็นมี 26 ตัว: โปรเจกต์ 12, `ffmpeg-skill`, whisper, Descript 3 และ hyperframes 10 (`ramdy-creator-bootcamp` ไม่มี `SKILL.md`)
+- plugin ต้องติดตั้งเองหนึ่งครั้งต่อ clone ตาม [เอกสาร Claude Code](https://code.claude.com/docs/en/plugins/loading#enabled-in-project-settings-but-not-installed)
+- `enabledMcpjsonServers` อนุมัติ MCP 2 ตัวไว้ล่วงหน้า; มีผลหลังผู้ใช้ trust โฟลเดอร์เท่านั้น
+- เครื่องที่มีของเดิมใน user config ใช้ต่อได้: ทดสอบกับ ponytail แล้ว marketplace และ plugin ระดับผู้ใช้ไม่เปลี่ยน ส่วน skill ชื่อซ้ำใน Codex จะแสดงสองรายการ
+
+## ที่ติดตั้งใน user config ของเครื่องเดิม
+
+ตารางนี้คือสิ่งที่มีอยู่แล้วในเครื่องที่ตรวจ ไม่ใช่ขั้นตอนติดตั้ง
 
 | รายการ / upstream | วิธีติดตั้งและ scope | ติดตั้งอยู่ | upstream ล่าสุดที่ตรวจ | ความเข้ากันได้ |
 |---|---|---|---|---|
@@ -14,7 +38,7 @@
 | [rea](https://github.com/morluto/rea) | global npm package; คงค่า MCP user เดิมไว้ | `rea-agents` 7.2.0 (จาก 6.7.0) | 7.2.0 | ไม่รัน `rea setup` และไม่ติดตั้ง `frida`/dynamic engine เพราะโปรเจกต์ไม่ต้องใช้ engine นี้ |
 | [caveman](https://github.com/JuliusBrussee/caveman) | Claude plugin จาก marketplace `caveman` | 5.1.0; `95227c7` | v5.1.0 / HEAD | ติดตั้งแล้ว แต่ plugin แจ้งว่าไม่ติดตั้ง yarn/pnpm dependencies จึงอาจมีบางส่วนใช้ไม่ได้ |
 
-## ffmpeg-skill (vendored ใน repo)
+## ffmpeg-skill (ไฟล์ใน `skills/`)
 
 | upstream | วิธีติดตั้งและ scope | เวอร์ชัน | ตรวจเมื่อ | ความเข้ากันได้ |
 |---|---|---|---|---|
@@ -41,7 +65,7 @@
 - **rea 6.7.0 → 7.2.0:** ผล MCP ขนาดใหญ่ใช้ summary และ paging; error เพิ่ม `retry_class`; ข้ามสคริปต์ติดตั้ง frida เพราะโปรเจกต์นี้ไม่ใช้ frida จึงยังไม่รัน `rea setup`
 - **hyperframes:** รุ่นจาก skills.sh อาจตามหลัง main หรือไม่ตรงกับ CLI; รายการ OpenCode ที่เกี่ยวข้องทั้ง 13 รายการชี้ด้วย junction ไปยัง skill store กลาง โดยไม่ได้เปลี่ยน skill อื่น
 - **ponytail / caveman:** ตรวจ hooks และ dependency warning ก่อนใช้งาน; ทั้งคู่เปลี่ยนพฤติกรรม session แม้ไม่ได้เรียก skill โดยตรง
-- **context7:** `@latest` เปลี่ยนรุ่นได้โดยไม่แก้ config; ถ้าต้อง pin ให้บันทึกการตัดสินใจและใช้ env var สำหรับ key เท่านั้น
+- **context7:** repo ล็อก 4.9.20; ของเดิมใน user config ยังเป็น `@latest`; ใช้ env var `CONTEXT7_API_KEY` สำหรับ key เท่านั้น
 - **whisper:** skill ทั่วไปไม่แทน `filmcraft-thai-subtitles`; ห้ามข้าม Descript-first, Whisper fallback, proofread, resegment และ lint ของโปรเจกต์
 
 ## Compatibility checks

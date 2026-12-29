@@ -21,13 +21,16 @@
 | [[skills/katy404-series-workflow\|katy404-series-workflow]] | 0.3.1 | ตัดคลิป Katy404 รายวันตามมาตรฐาน Day 46 / สไตล์ Day 47–48 (`build_fc_day.py`), ปิดงานด้วย `closeout_qc.py` และสรุปงานทั้งโปรเจกต์ภาษาไทย |
 | [[skills/filmcraft-mcp-setup\|filmcraft-mcp-setup]] | 0.0.2 | ตั้งค่า FilmCraft MCP server, `FILMCRAFT_CONTROL_TOKEN`, control port และทดสอบการเชื่อมต่อ `--bridge` |
 
-## Skill third-party (1 ตัว และแนวคิดอ้างอิง 1 รายการ)
+## Skill third-party (ใน repo 10 รายการ และแนวคิดอ้างอิง 1 รายการ)
 
 `ffmpeg-skill` คัดลอกมาจาก [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) (MIT) รุ่น 5.5.2 ซึ่งเป็นโปรแกรม Rust เรียกผ่าน `npx` (ไม่มีสคริปต์ Python ใน repo แล้ว) สิ่งที่แก้และวิธีอัปเดตอยู่ใน [VENDORED.md](../skills/ffmpeg-skill/VENDORED.md) ส่วน `llm-wiki` เป็นเอกสารแนวคิดที่ใช้กับ `wiki/` ไม่ใช่โฟลเดอร์ใน `skills/`
 
 | Skill | เวอร์ชัน | ใช้ทำอะไร |
 |---|---|---|
 | [[skills/ffmpeg-skill\|ffmpeg-skill]] | 5.5.2 | คำสั่งเดียว `edit` และเครื่องมือย่อย 41 ตัว: ตัด, ต่อ, ซับ, loudness, export และตรวจไฟล์ตามแพลตฟอร์ม (`check --platform`) |
+| [whisper, Descript, hyperframes](../third_party/VENDORED.md) | ดูในลิงก์ | ไฟล์ใน `third_party/`: เอกสารอ้างอิง Whisper, คู่มือ Descript และเครื่องมือทำกราฟิก |
+| [superpowers, ponytail, astral, caveman](../.claude/settings.json) | ดูในลิงก์ | plugin ของ Claude Code |
+| [context7, rea](../.mcp.json) | ดูในลิงก์ | MCP ของ Claude Code |
 | [llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) | — | แนวคิดฐานความรู้ถาวรของ Karpathy ที่ใช้อ้างอิงกับโฟลเดอร์ `wiki/` (ไม่ใช่ skill ใน `skills/`) |
 
 > ถอดเสียงไทยเป็นซับ: ใช้ Descript MCP ก่อน ถ้าใช้ไม่ได้ให้เปลี่ยนไปใช้ `faster-whisper` 2 โมเดลในเครื่องทันที แล้วตรวจกับเสียงจริงทุกครั้ง
@@ -38,7 +41,7 @@
 2. เขียน `SKILL.md` ตามรูปแบบใน `AGENTS.md` (frontmatter name/description, When to use, Steps, Verify, Pitfalls)
 3. เพิ่มแถวพร้อมเลขเวอร์ชันใน `README.md`, `skills/README.md`, `wiki/README.md` และหน้านี้ โดยแยกตารางโปรเจกต์กับ third-party
 4. สร้างหน้า `wiki/skills/<ชื่อ>.md` เพราะลิงก์ในตารางชี้ไปที่หน้านั้น
-5. รัน `uv run --no-sync python scripts/check_versions.py`
+5. รัน `uv run --no-sync python scripts/link_skills.py` เพื่อให้ agent เจอ skill ใหม่ แล้วรัน `uv run --no-sync python scripts/check_versions.py`
 
 ## เชื่อมโยง
 
@@ -49,6 +52,6 @@
 
 ## External third-party tools
 
-Plugins and skills installed in user configuration are separate from the 12 project skills and the vendored `ffmpeg-skill` listed above. The dated machine snapshot, versions, hooks, risks, and FilmCraft compatibility are in [docs/third-party-skills.md](../docs/third-party-skills.md).
+All 10 third-party entries ship with this repo as files, Claude Code plugins, or MCP servers, and are separate from the 12 project skills. Versions, hooks, risks, and FilmCraft compatibility are in [docs/third-party-skills.md](../docs/third-party-skills.md); setup on a new machine is in [README.md](../README.md).
 
 Use Hyperframes only to prepare graphics for FilmCraft. Keep the Thai subtitle path in `filmcraft-thai-subtitles`: Descript first, faster-whisper fallback, then proofread, resegment, and lint.

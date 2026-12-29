@@ -25,36 +25,52 @@
 | [`katy404-series-workflow`](skills/katy404-series-workflow/SKILL.md) | 0.3.1 | ซีรีส์ Katy404 รายวัน: มาตรฐาน Day 46 และสไตล์ Day 47–48; แนวตั้ง 2 ชั้น (`two_pane`) และบันทึก Day 54 |
 | [`filmcraft-mcp-setup`](skills/filmcraft-mcp-setup/SKILL.md) | 0.0.2 | ตั้งค่า FilmCraft MCP server และ control port |
 
-### Skill third-party (ใน repo 1 ตัว, user config 9 ตัว และแนวคิดอ้างอิง 1 รายการ)
+### Skill third-party (ใน repo 10 รายการ และแนวคิดอ้างอิง 1 รายการ)
 
-`ffmpeg-skill` เป็น third-party skill ตัวเดียวที่ vendored อยู่ใน repo (MIT, 5.5.2; โปรแกรม Rust เรียกผ่าน `npx`); upstream และวิธีอัปเดตอยู่ใน [VENDORED.md](skills/ffmpeg-skill/VENDORED.md). อีก 9 รายการอยู่ใน user config. `llm-wiki` เป็นแนวคิดอ้างอิงสำหรับจัดโครงสร้าง `wiki/` ไม่ใช่ skill ที่ติดตั้งหรือ vendored.
+ทั้ง 10 รายการมาพร้อม repo ใน 3 แบบ: **ไฟล์** (คัดลอกไว้ใน repo), **plugin** (ประกาศใน [`.claude/settings.json`](.claude/settings.json)) และ **MCP** (ประกาศใน [`.mcp.json`](.mcp.json)). ที่มาและวิธีอัปเดตไฟล์อยู่ใน [`skills/ffmpeg-skill/VENDORED.md`](skills/ffmpeg-skill/VENDORED.md) และ [`third_party/VENDORED.md`](third_party/VENDORED.md). `llm-wiki` เป็นแนวคิดอ้างอิงสำหรับจัดโครงสร้าง `wiki/` ไม่ใช่ skill.
 
 | Skill | เวอร์ชัน | Scope | ใช้ทำอะไร |
 |---|---|---|---|
-| [`ffmpeg-skill`](skills/ffmpeg-skill/SKILL.md) | 5.5.2 | repo | แก้และตรวจวิดีโอด้วย FFmpeg: probe, ตัด, ซับ, loudness และตรวจไฟล์ก่อนส่ง |
-| [whisper](https://github.com/TerminalSkills/skills) | 1.1.0 | user config | เอกสารอ้างอิงเท่านั้น; ซับไทยยังใช้ Descript ก่อนและ faster-whisper เป็น fallback |
-| [Descript Skills](https://github.com/descriptinc/skills) | HEAD `5f12371` | user config | คู่มือ Descript; มี references และ discover 3 sub-skills: `ascii-video`, `blog-post-social-video`, `podcast-edit` |
-| [superpowers](https://github.com/obra/superpowers) | 7.1.0 / `522986d` | user config | ช่วยวางแผนและพัฒนาซอฟต์แวร์; กฎ `main`-only ใน `AGENTS.md` มีผลเหนือการสร้าง branch อัตโนมัติ |
-| [ponytail](https://github.com/DietrichGebert/ponytail) | 5.4.0 | user config | มี hooks ตรวจ tool calls และอาจ rewrite หรือ approve คำสั่ง |
-| [uv / astral](https://github.com/astral-sh/agent-plugins) | 0.1.0 | user config | เครื่องมือและ workflow สำหรับ Python, Ruff และ ty |
-| [hyperframes](https://github.com/heygen-com/hyperframes) | v0.10.81 | user config | ใช้ทำภาพและกราฟิก; มี Hyperframes 9 รายการ และ junction OpenCode รวม 13 รายการกับ 4 skill เสริม; ไม่ใช้แทน FilmCraft |
-| [context7](https://github.com/upstash/context7) | 4.9.20 | user config | MCP สำหรับค้นเอกสารเทคนิค; ตั้งเป็น `@latest` และไม่ใช้ API key |
-| [rea](https://github.com/morluto/rea) | 7.2.0 | user config | MCP สำหรับ reverse engineering; ไม่ติดตั้ง `frida` หรือ dynamic engine |
-| [caveman](https://github.com/JuliusBrussee/caveman) | 5.1.0 | user config | มี hooks 4 จุดและ inject โหมดตอบสั้น; plugin แจ้งว่าอาจไม่มี dependencies ของ yarn/pnpm |
+| [`ffmpeg-skill`](skills/ffmpeg-skill/SKILL.md) | 5.5.2 | repo (ไฟล์) | แก้และตรวจวิดีโอด้วย FFmpeg: probe, ตัด, ซับ, loudness และตรวจไฟล์ก่อนส่ง |
+| [whisper](https://github.com/TerminalSkills/skills) | 1.1.0 | repo (ไฟล์) | เอกสารอ้างอิงเท่านั้น; ซับไทยยังใช้ Descript ก่อนและ faster-whisper เป็น fallback |
+| [Descript Skills](https://github.com/descriptinc/skills) | `5f12371` | repo (ไฟล์) | คู่มือ Descript; มี references และ discover 3 sub-skills: `ascii-video`, `blog-post-social-video`, `podcast-edit` |
+| [superpowers](https://github.com/obra/superpowers) | 7.1.0 | repo (plugin) | ช่วยวางแผนและพัฒนาซอฟต์แวร์; กฎ `main`-only ใน `AGENTS.md` มีผลเหนือการสร้าง branch อัตโนมัติ |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | 5.4.0 | repo (plugin) | มี hooks ตรวจ tool calls และอาจ rewrite หรือ approve คำสั่ง |
+| [uv / astral](https://github.com/astral-sh/agent-plugins) | 0.1.0 | repo (plugin) | เครื่องมือและ workflow สำหรับ Python, Ruff และ ty |
+| [hyperframes](https://github.com/heygen-com/hyperframes) | v0.10.81 | repo (ไฟล์) | ใช้ทำภาพและกราฟิก; มี 10 skill; ไม่รวมไฟล์เสียง Pixabay; ไม่ใช้แทน FilmCraft |
+| [context7](https://github.com/upstash/context7) | 4.9.20 | repo (MCP) | MCP สำหรับค้นเอกสารเทคนิค; ใช้ได้โดยไม่มี API key |
+| [rea](https://github.com/morluto/rea) | 7.2.0 | repo (MCP) | MCP สำหรับ reverse engineering; ไม่ติดตั้ง `frida` หรือ dynamic engine |
+| [caveman](https://github.com/JuliusBrussee/caveman) | 5.1.0 | repo (plugin) | มี hooks 4 จุดและ inject โหมดตอบสั้น; plugin แจ้งว่าอาจไม่มี dependencies ของ yarn/pnpm |
 | [llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) | — | แนวคิดอ้างอิง | แนวคิดฐานความรู้ถาวรของ Karpathy ที่ใช้อ้างอิงกับ `wiki/` (ไม่ใช่ skill ใน `skills/`) |
+
+### ติดตั้งบนเครื่องใหม่
+
+ต้องมี Git, Node.js (22.23.4+, 24.22.1+ หรือ 26.12.1+) และต่อเน็ต
+
+1. clone repo แล้วเปิด agent ที่ root ของ repo; skill ที่เป็นไฟล์ทั้งหมด (โปรเจกต์ 12 ตัว, `ffmpeg-skill`, whisper, Descript, hyperframes) ใช้ได้ทันทีใน Claude Code, Codex และ OpenCode
+2. Claude Code เท่านั้น: รัน `claude` แล้วกดยอมรับ trust dialog หนึ่งครั้ง จากนั้นปิดแล้วติดตั้ง plugin 4 ตัว (Claude Code ไม่ติดตั้ง plugin จาก settings ของ repo ให้เอง):
+
+   ```powershell
+   $env:CLAUDE_CODE_SYNC_PLUGIN_INSTALL = "1"; claude -p /usage; Remove-Item Env:CLAUDE_CODE_SYNC_PLUGIN_INSTALL
+   "superpowers@superpowers-dev", "ponytail@ponytail", "astral@astral-sh", "caveman@caveman" | ForEach-Object { claude plugin install $_ --scope project }
+   ```
+
+3. MCP `context7` และ `rea` เริ่มเองหลัง trust; ครั้งแรกอาจ timeout ระหว่างดาวน์โหลด ให้เปิด session ใหม่ ถ้ามี API key ของ context7 ให้ตั้งเป็น environment variable `CONTEXT7_API_KEY`
+
+Codex และ OpenCode ไม่อ่าน `.claude/settings.json` กับ `.mcp.json` จึงไม่ได้ plugin 4 ตัวและ MCP 2 ตัวจาก repo นี้
 
 ดูรายละเอียดภาษาไทยของแต่ละ skill ได้ที่ [`wiki/index.md`](wiki/index.md)
 
-## LLM Wiki และ third-party skills ภายนอก
+## LLM Wiki และ third-party skills
 
 `wiki/` คือฐานความรู้ถาวรของ repo; เริ่มอ่านที่ [`wiki/index.md`](wiki/index.md) เพื่อดู skill ของโปรเจกต์และแนวทางทำงาน. รายการ `llm-wiki` ด้านบนเป็นแนวคิดอ้างอิงสำหรับโครงสร้าง wiki ไม่ใช่ skill ที่ติดตั้งหรือโค้ดที่ vendored ใน repo.
 
-เครื่องมือ third-party 9 รายการที่ติดตั้งใน user-level assistant configuration แยกจาก skill ที่ทีมดูแลใน repo และ `ffmpeg-skill` ที่ vendored อยู่. ดู [`docs/third-party-skills.md`](docs/third-party-skills.md) สำหรับ scope, เวอร์ชัน/commit, always-on context, breaking changes และความเข้ากันได้. รายงานเป็น snapshot ตามวันที่ตรวจ ให้ตรวจ upstream ก่อนอัปเดต.
+ดู [`docs/third-party-skills.md`](docs/third-party-skills.md) สำหรับ scope, เวอร์ชัน/commit, always-on context, breaking changes และความเข้ากันได้. รายงานเป็น snapshot ตามวันที่ตรวจ ให้ตรวจ upstream ก่อนอัปเดต.
 
 - Claude plugins ที่ทำงานตลอด session มี context ประมาณ 3,826 tokens/session สำหรับ caveman, superpowers, ponytail และ astral; ตัวเลขนี้ไม่รวม MCP tool schemas.
-- `superpowers` ใช้รุ่น 7.1.0 จาก `superpowers@superpowers-dev` (`522986d`); แม้ plugin อาจสร้าง branch อัตโนมัติเมื่อเริ่ม plan จาก `main` ให้ยึด `AGENTS.md` ซึ่งกำหนดให้ repo นี้ทำงานบน `main` เท่านั้น.
-- ใน `~/.config/opencode/skills/` มี 13 junction ไปยัง `~/.agents/skills/`: Hyperframes 9 รายการ และ `figma`, `media-use`, `remotion-to-hyperframes`, `slideshow`; ใช้ Hyperframes เตรียมภาพหรือกราฟิกเพื่อนำเข้า FilmCraft ซึ่งยังเป็นโปรแกรมตัดต่อและ export หลัก.
-- Descript Skills มี junction `~/.claude/skills/descript-skills` → `~/.claude/commands/descript-skills`, มี `references/` ครบ และ auto-discover `ascii-video`, `blog-post-social-video`, `podcast-edit`.
+- `superpowers` ใช้รุ่น 7.1.0 จาก `superpowers@superpowers-dev`; แม้ plugin อาจสร้าง branch อัตโนมัติเมื่อเริ่ม plan จาก `main` ให้ยึด `AGENTS.md` ซึ่งกำหนดให้ repo นี้ทำงานบน `main` เท่านั้น.
+- ใช้ Hyperframes เตรียมภาพหรือกราฟิกเพื่อนำเข้า FilmCraft ซึ่งยังเป็นโปรแกรมตัดต่อและ export หลัก.
+- Descript Skills มี `references/` ครบ และให้ skill `ascii-video`, `blog-post-social-video`, `podcast-edit`.
 - Whisper skill ทั่วไปเป็นเอกสารอ้างอิง; ซับไทยให้ใช้ Descript ก่อน แล้วใช้ faster-whisper เป็น fallback พร้อม proofread, resegment และ lint ตาม `filmcraft-thai-subtitles`.
 
 ## ถอดเสียงเป็นซับไทย
@@ -109,9 +125,12 @@ skills/
     scripts/       สคริปต์ Python / แม่แบบ .jsonl
     templates/     แม่แบบสรุปงาน แผนงาน
 wiki/              ฐานความรู้ภาษาไทย (index, หน้า skill, หน้าที่ทีม)
+third_party/       skill จากภายนอก: whisper, Descript, hyperframes
+.claude/ .agents/  ตัวชี้ให้ agent เจอ skill (สร้างด้วย link_skills.py) และ plugin ของ Claude Code
+.mcp.json          MCP ของ repo: context7, rea
 docs/              รายงานสถานะ third-party skills
 filmcraft_cli.py   คำสั่ง fc
-scripts/           ตรวจเลขเวอร์ชัน (check_versions.py)
+scripts/           ตรวจเลขเวอร์ชัน (check_versions.py) และสร้างตัวชี้ skill (link_skills.py)
 tests/             เทสต์ของ fc, การคัดลอก และเลขเวอร์ชัน
 Releases/          บันทึกแต่ละเวอร์ชัน
 .github/workflows/ ตรวจโค้ดอัตโนมัติทุก PR
