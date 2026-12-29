@@ -42,7 +42,7 @@ This is the target state for a finished batch: one `.fcproj`, N clips, 2×N time
 
 ## Open-item checklist (report every line that applies)
 
-1. **Stale exports.** An MP4 older than the last project save misses the later subtitle and card fixes, so re-export it. `scripts/batch_closeout_check.py` marks it `STALE`.
+1. **Stale exports.** An MP4 older than the last project save misses the later subtitle and card fixes, so re-export it. `scripts/batch_closeout_check.py` marks it `STALE`, unless `filmcraft_export_all.py` has checked since that save that the sequence is unchanged ([rules](export-jobs.md)).
 2. **Missing exports.** One aspect's export folder is empty or short of N files.
 3. **Listen-check.** Flagged cues and unconfirmed names.
 4. **Short cues.** The count of cues under 0.5 s.

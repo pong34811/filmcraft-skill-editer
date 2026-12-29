@@ -8,4 +8,4 @@ uv run --no-sync python $timer --job $job export -- python "Z:/github/filmcraft-
 Get-Content "$job/_qc/timing.jsonl" -Tail 1 | ConvertFrom-Json
 ```
 
-Verify stage, UTC start, elapsed seconds and exit code against actual outputs. Exclude failed, skipped and dry runs. See [baseline commands](timing.md).
+Verify stage, UTC start, elapsed seconds and exit code against actual outputs. Exclude failed, skipped and dry runs. Pass `--force` to filmcraft_export_all.py when timing an export, or unchanged sequences are skipped. See [baseline commands](timing.md).

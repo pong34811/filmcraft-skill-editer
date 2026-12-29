@@ -2,7 +2,8 @@
 
 Read-only. Reports, per aspect:
   - exports: MP4 count vs expected, aspect suffix (_16x9 / _9x16) when the files
-    share one folder, stale MP4s (older than the project save), zero-byte files,
+    share one folder, stale MP4s (older than the project save,
+    unless filmcraft_export_all.py verified them against it), zero-byte files,
     unreadable/zero duration (ffprobe), and the matching sidecar SRT in subtitle/;
     an SRT left in export/ is an open item
   - subtitle/: cue count, cues shorter than --min-dur, cues starting with "ๆ"
@@ -29,6 +30,8 @@ import shutil
 import subprocess
 import sys
 from datetime import datetime
+
+import export_state
 
 TS = re.compile(r"(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)")
 ASPECT = re.compile(r"(?<![0-9A-Za-z])(16x9|9x16)(?![0-9A-Za-z])", re.I)
@@ -167,7 +170,7 @@ def check_names(folder, expected, mp4s, srt_dir=None, label="export", mp4_expect
     return open_items
 
 
-def check_exports(label, folder, expected, proj_mtime, force_aspect=None):
+def check_exports(label, folder, expected, proj_mtime, force_aspect=None, project=None):
     """Check one flat folder (or a legacy single folder); returns open-item count."""
     open_items = 0
     if not folder:
@@ -184,7 +187,8 @@ def check_exports(label, folder, expected, proj_mtime, force_aspect=None):
         size = os.path.getsize(p)
         aspect = force_aspect or aspect_of(f) or "?"
         counts[aspect] += 1
-        stale = mt < proj_mtime
+        # filmcraft_export_all.py may have checked that a later save left this sequence unchanged.
+        stale = mt < proj_mtime and not (project and export_state.verified_for_save(project, p))
         if aspect == "?":
             open_items += 1
             tag = "NO SUFFIX"
@@ -288,17 +292,17 @@ def main():
             f"seq {sid} {name!r} ({aspect})" for sid, name, aspect in legacy))
     if a.exports:
         mp4s = sorted(f for f in os.listdir(a.exports) if f.lower().endswith(".mp4")) if os.path.isdir(a.exports) else []
-        n += check_exports("export", a.exports, a.clips, pm)
+        n += check_exports("export", a.exports, a.clips, pm, project=a.project)
         n += check_pairs(a.exports, srt_dir, mp4s)
         n += check_names(a.exports, expected, mp4s, srt_dir, "export")
     else:
         if a.exports16:
             mp4s16 = sorted(f for f in os.listdir(a.exports16) if f.lower().endswith(".mp4")) if os.path.isdir(a.exports16) else []
-            n += check_exports("16x9", a.exports16, a.clips, pm, "16x9")
+            n += check_exports("16x9", a.exports16, a.clips, pm, "16x9", a.project)
             n += check_names(a.exports16, expected, mp4s16, srt_dir, "16x9", {"16x9": expected["16x9"]} if expected else {})
         if a.exports9:
             mp4s9 = sorted(f for f in os.listdir(a.exports9) if f.lower().endswith(".mp4")) if os.path.isdir(a.exports9) else []
-            n += check_exports("9x16", a.exports9, a.clips, pm, "9x16")
+            n += check_exports("9x16", a.exports9, a.clips, pm, "9x16", a.project)
             n += check_names(a.exports9, expected, mp4s9, srt_dir, "9x16", {"9x16": expected["9x16"]} if expected else {})
     if srt_dir and not os.path.isdir(srt_dir):
         print(f"[SRT] MISSING folder: {srt_dir}")
