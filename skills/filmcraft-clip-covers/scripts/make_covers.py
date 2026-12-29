@@ -8,16 +8,31 @@ absolute or relative to the job file. Needs Pillow with RAQM and ffmpeg on PATH.
 """
 import argparse
 import json
+import math
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, features
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageEnhance, ImageFilter, ImageFont, features
 
 SIZES = {"16x9": (1920, 1080), "9x16": (1080, 1920)}
 BLACK = (0, 0, 0)
 REDACT_FILL = (32, 22, 16)
+
+# "label" style defaults; a job changes any of them in "style_options" (see SKILL.md)
+LABEL = {
+    "text_color": "#120C18", "label_color": "#FFD600", "shadow_color": "#E91C2D", "outline_color": "#FFFFFF",
+    "angle": 3.5, "skew": 25, "shadow_offset": [22, 20], "outline": 15,
+    "brightness": 1.1, "contrast": 1.05, "saturation": 1.4, "sharpen": 80, "bottom_shade": 0.55,
+}
+# per ratio: label_x is the left edge in 16:9 and the centre in 9:16; label_bottom includes the shadow
+LABEL_LAYOUT = {
+    "16x9": {"max_font": 260, "text_width": 797, "label_x": 30, "label_bottom": 1048,
+             "character_height": 1600, "character_top": 30, "character_x": 1455},
+    "9x16": {"max_font": 235, "text_width": 856, "label_x": 540, "label_bottom": 890,
+             "character_height": 1675, "character_top": 825, "character_x": 540},
+}
 
 
 class JobError(Exception):
@@ -42,8 +57,8 @@ def grab_frame(video, seconds, folder):
         return im.convert("RGB")
 
 
-def background(frame, ratio, layout):
-    """Redact in source pixels, crop to the cover's ratio, darken (never blur the picture)."""
+def crop_frame(frame, ratio, layout):
+    """Redact in source pixels, then crop and scale to the cover's size."""
     frame = frame.copy()
     for x, y, w, h in layout.get("redact", []):
         box = (max(x, 0), max(y, 0), min(x + w, frame.width), min(y + h, frame.height))
@@ -55,7 +70,13 @@ def background(frame, ratio, layout):
     h = round(w * H / W)
     if x < 0 or y < 0 or x + w > frame.width or y + h > frame.height:
         raise JobError(f"{ratio} crop {[x, y, w]} (height {h}) leaves the {frame.width}x{frame.height} frame")
-    bg = frame.crop((x, y, x + w, y + h)).resize((W, H), Image.LANCZOS)
+    return frame.crop((x, y, x + w, y + h)).resize((W, H), Image.LANCZOS)
+
+
+def background(frame, ratio, layout):
+    """Darken the cropped frame (never blur the picture)."""
+    bg = crop_frame(frame, ratio, layout)
+    W, H = bg.size
     bg = ImageEnhance.Brightness(bg).enhance(layout.get("brightness", 0.58))
     # extra shade on the text side only: from the left (16:9) or from the top (9:16)
     wide = W > H
@@ -116,11 +137,137 @@ def character(path, height):
     return im.resize((round(im.width * height / im.height), height), Image.LANCZOS)
 
 
-def compose(ratio, clip, frame, font_path, colors, resolve):
+def label_options(ratio, layout, style_options):
+    """Defaults, then the job's style_options (shared, then its ratio block), then the clip's layout."""
+    for name, value in style_options.items():
+        if name not in LABEL and name not in SIZES:
+            raise JobError(f"unknown style_options key: {name}")
+        if name in SIZES:
+            unknown = set(value) - set(LABEL) - set(LABEL_LAYOUT[name])
+            if unknown:
+                raise JobError(f"unknown style_options key in {name}: {', '.join(sorted(unknown))}")
+    known = {**LABEL, **LABEL_LAYOUT[ratio]}
+    shared = {k: v for k, v in style_options.items() if k in LABEL}
+    return {**known, **shared, **style_options.get(ratio, {}), **{k: v for k, v in layout.items() if k in known}}
+
+
+def plain_text(text, font_path, size):
+    """Mask of unstroked text, cropped to its ink."""
+    font = ImageFont.truetype(font_path, size, layout_engine=ImageFont.Layout.RAQM)
+    box = font.getbbox(text)
+    im = Image.new("L", (box[2] - box[0] + 8, box[3] - box[1] + 8))
+    ImageDraw.Draw(im).text((4 - box[0], 4 - box[1]), text, font=font, fill=255)
+    return im.crop(im.getbbox())
+
+
+def draw_plate(block, box, skew, color):
+    """Smooth-edged parallelogram: the top edge sits `skew` px further right than the bottom edge."""
+    x0, y0, x1, y1 = box
+    margin, scale = abs(skew) // 2 + 2, 4
+    w, h = x1 - x0, y1 - y0
+    mask = Image.new("L", ((w + 2 * margin) * scale, h * scale))
+    points = [(skew / 2, 0), (w + skew / 2, 0), (w - skew / 2, h), (-skew / 2, h)]
+    ImageDraw.Draw(mask).polygon([((x + margin) * scale, y * scale) for x, y in points], fill=255)
+    mask = mask.resize((w + 2 * margin, h), Image.LANCZOS)
+    plate = Image.new("RGBA", block.size)
+    plate.paste(ImageColor.getrgb(color), (x0 - margin, y0), mask)
+    block.alpha_composite(plate)
+
+
+def label_block(lines, font_path, opt):
+    """One skewed plate per line, stacked and tilted as a block over a hard offset shadow."""
+    pad_x, pad_y, overlap = 36, 32, 6
+    masks = []
+    for text in lines:
+        size = opt["max_font"]
+        mask = plain_text(text, font_path, size)
+        while mask.width > opt["text_width"]:
+            size = min(size - 1, int(size * opt["text_width"] / mask.width))
+            mask = plain_text(text, font_path, size)
+        masks.append(mask)
+    dx, dy = opt["shadow_offset"]
+    width = max(m.width for m in masks) + 2 * pad_x
+    height = sum(m.height + 2 * pad_y - overlap for m in masks) + overlap
+    side = abs(opt["skew"]) // 2 + 2
+    left, top = side + max(0, -dx), max(0, -dy)
+    block = Image.new("RGBA", (width + 2 * side + abs(dx), height + abs(dy)))
+    plates, y = [], top
+    for m in masks:
+        x = left + (width - m.width) // 2 - pad_x
+        plates.append((x, y, x + m.width + 2 * pad_x, y + m.height + 2 * pad_y))
+        y += m.height + 2 * pad_y - overlap
+    # every shadow goes under every plate, so no shadow falls on a neighbouring line
+    for x0, y0, x1, y1 in plates:
+        draw_plate(block, (x0 + dx, y0 + dy, x1 + dx, y1 + dy), opt["skew"], opt["shadow_color"])
+    for plate in plates:
+        draw_plate(block, plate, opt["skew"], opt["label_color"])
+    for m, (x0, y0, _, _) in zip(masks, plates):
+        block.paste(ImageColor.getrgb(opt["text_color"]), (x0 + pad_x, y0 + pad_y), m)
+    block = block.rotate(opt["angle"], expand=True, resample=Image.BICUBIC)
+    return block.crop(block.getbbox())
+
+
+def outlined(full, width, color):
+    """Round solid outline around a full-canvas layer."""
+    alpha = solid(full)
+    ring = alpha
+    # rings 2 px apart, points 2 px apart: thin hair tips must not leave gaps in the outline
+    for radius in range(width, 0, -2):
+        steps = math.ceil(math.pi * radius)
+        for step in range(steps):
+            angle = math.tau * step / steps
+            moved = Image.new("L", full.size)
+            moved.paste(alpha, (round(radius * math.cos(angle)), round(radius * math.sin(angle))))
+            ring = ImageChops.lighter(ring, moved)
+    out = Image.new("RGBA", full.size)
+    out.paste(ImageColor.getrgb(color), (0, 0), ring.filter(ImageFilter.GaussianBlur(1)))
+    out.alpha_composite(full)
+    return out
+
+
+def compose_label(ratio, clip, frame, font_path, style_options, resolve):
+    layout = clip[ratio]
+    opt = label_options(ratio, layout, style_options)
+    if clip.get("card"):
+        raise JobError(f'{ratio}: the "label" style has no room for a card; remove "card" or use "classic"')
+    W, H = SIZES[ratio]
+    bg = crop_frame(frame, ratio, layout)
+    for effect, name in ((ImageEnhance.Brightness, "brightness"), (ImageEnhance.Contrast, "contrast"),
+                         (ImageEnhance.Color, "saturation")):
+        bg = effect(bg).enhance(opt[name])
+    bg = bg.filter(ImageFilter.UnsharpMask(radius=2, percent=opt["sharpen"], threshold=0))
+    start = 0.72 * H
+    ramp = Image.new("L", (1, H))
+    ramp.putdata([round(255 * opt["bottom_shade"] * max(0, i - start) / (H - start)) for i in range(H)])
+    bg.paste(BLACK, (0, 0), ramp.resize((W, H)))
+    canvas = bg.convert("RGBA")
+
+    who_im = character(resolve(clip["character"]), opt["character_height"])
+    top = max(opt["character_top"], H - who_im.height)  # never floating above the bottom edge
+    who = layer((W, H), who_im, opt["character_x"] - who_im.width // 2, top)
+    canvas.alpha_composite(shadowed(outlined(who, opt["outline"], opt["outline_color"])))
+
+    lines = clip["hook"] + ([clip["sub"]] if clip.get("sub") else [])
+    block = label_block(lines, font_path, opt)
+    x = opt["label_x"] - (0 if W > H else block.width // 2)
+    y = opt["label_bottom"] - block.height
+    if x < 0 or y < 0 or x + block.width > W or y + block.height > H:
+        raise JobError(f"{ratio}: the label ({block.width}x{block.height}) leaves the cover; "
+                       "use fewer lines, or a smaller max_font or text_width")
+    canvas.alpha_composite(block, (x, y))
+    return canvas.convert("RGB")
+
+
+def compose(ratio, clip, frame, font_path, colors, resolve, style_options):
     layout = clip[ratio]
     if layout.get("privacy_checked") is not True:
         raise JobError(f"{ratio}: look at the frame for viewer names, QR codes and personal data, "
                        'crop or redact them, then set "privacy_checked": true')
+    style = clip.get("style", "classic")
+    if style == "label":
+        return compose_label(ratio, clip, frame, font_path, style_options, resolve)
+    if style != "classic":
+        raise JobError(f'unknown style: {style} (use "classic" or "label")')
     W, H = SIZES[ratio]
     wide = W > H
     canvas = background(frame, ratio, layout)
@@ -193,11 +340,11 @@ def main():
             # render everything first so one bad entry leaves no half-finished batch
             done = []
             for i, item in enumerate(job["clips"]):
-                clip = {**({"character": job["character"]} if "character" in job else {}), **item}
+                clip = {**{k: job[k] for k in ("character", "style") if k in job}, **item}
                 frame = grab_frame(resolve(clip["background"]["video"]), clip["background"]["time"], tmp)
                 for ratio in SIZES:
                     target = resolve(clip[ratio]["clip"])
-                    image = compose(ratio, clip, frame, font_path, colors, resolve)
+                    image = compose(ratio, clip, frame, font_path, colors, resolve, job.get("style_options", {}))
                     pending = Path(tmp) / f"{i}_{ratio}.jpg"
                     image.save(pending, quality=92, subsampling=0)
                     done.append((pending, args.out_dir or target.parent, target.stem))
