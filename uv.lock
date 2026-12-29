@@ -220,7 +220,7 @@ wheels = [
 
 [[package]]
 name = "filmcraft-skill-editer"
-version = "0.11.0"
+version = "0.11.1"
 source = { virtual = "." }
 
 [package.dev-dependencies]
