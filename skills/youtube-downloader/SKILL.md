@@ -1,7 +1,7 @@
 ---
 name: youtube-downloader
 description: Use when downloading YouTube videos/playlists as footage.
-version: 0.0.2
+version: 0.0.3
 author: claude
 metadata:
   hermes:
@@ -42,7 +42,7 @@ Skill dir: `C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\youtube-dow
      --newline --progress-delta 60 -N 4 "<URL>" > "$ST/dl.log" 2>&1
    ```
    Poll with `grep -c Merging "$ST/dl.log"; grep ERROR "$ST/dl.log"; tail -1 "$ST/dl.log"`. To resume, rerun the same command with the same `$ST` (archive skips finished videos).
-5. Copy and verify in one step (hashes staging first, copies only missing files, never overwrites a different file):
+5. Copy and verify in one step (computes BLAKE3 while copying to `.part`, falls back to SHA-256 if `blake3` is missing, preserves mtime, never overwrites a different file, then reads back the destination to verify):
    ```bash
    uv run --no-sync python "SK/scripts/stage_copy_verify.py" "$ST" "<DEST>" --ids <id1>,<id2>,... --manifest "$ST/../<job>_manifest.json"
    ```
@@ -50,7 +50,7 @@ Skill dir: `C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\youtube-dow
 
 ## Verify
 
-- `stage_copy_verify.py` exit 0 / `ALL OK`: one MP4 per ID, size + SHA-256 equal to staging, video + audio streams.
+- `stage_copy_verify.py` exit 0 / `ALL OK`: one MP4 per ID, size + hash (`hash_algo` = `blake3`, or `sha256` fallback) read back from destination equal to staging, video + audio streams.
 - Each ffprobe duration matches the playlist `%(duration)s` from step 2 (±2 s).
 - Re-list `<DEST>` once more right before reporting; files on Drive have vanished before.
 

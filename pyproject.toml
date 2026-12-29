@@ -1,9 +1,9 @@
 [project]
 name = "filmcraft-skill-editer"
-version = "0.14.0"
+version = "0.15.0"
 description = "FilmCraft video editing skills and Python helper scripts for Thai VTuber and gaming channels."
 requires-python = ">=3.12,<3.14"
-dependencies = []
+dependencies = ["blake3>=1.0"]
 
 [project.scripts]
 fc = "filmcraft_cli:main"
