@@ -1,7 +1,7 @@
 ---
 name: filmcraft-clip-covers
 description: Use when making 16:9 and 9:16 covers for exported clips.
-version: 0.1.0
+version: 0.1.1
 ---
 
 # FilmCraft Clip Covers
@@ -17,7 +17,7 @@ One cover per clip per aspect ratio: **1920×1080** and **1080×1920** JPG, buil
 
 `<skill>` is this skill's folder and `<job>` the folder holding the clips; use absolute paths. Python needs Pillow with RAQM (`uv run --with pillow python ...`, or a Python that already has it), plus `ffmpeg`/`ffprobe` on PATH.
 
-1. **Collect inputs.** For each clip: the exported 16:9 and 9:16 files, its transcript or subtitles, the character reference images (transparent PNG), and a bold font that covers the language (Thai default: Mitr Bold). If the clip folder, clip files or reference images cannot be opened, ask. Do not guess content or substitute another character.
+1. **Collect inputs.** For each clip: the exported 16:9 and 9:16 files, its transcript or subtitles, the character reference images (transparent PNG), and a bold font that covers the language (Thai default: Mitr Bold — check both `C:\Windows\Fonts\Mitr-Bold.ttf` and the per-user install `%LOCALAPPDATA%\Microsoft\Windows\Fonts\Mitr-Bold.ttf` (i.e. `C:\Users\<user>\AppData\Local\Microsoft\Windows\Fonts\Mitr-Bold.ttf` on this machine), since Mitr may be installed for the current user only). If the clip folder, clip files or reference images cannot be opened, ask. Do not guess content or substitute another character.
 2. **Write the words from the clip.** One short hook (1–2 lines) and one secondary line, taken from what is said or shown. No claims, numbers or names the clip does not support; keep plans as plans ("will play", not "played"). Check Thai spelling, vowels and tone marks.
 3. **Pick the character pose** whose expression and outfit match the clip. Use the reference images as they are.
 4. **Pick a background frame** from the clip itself (no stock photos unless the user asks):

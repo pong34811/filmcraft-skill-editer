@@ -37,7 +37,7 @@ wiki/
 | [`filmcraft-overlay-cards`](../skills/filmcraft-overlay-cards/SKILL.md) | 0.0.2 | วางการ์ดภาพประกอบให้ตรงคำพูด |
 | [`filmcraft-render-video`](../skills/filmcraft-render-video/SKILL.md) | 0.0.6 | export MP4 และตรวจไฟล์ก่อนส่งมอบ |
 | [`filmcraft-project-export`](../skills/filmcraft-project-export/SKILL.md) | 0.8.1 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน |
-| [`filmcraft-clip-covers`](../skills/filmcraft-clip-covers/SKILL.md) | 0.1.0 | ปกคลิป 16:9 และ 9:16 จากเฟรมจริงของคลิป |
+| [`filmcraft-clip-covers`](../skills/filmcraft-clip-covers/SKILL.md) | 0.1.1 | ปกคลิป 16:9 และ 9:16 จากเฟรมจริงของคลิป |
 | [`katy404-series-workflow`](../skills/katy404-series-workflow/SKILL.md) | 0.3.2 | ซีรีส์ Katy404 รายวัน ตั้งแต่ตัดจนปิดงาน |
 | [`filmcraft-mcp-setup`](../skills/filmcraft-mcp-setup/SKILL.md) | 0.0.2 | ตั้งค่า FilmCraft MCP server และ control port |
 

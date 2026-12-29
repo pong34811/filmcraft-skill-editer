@@ -21,7 +21,7 @@
 | [`filmcraft-overlay-cards`](skills/filmcraft-overlay-cards/SKILL.md) | 0.0.2 | การ์ดภาพประกอบตรงคำพูด ทั้ง 16:9 และ 9:16 |
 | [`filmcraft-render-video`](skills/filmcraft-render-video/SKILL.md) | 0.0.6 | export MP4 และตรวจไฟล์ก่อนส่งมอบ |
 | [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.8.1 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน; export ซ้ำเฉพาะตัวที่เปลี่ยน และทำพร้อมกันได้ด้วย `--jobs` |
-| [`filmcraft-clip-covers`](skills/filmcraft-clip-covers/SKILL.md) | 0.1.0 | ปกคลิป 16:9 + 9:16 ต่อคลิป: ตัวละครจากภาพอ้างอิง ข้อความจากเนื้อหาจริง พื้นหลังจากเฟรมของคลิป ตัดชื่อแชต/QR/ข้อมูลส่วนตัว เก็บข้างไฟล์คลิป; เลือกสไตล์ `classic` หรือ `label` |
+| [`filmcraft-clip-covers`](skills/filmcraft-clip-covers/SKILL.md) | 0.1.1 | ปกคลิป 16:9 + 9:16 ต่อคลิป: ตัวละครจากภาพอ้างอิง ข้อความจากเนื้อหาจริง พื้นหลังจากเฟรมของคลิป ตัดชื่อแชต/QR/ข้อมูลส่วนตัว เก็บข้างไฟล์คลิป; เลือกสไตล์ `classic` หรือ `label` |
 | [`katy404-series-workflow`](skills/katy404-series-workflow/SKILL.md) | 0.3.2 | ซีรีส์ Katy404 รายวัน: มาตรฐาน Day 46 และสไตล์ Day 47–48; แนวตั้ง 2 ชั้น (`two_pane`) และบันทึก Day 54 |
 | [`filmcraft-mcp-setup`](skills/filmcraft-mcp-setup/SKILL.md) | 0.0.2 | ตั้งค่า FilmCraft MCP server และ control port |
 

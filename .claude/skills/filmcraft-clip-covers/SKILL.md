@@ -1,7 +1,7 @@
 ---
 name: filmcraft-clip-covers
 description: Use when making 16:9 and 9:16 covers for exported clips.
-version: 0.1.0
+version: 0.1.1
 ---
 
 <!-- Written by scripts/link_skills.py -->

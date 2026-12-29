@@ -17,7 +17,7 @@
 | [[skills/filmcraft-overlay-cards\|filmcraft-overlay-cards]] | 0.0.2 | วางการ์ดภาพประกอบสีกรมท่าขอบ cyan/violet กลางจอ (~29%, dissolve 8 เฟรม) ตรงคำพูดทั้ง 16:9 และ 9:16 |
 | [[skills/filmcraft-render-video\|filmcraft-render-video]] | 0.0.6 | Export MP4 จาก sequence ที่มีอยู่ พร้อมฝังซับ ทำ SRT sidecar และตรวจเสียง/เฟรม |
 | [[skills/filmcraft-project-export\|filmcraft-project-export]] | 0.8.1 | งานชุดหลายคลิปในโปรเจกต์เดียว (16:9 + 9:16 ต่อคลิป): สร้าง ใส่ซับ ตั้งเวลาการ์ด export และปิดงานด้วย `batch_closeout_check.py` + สรุปภาษาไทย · `filmcraft_export_all.py` ข้ามตัวที่ไม่เปลี่ยนและทำพร้อมกันได้ด้วย `--jobs` |
-| [[skills/filmcraft-clip-covers\|filmcraft-clip-covers]] | 0.1.0 | ทำปกคลิป 16:9 และ 9:16 จากเฟรมจริงของคลิปและภาพตัวละครอ้างอิง (`make_covers.py`, `frame_sheet.py`) พร้อมตรวจข้อมูลส่วนตัวและเครดิต · สไตล์ `classic` หรือ `label` |
+| [[skills/filmcraft-clip-covers\|filmcraft-clip-covers]] | 0.1.1 | ทำปกคลิป 16:9 และ 9:16 จากเฟรมจริงของคลิปและภาพตัวละครอ้างอิง (`make_covers.py`, `frame_sheet.py`) พร้อมตรวจข้อมูลส่วนตัวและเครดิต · สไตล์ `classic` หรือ `label` |
 | [[skills/katy404-series-workflow\|katy404-series-workflow]] | 0.3.2 | ตัดคลิป Katy404 รายวันตามมาตรฐาน Day 46 / สไตล์ Day 47–48 (`build_fc_day.py`), ปิดงานด้วย `closeout_qc.py` และสรุปงานทั้งโปรเจกต์ภาษาไทย |
 | [[skills/filmcraft-mcp-setup\|filmcraft-mcp-setup]] | 0.0.2 | ตั้งค่า FilmCraft MCP server, `FILMCRAFT_CONTROL_TOKEN`, control port และทดสอบการเชื่อมต่อ `--bridge` |
 
