@@ -49,8 +49,8 @@ wiki/
 |---|---|---|
 | [`ffmpeg-skill`](../skills/ffmpeg-skill/SKILL.md) | 5.5.2 | แก้และตรวจวิดีโอด้วย FFmpeg ในเครื่อง |
 | [whisper, Descript, hyperframes](../third_party/VENDORED.md) | ดูในลิงก์ | ไฟล์ใน `third_party/`: เอกสารอ้างอิง Whisper, คู่มือ Descript และเครื่องมือทำกราฟิก |
-| [superpowers, ponytail, astral, caveman](../.claude/settings.json) | ดูในลิงก์ | plugin; ล็อกรุ่นเดียวกันสำหรับ Claude Code, Codex และ OpenCode |
-| [context7, rea](../.mcp.json) | ดูในลิงก์ | MCP; ล็อกรุ่นเดียวกันทั้งสามโปรแกรม |
+| [superpowers, ponytail, astral, caveman](../.claude/settings.json) | ดูในลิงก์ | plugin / repo config; ล็อกรุ่นเดียวกันสำหรับ Claude Code, Codex, OpenCode และ Antigravity CLI (`superpowers`/`ponytail` ของ Antigravity ติดตั้งใน `~/.gemini/config/`) |
+| [context7, rea](../.mcp.json) | ดูในลิงก์ | MCP; ล็อกรุ่นเดียวกันทั้งสี่โปรแกรม |
 | [llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) | — | แนวคิดฐานความรู้ถาวรของ Karpathy ที่ใช้อ้างอิงกับโฟลเดอร์ `wiki/` (ไม่ใช่ skill ใน `skills/`) |
 
 ### External third-party tools

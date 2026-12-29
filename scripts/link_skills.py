@@ -1,13 +1,14 @@
-"""Write the pointer files that let Claude Code, Codex and OpenCode find every skill in this repo.
+"""Write the pointer files that let Claude Code, Codex, OpenCode and Antigravity CLI find every skill in this repo.
 
 Claude Code looks in .claude/skills, Codex in .agents/skills, OpenCode in both and in
-.opencode/skills. The real skills stay in skills/ and third_party/. Pointers are plain files because
-Git on Windows may not create symlinks.
+.opencode/skills, Antigravity CLI in .agents/skills and .agents/skills.json. The real skills stay
+in skills/ and third_party/. Pointers are plain files because Git on Windows may not create symlinks.
 
     uv run --no-sync python scripts/link_skills.py           write them
     uv run --no-sync python scripts/link_skills.py --check   fail when one is missing or out of date
 """
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -15,9 +16,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 AGENT_DIRS = (".claude/skills", ".agents/skills")
 # Claude Code and Codex get these as plugins, so a pointer in AGENT_DIRS would list them twice.
+# Antigravity CLI reads .agents/skills.json (Codex does not).
 OPENCODE_DIR = ".opencode/skills"
 OPENCODE_ONLY = ("third_party/astral/", "third_party/caveman/")
+ANTIGRAVITY_MANIFEST = ".agents/skills.json"
 MARK = "<!-- Written by scripts/link_skills.py -->"
+
+
+def manifest_text(root):
+    """Return the Antigravity CLI .agents/skills.json content for third_party plugin skills."""
+    entries = []
+    for prefix in OPENCODE_ONLY:
+        skills_dir = root / prefix / "skills"
+        if skills_dir.is_dir():
+            entries.append({"path": skills_dir.relative_to(root).as_posix()})
+    return json.dumps({"entries": entries}, indent=2) + "\n"
 
 
 def pointers(root):
@@ -41,6 +54,9 @@ def pointers(root):
             if path in found:
                 raise ValueError(f"two skills are named {name}")
             found[path] = text
+    manifest = manifest_text(root)
+    if '"path"' in manifest:
+        found[root / ANTIGRAVITY_MANIFEST] = manifest
     return found
 
 

@@ -27,7 +27,7 @@
 
 ### Skill third-party (ใน repo 10 รายการ และแนวคิดอ้างอิง 1 รายการ)
 
-ทั้ง 10 รายการมาพร้อม repo ใน 3 แบบ: **ไฟล์** (คัดลอกไว้ใน repo), **plugin** และ **MCP**. Claude Code อ่านจาก [`.claude/settings.json`](.claude/settings.json) กับ [`.mcp.json`](.mcp.json), Codex จาก [`.codex/config.toml`](.codex/config.toml) และ OpenCode จาก [`opencode.json`](opencode.json) โดยล็อกรุ่นเดียวกัน. ที่มาและวิธีอัปเดตไฟล์อยู่ใน [`skills/ffmpeg-skill/VENDORED.md`](skills/ffmpeg-skill/VENDORED.md) และ [`third_party/VENDORED.md`](third_party/VENDORED.md). `llm-wiki` เป็นแนวคิดอ้างอิงสำหรับจัดโครงสร้าง `wiki/` ไม่ใช่ skill.
+ทั้ง 10 รายการมาพร้อม repo ใน 3 แบบ: **ไฟล์** (คัดลอกไว้ใน repo), **plugin** และ **MCP**. Claude Code อ่านจาก [`.claude/settings.json`](.claude/settings.json) กับ [`.mcp.json`](.mcp.json), Codex จาก [`.codex/config.toml`](.codex/config.toml), OpenCode จาก [`opencode.json`](opencode.json) และ Antigravity CLI จาก [`.agents/skills.json`](.agents/skills.json) กับ [`.agents/plugins/filmcraft-mcp/mcp_config.json`](.agents/plugins/filmcraft-mcp/mcp_config.json) โดยล็อกรุ่นเดียวกัน. ที่มาและวิธีอัปเดตไฟล์อยู่ใน [`skills/ffmpeg-skill/VENDORED.md`](skills/ffmpeg-skill/VENDORED.md) และ [`third_party/VENDORED.md`](third_party/VENDORED.md). `llm-wiki` เป็นแนวคิดอ้างอิงสำหรับจัดโครงสร้าง `wiki/` ไม่ใช่ skill.
 
 | Skill | เวอร์ชัน | Scope | ใช้ทำอะไร |
 |---|---|---|---|
@@ -63,9 +63,10 @@
    ```
 
 4. **OpenCode:** รัน `opencode` ได้เลย ครั้งแรกจะดาวน์โหลด superpowers กับ ponytail เอง ส่วน astral กับ caveman เป็นไฟล์ใน repo
-5. MCP `context7` และ `rea` เริ่มเองทั้งสามโปรแกรม (Claude Code และ Codex เริ่มหลัง trust); ครั้งแรกอาจ timeout ระหว่างดาวน์โหลด ให้เปิด session ใหม่ ถ้ามี API key ของ context7 ให้ตั้งเป็น environment variable `CONTEXT7_API_KEY`
+5. **Antigravity CLI:** skill ที่เป็นไฟล์ (`whisper`, `Descript`, `hyperframes`, `ffmpeg-skill`), `astral` กับ `caveman` (ผ่าน `.agents/skills.json`) และ MCP `context7` กับ `rea` (ผ่าน `.agents/plugins/filmcraft-mcp/mcp_config.json`) โหลดจาก repo ได้เลย ส่วน `superpowers` (v7.1.0) กับ `ponytail` (v5.4.0) ไม่มี plugin marketplace ใน repo จึงต้องติดตั้งไว้ใน `~/.gemini/config/plugins/` หรือ `~/.gemini/config/skills/` ของเครื่อง
+6. MCP `context7` และ `rea` เริ่มเองทั้งสี่โปรแกรม (Claude Code และ Codex เริ่มหลัง trust); ครั้งแรกอาจ timeout ระหว่างดาวน์โหลด ให้เปิด session ใหม่ ถ้ามี API key ของ context7 ให้ตั้งเป็น environment variable `CONTEXT7_API_KEY`
 
-Codex และ OpenCode ได้ครบทั้ง 10 รายการ แต่ hooks บางส่วนมีเฉพาะใน Claude Code ดู [สิ่งที่ต่างกันในแต่ละโปรแกรม](docs/third-party-skills.md#สิ่งที่ต่างจาก-claude-code)
+Codex, OpenCode และ Antigravity CLI ได้ครบทั้ง 10 รายการ แต่ hooks บางส่วนมีเฉพาะใน Claude Code ดู [สิ่งที่ต่างกันในแต่ละโปรแกรม](docs/third-party-skills.md#สิ่งที่ต่างจาก-claude-code)
 
 ดูรายละเอียดภาษาไทยของแต่ละ skill ได้ที่ [`wiki/index.md`](wiki/index.md)
 
@@ -136,7 +137,8 @@ wiki/              ฐานความรู้ภาษาไทย (index, �
 third_party/       skill จากภายนอก: whisper, Descript, hyperframes, astral, caveman
 .claude/ .agents/ .opencode/  ตัวชี้ให้ agent เจอ skill (สร้างด้วย link_skills.py)
 .claude/settings.json .mcp.json  plugin และ MCP ของ Claude Code
-.codex/config.toml .agents/plugins/  plugin และ MCP ของ Codex
+.codex/config.toml .agents/plugins/  plugin และ MCP ของ Codex และ Antigravity CLI (.agents/plugins/filmcraft-mcp/)
+.agents/skills.json  manifest ให้ Antigravity CLI โหลด astral/caveman โดยไม่ซ้ำกับ Codex
 opencode.json      plugin และ MCP ของ OpenCode
 docs/              รายงานสถานะ third-party skills
 filmcraft_cli.py   คำสั่ง fc

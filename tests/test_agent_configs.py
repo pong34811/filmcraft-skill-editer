@@ -1,4 +1,4 @@
-"""Claude Code, Codex and OpenCode must load the same version of every plugin and MCP server."""
+"""Claude Code, Codex, OpenCode and Antigravity CLI must load the same version of every plugin and MCP server."""
 
 import json
 import tomllib
@@ -14,6 +14,8 @@ def load(path):
 claude = load(".claude/settings.json")
 codex = tomllib.loads((ROOT / ".codex/config.toml").read_text(encoding="utf-8"))
 opencode = load("opencode.json")
+antigravity_skills = load(".agents/skills.json")
+antigravity_mcp = load(".agents/plugins/filmcraft-mcp/mcp_config.json")
 
 
 def test_plugin_versions_match():
@@ -29,6 +31,10 @@ def test_plugin_versions_match():
         f"superpowers@git+https://github.com/obra/superpowers.git#{refs['superpowers']}",
         f"@dietrichgebert/ponytail@{refs['ponytail'].removeprefix('v')}",
     ]
+    assert antigravity_skills["entries"] == [
+        {"path": "third_party/astral/skills"},
+        {"path": "third_party/caveman/skills"},
+    ]
     vendored = (ROOT / "third_party/VENDORED.md").read_text(encoding="utf-8").splitlines()
     for name, version in (("astral", refs["astral"][:7]), ("caveman", refs["caveman"])):
         assert version in next(line for line in vendored if line.startswith(f"| `{name}/`"))
@@ -38,3 +44,6 @@ def test_mcp_commands_match():
     wanted = {n: [s["command"], *s["args"]] for n, s in load(".mcp.json")["mcpServers"].items()}
     assert {n: [s["command"], *s["args"]] for n, s in codex["mcp_servers"].items()} == wanted
     assert {n: s["command"] for n, s in opencode["mcp"]["servers"].items()} == wanted
+    assert {
+        n: [s["command"], *s["args"]] for n, s in antigravity_mcp["mcpServers"].items()
+    } == wanted

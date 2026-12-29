@@ -4,20 +4,20 @@
 
 ## Scope: repo
 
-| รายการ | รุ่นที่ล็อกใน repo | License | อยู่ที่ไหน | Claude Code | Codex | OpenCode |
-|---|---|---|---|---|---|---|
-| whisper | 1.1.0, `7e76370` | Apache-2.0 | `third_party/whisper/` | ได้ | ได้ | ได้ |
-| Descript Skills | `5f12371` | MIT | `third_party/descript-skills/` | ได้ 3 skill | ได้ 3 skill | ได้ 3 skill |
-| hyperframes | v0.10.81, `c2ec3b8` | Apache-2.0 | `third_party/hyperframes/` | ได้ 10 skill | ได้ 10 skill | ได้ 10 skill |
-| superpowers | tag `v7.1.0` | MIT | config ของแต่ละโปรแกรม | ได้หลังติดตั้ง | ได้ 15 skill | ได้ 15 skill พร้อม bootstrap |
-| ponytail | tag `v5.4.0` | MIT | config ของแต่ละโปรแกรม | ได้หลังติดตั้ง | ได้ 7 skill; hooks ใช้ได้หลัง trust | ได้ 7 skill พร้อมคำสั่ง `/ponytail` |
-| uv / astral | commit `5909ea5` | MIT หรือ Apache-2.0 | config ของ Claude Code และ Codex; `third_party/astral/` สำหรับ OpenCode | ได้หลังติดตั้ง | ได้ 3 skill | ได้ 3 skill |
-| caveman | tag `v5.1.0` | Apache-2.0 | config ของ Claude Code และ Codex; `third_party/caveman/` สำหรับ OpenCode | ได้หลังติดตั้ง; ไม่มี dependencies ของ pnpm | ได้ 22 skill | ได้ 22 skill |
-| context7 | npm 4.9.20 | MIT | config ของแต่ละโปรแกรม | เชื่อมต่อได้ | เชื่อมต่อได้ | เชื่อมต่อได้ |
-| rea | npm 7.2.0 | MIT | config ของแต่ละโปรแกรม | เชื่อมต่อได้ (288 tools) | เชื่อมต่อได้ | เชื่อมต่อได้ |
+| รายการ | รุ่นที่ล็อกใน repo | License | อยู่ที่ไหน | Claude Code | Codex | OpenCode | Antigravity CLI |
+|---|---|---|---|---|---|---|---|
+| whisper | 1.1.0, `7e76370` | Apache-2.0 | `third_party/whisper/` | ได้ | ได้ | ได้ | ได้ |
+| Descript Skills | `5f12371` | MIT | `third_party/descript-skills/` | ได้ 3 skill | ได้ 3 skill | ได้ 3 skill | ได้ 3 skill |
+| hyperframes | v0.10.81, `c2ec3b8` | Apache-2.0 | `third_party/hyperframes/` | ได้ 10 skill | ได้ 10 skill | ได้ 10 skill | ได้ 9 skill |
+| superpowers | tag `v7.1.0` | MIT | config ของแต่ละโปรแกรม | ได้หลังติดตั้ง | ได้ 15 skill | ได้ 15 skill พร้อม bootstrap | จาก `~/.gemini/config/plugins/superpowers/` (v7.1.0) |
+| ponytail | tag `v5.4.0` | MIT | config ของแต่ละโปรแกรม | ได้หลังติดตั้ง | ได้ 7 skill; hooks ใช้ได้หลัง trust | ได้ 7 skill พร้อมคำสั่ง `/ponytail` | จาก `~/.gemini/config/skills/ponytail*` (v5.4.0, 7 skill) |
+| uv / astral | commit `5909ea5` | MIT หรือ Apache-2.0 | config ของ Claude Code/Codex; `third_party/astral/` สำหรับ OpenCode และ Antigravity CLI | ได้หลังติดตั้ง | ได้ 3 skill | ได้ 3 skill | ได้ 3 skill (ผ่าน `.agents/skills.json`) |
+| caveman | tag `v5.1.0` | Apache-2.0 | config ของ Claude Code/Codex; `third_party/caveman/` สำหรับ OpenCode และ Antigravity CLI | ได้หลังติดตั้ง; ไม่มี dependencies ของ pnpm | ได้ 22 skill | ได้ 22 skill | ได้ 22 skill (ผ่าน `.agents/skills.json`) |
+| context7 | npm 4.9.20 | MIT | config ของแต่ละโปรแกรม | เชื่อมต่อได้ | เชื่อมต่อได้ | เชื่อมต่อได้ | เชื่อมต่อได้ (ผ่าน `.agents/plugins/filmcraft-mcp/mcp_config.json`) |
+| rea | npm 7.2.0 | MIT | config ของแต่ละโปรแกรม | เชื่อมต่อได้ (288 tools) | เชื่อมต่อได้ | เชื่อมต่อได้ | เชื่อมต่อได้ (ผ่าน `.agents/plugins/filmcraft-mcp/mcp_config.json`) |
 
 - ผลนี้มาจาก clone ใหม่บน Windows: Claude Code 2.1.358 ใช้ config เปล่าที่ยังไม่ login จึงยืนยันได้ว่าโหลด skill, plugin และ MCP แต่ยังไม่ได้สั่งงานจริง; Codex 0.180.0 และ OpenCode 2.6.7 ยังเห็น skill ระดับผู้ใช้ของเครื่องนี้ด้วย จึงนับเฉพาะที่อยู่ใน clone
-- config ของแต่ละโปรแกรม: Claude Code ใช้ `.claude/settings.json` กับ `.mcp.json`; Codex ใช้ `.codex/config.toml` ซึ่งชี้ไป `.agents/plugins/marketplace.json`; OpenCode ใช้ `opencode.json`
+- config ของแต่ละโปรแกรม: Claude Code ใช้ `.claude/settings.json` กับ `.mcp.json`; Codex ใช้ `.codex/config.toml` ซึ่งชี้ไป `.agents/plugins/marketplace.json`; OpenCode ใช้ `opencode.json`; Antigravity CLI ใช้ `.agents/skills.json` และ `.agents/plugins/filmcraft-mcp/mcp_config.json` (ซึ่ง Codex ไม่โหลด เพราะไม่ได้อยู่ใน `.agents/plugins/marketplace.json`)
 - skill ที่เป็นไฟล์และ agent ทั้งสามเห็นมี 26 ตัว: โปรเจกต์ 12, `ffmpeg-skill`, whisper, Descript 3 และ hyperframes 10 (`ramdy-creator-bootcamp` ไม่มี `SKILL.md`)
 - Claude Code ต้องติดตั้ง plugin เองหนึ่งครั้งต่อ clone ตาม [เอกสาร Claude Code](https://code.claude.com/docs/en/plugins/loading#enabled-in-project-settings-but-not-installed)
 - `enabledMcpjsonServers` อนุมัติ MCP 2 ตัวไว้ล่วงหน้า; มีผลหลังผู้ใช้ trust โฟลเดอร์เท่านั้น
@@ -35,7 +35,8 @@
 
 - hook ของ caveman สำหรับ Codex และ plugin สำหรับ OpenCode มาจากตัวติดตั้งของ upstream ซึ่งเขียนลง user config จึงไม่ได้ใส่ใน repo
 - marketplace ของ ponytail สำหรับ Codex ชี้ไป `main` repo นี้จึงมี `.agents/plugins/marketplace.json` ของตัวเองเพื่อล็อกรุ่น
-- astral กับ caveman มีตัวชี้ใน `.opencode/skills` เท่านั้น เพื่อไม่ให้ Claude Code และ Codex เห็นซ้ำกับ plugin
+- astral กับ caveman มีตัวชี้ใน `.opencode/skills` และ manifest `.agents/skills.json` เท่านั้น เพื่อไม่ให้ Claude Code และ Codex เห็นซ้ำกับ plugin
+- Antigravity CLI โหลด MCP `context7` และ `rea` จาก `.agents/plugins/filmcraft-mcp/mcp_config.json` (ซึ่งเป็น native plugin ที่ไม่ได้อยู่ใน `marketplace.json` ของ Codex) ส่วน `superpowers` v7.1.0 และ `ponytail` v5.4.0 ยังติดตั้งใน `~/.gemini/config/` ของเครื่อง (สำรองของเดิมไว้ที่ `~/.claude/backups/thirdparty-20261229/gemini-before-update/`)
 
 ## ที่ติดตั้งใน user config ของเครื่องเดิม
 

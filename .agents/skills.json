@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "path": "third_party/astral/skills"
+    },
+    {
+      "path": "third_party/caveman/skills"
+    }
+  ]
+}

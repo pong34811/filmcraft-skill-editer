@@ -29,8 +29,8 @@
 |---|---|---|
 | [[skills/ffmpeg-skill\|ffmpeg-skill]] | 5.5.2 | คำสั่งเดียว `edit` และเครื่องมือย่อย 41 ตัว: ตัด, ต่อ, ซับ, loudness, export และตรวจไฟล์ตามแพลตฟอร์ม (`check --platform`) |
 | [whisper, Descript, hyperframes](../third_party/VENDORED.md) | ดูในลิงก์ | ไฟล์ใน `third_party/`: เอกสารอ้างอิง Whisper, คู่มือ Descript และเครื่องมือทำกราฟิก |
-| [superpowers, ponytail, astral, caveman](../.claude/settings.json) | ดูในลิงก์ | plugin; ล็อกรุ่นเดียวกันสำหรับ Claude Code, Codex และ OpenCode |
-| [context7, rea](../.mcp.json) | ดูในลิงก์ | MCP; ล็อกรุ่นเดียวกันทั้งสามโปรแกรม |
+| [superpowers, ponytail, astral, caveman](../.claude/settings.json) | ดูในลิงก์ | plugin / repo config; ล็อกรุ่นเดียวกันสำหรับ Claude Code, Codex, OpenCode และ Antigravity CLI (`superpowers`/`ponytail` ของ Antigravity ติดตั้งใน `~/.gemini/config/`) |
+| [context7, rea](../.mcp.json) | ดูในลิงก์ | MCP; ล็อกรุ่นเดียวกันทั้งสี่โปรแกรม |
 | [llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) | — | แนวคิดฐานความรู้ถาวรของ Karpathy ที่ใช้อ้างอิงกับโฟลเดอร์ `wiki/` (ไม่ใช่ skill ใน `skills/`) |
 
 > ถอดเสียงไทยเป็นซับ: ใช้ Descript MCP ก่อน ถ้าใช้ไม่ได้ให้เปลี่ยนไปใช้ `faster-whisper` 2 โมเดลในเครื่องทันที แล้วตรวจกับเสียงจริงทุกครั้ง
@@ -52,6 +52,6 @@
 
 ## External third-party tools
 
-All 10 third-party entries ship with this repo as files, plugins, or MCP servers for Claude Code, Codex, and OpenCode, and are separate from the 12 project skills. Versions, hooks, risks, and FilmCraft compatibility are in [docs/third-party-skills.md](../docs/third-party-skills.md); setup on a new machine is in [README.md](../README.md).
+All 10 third-party entries ship with this repo as files, plugins, or MCP servers for Claude Code, Codex, OpenCode, and Antigravity CLI (with `superpowers`/`ponytail` installed in `~/.gemini/config/` for Antigravity CLI), and are separate from the 12 project skills. Versions, hooks, risks, and FilmCraft compatibility are in [docs/third-party-skills.md](../docs/third-party-skills.md); setup on a new machine is in [README.md](../README.md).
 
 Use Hyperframes only to prepare graphics for FilmCraft. Keep the Thai subtitle path in `filmcraft-thai-subtitles`: Descript first, faster-whisper fallback, then proofread, resegment, and lint.
