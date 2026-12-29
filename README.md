@@ -36,6 +36,16 @@
 
 ดูรายละเอียดภาษาไทยของแต่ละ skill ได้ที่ [`wiki/index.md`](wiki/index.md)
 
+## LLM Wiki และ third-party skills ภายนอก
+
+`wiki/` คือฐานความรู้ถาวรของ repo; เริ่มอ่านที่ [`wiki/index.md`](wiki/index.md) เพื่อดู skill ของโปรเจกต์และแนวทางทำงาน. รายการ `llm-wiki` ด้านบนเป็นแนวคิดอ้างอิงสำหรับโครงสร้าง wiki ไม่ใช่ skill ที่ติดตั้งหรือโค้ดที่ vendored ใน repo.
+
+เครื่องมือ third-party 9 รายการที่ติดตั้งใน user-level assistant configuration แยกจาก skill ที่ทีมดูแลใน repo และ `ffmpeg-skill` ที่ vendored อยู่. ดู [`docs/third-party-skills.md`](docs/third-party-skills.md) สำหรับ scope, เวอร์ชัน/commit, always-on context, breaking changes และความเข้ากันได้. รายงานเป็น snapshot ตามวันที่ตรวจ ให้ตรวจ upstream ก่อนอัปเดต.
+
+- Claude plugins ที่ทำงานตลอด session มี context ประมาณ 3,826 tokens/session สำหรับ caveman, superpowers, ponytail และ astral; ตัวเลขนี้ไม่รวม MCP tool schemas.
+- ใช้ Hyperframes เตรียมภาพหรือกราฟิกเพื่อนำเข้า FilmCraft; FilmCraft ยังคงเป็นโปรแกรมตัดต่อและ export หลัก.
+- Whisper skill ทั่วไปเป็นเอกสารอ้างอิง; ซับไทยให้ใช้ Descript ก่อน แล้วใช้ faster-whisper เป็น fallback พร้อม proofread, resegment และ lint ตาม `filmcraft-thai-subtitles`.
+
 ## ถอดเสียงเป็นซับไทย
 
 ขั้นตอนและกฎเต็มอยู่ที่ [`skills/filmcraft-thai-subtitles/SKILL.md`](skills/filmcraft-thai-subtitles/SKILL.md)
@@ -88,6 +98,7 @@ skills/
     scripts/       สคริปต์ Python / แม่แบบ .jsonl
     templates/     แม่แบบสรุปงาน แผนงาน
 wiki/              ฐานความรู้ภาษาไทย (index, หน้า skill, หน้าที่ทีม)
+docs/              รายงานสถานะ third-party skills
 filmcraft_cli.py   คำสั่ง fc
 scripts/           ตรวจเลขเวอร์ชัน (check_versions.py)
 tests/             เทสต์ของ fc, การคัดลอก และเลขเวอร์ชัน
