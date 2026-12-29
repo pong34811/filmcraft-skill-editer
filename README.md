@@ -6,21 +6,32 @@
 
 ## Skill ทั้งหมด
 
+### Skill โปรเจกต์ (12 ตัว)
+
+ทีมนี้เขียนและดูแลเอง โดย `filmcraft-workflow-edit` และ `filmcraft-render-video` มีบางส่วนดัดแปลงจาก [kanishk-gangwar/filmcraft-mcp](https://github.com/kanishk-gangwar/filmcraft-mcp) (MIT)
+
 | Skill | เวอร์ชัน | ใช้ทำอะไร |
 |---|---|---|
 | [`filmcraft-project`](skills/filmcraft-project/SKILL.md) | 0.0.3 | เริ่มงานใหม่: สร้าง `.fcproj` นำเข้าคลิป สร้าง Timeline |
+| [`youtube-downloader`](skills/youtube-downloader/SKILL.md) | 0.0.4 | โหลดคลิป/เพลย์ลิสต์ YouTube ลงโฟลเดอร์ฟุตเทจ คัดลอกพร้อมคำนวณ BLAKE3 แล้วอ่านกลับมาตรวจ |
+| [`filmcraft-stream-highlights`](skills/filmcraft-stream-highlights/SKILL.md) | 0.3.4 | หาไฮไลต์ 30 วิ–3 นาทีจากไลฟ์ YouTube/ไลฟ์ยาว แล้วสร้าง Timeline ต่อคลิป; คะแนนไวรัล 0–100 + สัญญาณแชต/"clip that" แบบ StreamLadder; โปรไฟล์เกม/หัวข้อใน `references/topics/` + บังคับเก็บ `.fcproj` ในโฟลเดอร์ที่สั่งงาน |
 | [`filmcraft-square`](skills/filmcraft-square/SKILL.md) | 0.3.2 | Timeline 16:9 / 9:16, ซูม VTuber, เลย์เอาต์แนวตั้ง 2 ชั้น |
 | [`filmcraft-workflow-edit`](skills/filmcraft-workflow-edit/SKILL.md) | 0.2.2 | ตัดคลิปให้น่าดู: ฮุค ซูม ทรานซิชัน BGM |
-| [`filmcraft-thai-subtitles`](skills/filmcraft-thai-subtitles/SKILL.md) | 0.2.0 | ซับไทยจาก Descript MCP → SRT → แทร็ก `TH Subs`; งานชุดหลายคลิป: ถอดจากเสียงที่ตัดแล้วด้วย 2 โมเดล + จับเวลาด้วย forced alignment + listen list |
+| [`filmcraft-thai-subtitles`](skills/filmcraft-thai-subtitles/SKILL.md) | 0.2.0 | ซับไทยจาก Descript MCP → SRT → แทร็ก `TH Subs`; ถ้าใช้ Descript ไม่ได้ ถอดในเครื่องด้วย 2 โมเดลและเก็บผลไว้ใช้ซ้ำ; จับเวลาด้วย forced alignment + listen list |
 | [`filmcraft-overlay-cards`](skills/filmcraft-overlay-cards/SKILL.md) | 0.0.2 | การ์ดภาพประกอบตรงคำพูด ทั้ง 16:9 และ 9:16 |
-| [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.8.0 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน; QC ก่อน export สุดท้าย |
 | [`filmcraft-render-video`](skills/filmcraft-render-video/SKILL.md) | 0.0.6 | export MP4 และตรวจไฟล์ก่อนส่งมอบ |
-| [`filmcraft-clip-covers`](skills/filmcraft-clip-covers/SKILL.md) | 0.1.0 | ปกคลิป 16:9 + 9:16 ต่อคลิป: ตัวละครจากภาพอ้างอิง ข้อความจากเนื้อหาจริง พื้นหลังจากเฟรมของคลิป ตัดชื่อแชต/QR/ข้อมูลส่วนตัว เก็บข้างไฟล์คลิป |
-| [`filmcraft-mcp-setup`](skills/filmcraft-mcp-setup/SKILL.md) | 0.0.2 | ตั้งค่า FilmCraft MCP server และ control port |
+| [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.8.0 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน; export ซ้ำเฉพาะตัวที่เปลี่ยน และทำพร้อมกันได้ด้วย `--jobs` |
+| [`filmcraft-clip-covers`](skills/filmcraft-clip-covers/SKILL.md) | 0.1.0 | ปกคลิป 16:9 + 9:16 ต่อคลิป: ตัวละครจากภาพอ้างอิง ข้อความจากเนื้อหาจริง พื้นหลังจากเฟรมของคลิป ตัดชื่อแชต/QR/ข้อมูลส่วนตัว เก็บข้างไฟล์คลิป; เลือกสไตล์ `classic` หรือ `label` |
 | [`katy404-series-workflow`](skills/katy404-series-workflow/SKILL.md) | 0.3.1 | ซีรีส์ Katy404 รายวัน: มาตรฐาน Day 46 และสไตล์ Day 47–48; แนวตั้ง 2 ชั้น (`two_pane`) และบันทึก Day 54 |
-| [`youtube-downloader`](skills/youtube-downloader/SKILL.md) | 0.0.3 | โหลดคลิป/เพลย์ลิสต์ YouTube ลงโฟลเดอร์ฟุตเทจ พร้อมตรวจไฟล์ |
-| [`filmcraft-stream-highlights`](skills/filmcraft-stream-highlights/SKILL.md) | 0.3.4 | หาไฮไลต์ 30 วิ–3 นาทีจากไลฟ์ YouTube/ไลฟ์ยาว แล้วสร้าง Timeline ต่อคลิป; คะแนนไวรัล 0–100 + สัญญาณแชต/"clip that" แบบ StreamLadder; โปรไฟล์เกม/หัวข้อใน `references/topics/` + บังคับเก็บ `.fcproj` ในโฟลเดอร์ที่สั่งงาน |
-| [`ffmpeg-skill`](skills/ffmpeg-skill/SKILL.md) | 4.40.17 | (third-party จาก kajisho5) แก้/ตรวจวิดีโอด้วย FFmpeg ในเครื่อง: probe, ตัด, ซับ, loudness, ตรวจไฟล์ก่อนส่ง |
+| [`filmcraft-mcp-setup`](skills/filmcraft-mcp-setup/SKILL.md) | 0.0.2 | ตั้งค่า FilmCraft MCP server และ control port |
+
+### Skill third-party (1 ตัว)
+
+คัดลอกมาจาก [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) (MIT) รุ่น 4.40.16 แล้วปรับเพิ่มเป็น 4.40.17 สิ่งที่แก้และวิธีอัปเดตอยู่ใน [VENDORED.md](skills/ffmpeg-skill/VENDORED.md)
+
+| Skill | เวอร์ชัน | ใช้ทำอะไร |
+|---|---|---|
+| [`ffmpeg-skill`](skills/ffmpeg-skill/SKILL.md) | 4.40.17 | แก้/ตรวจวิดีโอด้วย FFmpeg ในเครื่อง: probe, ตัด, ซับ, loudness, ตรวจไฟล์ก่อนส่ง |
 
 ดูรายละเอียดภาษาไทยของแต่ละ skill ได้ที่ [`wiki/index.md`](wiki/index.md)
 
@@ -30,7 +41,7 @@
   - `Main 16x9` 1920×1080, 60 fps, preset `YouTube 1080p Full HD`
   - `Short 9x16` 1080×1920, 60 fps, preset `YouTube Shorts 1080×1920`
   - ไม่ทำ 1:1 และไม่แยกโปรเจกต์แนวนอนกับแนวตั้ง
-- **ซับไทย:** ใช้ Descript MCP ก่อน หากใช้งานไม่ได้ใช้ Whisper สำรอง (WhisperX venv `C:\Users\pc-server\tools\whisperx-venv`)และตรวจเสียงจริง, แทร็ก `TH Subs` แทร็กเดียว, ฟอนต์ Mitr Bold 56, บรรทัดเดียวไม่เกิน 14 ตัวอักษร, ระยะจากขอบล่าง 0.19 (16:9) และตำแหน่งซับที่รอยต่อ 9:16 (1056/864: bottom 0.45/size 56/outline 6 ข้อความต่ำสุดประมาณ 37 px เหนือรอยต่อ ไม่ใช่กึ่งกลาง วางเหนือหน้า; 608/1312: top 0.2974/size 46/outline 8 กึ่งกลางรอยต่อ; 0.683 ถูกจำกัดเป็น 0.45; ถ้าทับให้ขยับ crop ชั้นล่างลง ไม่เปิดช่อง/ยืดภาพ)
+- **ซับไทย:** ใช้ Descript MCP ก่อน หากใช้งานไม่ได้ใช้ `faster-whisper` 2 โมเดลในเครื่อง (WhisperX บน CPU เป็นทางเลือกสุดท้าย) และตรวจกับเสียงจริงทุกครั้ง, แทร็ก `TH Subs` แทร็กเดียว, ฟอนต์ Mitr Bold 56, บรรทัดเดียวไม่เกิน 14 ตัวอักษร, ระยะจากขอบล่าง 0.19 (16:9) และตำแหน่งซับที่รอยต่อ 9:16 (1056/864: bottom 0.45/size 56/outline 6 ข้อความต่ำสุดประมาณ 37 px เหนือรอยต่อ ไม่ใช่กึ่งกลาง วางเหนือหน้า; 608/1312: top 0.2974/size 46/outline 8 กึ่งกลางรอยต่อ; 0.683 ถูกจำกัดเป็น 0.45; ถ้าทับให้ขยับ crop ชั้นล่างลง ไม่เปิดช่อง/ยืดภาพ)
 - **แนวตั้ง 9:16:** มี 2 ชั้นเท่านั้น คือเกมด้านบน (สูง 1056 px) และ VTuber ด้านล่างเต็มความกว้าง 1080×864 ไม่มีพื้นหลัง blur
 - **การ์ดภาพประกอบ:** วางกลางจอ กว้างราว 29% ของเฟรม และมี cross-dissolve 8 เฟรม
 - **เสียง:** −14 LUFS, true peak ไม่เกิน −1 dBFS
@@ -61,6 +72,11 @@ skills/
     scripts/       สคริปต์ Python / แม่แบบ .jsonl
     templates/     แม่แบบสรุปงาน แผนงาน
 wiki/              ฐานความรู้ภาษาไทย (index, หน้า skill, หน้าที่ทีม)
+filmcraft_cli.py   คำสั่ง fc
+scripts/           ตรวจเลขเวอร์ชัน (check_versions.py)
+tests/             เทสต์ของ fc, การคัดลอก และเลขเวอร์ชัน
+Releases/          บันทึกแต่ละเวอร์ชัน
+.github/workflows/ ตรวจโค้ดอัตโนมัติทุก PR
 ```
 
 ## สิ่งที่ต้องมีในเครื่อง
@@ -92,7 +108,8 @@ New-Item -ItemType Junction -Path "<agent-skills-dir>\filmcraft-project-export" 
 1. สร้างโฟลเดอร์ `skills/<ชื่อตัวเล็ก-ขีดกลาง>/SKILL.md` ตามรูปแบบใน `AGENTS.md` (frontmatter `name`, `description` ไม่เกิน 60 ตัวอักษร, `version`)
 2. ต้องมีหัวข้อ **Verify** ที่บอกวิธีตรวจผลจริง
 3. เพิ่ม `version` ทุกครั้งที่แก้
-4. เพิ่มแถวใน `wiki/index.md` และหน้าใน `wiki/skills/`
+4. เพิ่มแถวหรือแก้เลขเวอร์ชันใน 4 ไฟล์: `README.md`, `skills/README.md`, `wiki/README.md` และ `wiki/index.md` (skill จากภายนอกให้อยู่ในตาราง third-party และมี `VENDORED.md`) แล้วเพิ่มหน้าใน `wiki/skills/`
+5. รัน `uv run --no-sync python scripts/check_versions.py` ถ้าเลขไม่ตรงกันหรือตกหล่นไฟล์ใด CI จะไม่ผ่าน
 
 ## คำสั่ง fc
 
@@ -103,6 +120,7 @@ New-Item -ItemType Junction -Path "<agent-skills-dir>\filmcraft-project-export" 
 
 - stdout มี JSON เดียว ส่วน log จากสคริปต์เดิมอยู่ที่ stderr
 - `exit_code` 0 สำเร็จ, 1 งานหรือการตรวจไม่ผ่าน, 2 เรียกผิดหรือขาดเครื่องมือ
+- รันซ้ำเร็วขึ้น: `asr` ใช้ผลเดิมเมื่อเสียงไม่เปลี่ยน ([รายละเอียด](skills/filmcraft-thai-subtitles/references/asr-cache.md)) และ `export` ข้าม sequence ที่ไม่เปลี่ยน ([รายละเอียด](skills/filmcraft-project-export/references/export-jobs.md)) ใส่ `--force` เมื่อต้องการทำใหม่ทั้งหมด
 - `child_exit_code` เก็บรหัสเดิมของสคริปต์ลูก หรือ null เมื่อยังไม่ได้เรียกสคริปต์
 
 ## ตรวจโค้ดและเวอร์ชัน
@@ -118,18 +136,15 @@ uv run --no-sync python scripts/check_versions.py
 
 ## Release
 
-- [v0.15.0](Releases/v0.15.0.md) คัดลอกไฟล์และคำนวณ BLAKE3 ไปพร้อมกัน พร้อมสำรอง SHA-256 เมื่อไม่มี blake3
+| เวอร์ชัน | สรุป |
+|---|---|
+| [v0.16.0](Releases/v0.16.0.md) | แยก skill โปรเจกต์กับ third-party และสรุปทุกอย่างหลัง v0.10.1 |
+| [v0.15.0](Releases/v0.15.0.md) | คัดลอกและคำนวณ BLAKE3 ไปพร้อมกัน แล้วอ่านปลายทางกลับมาตรวจ |
+| [v0.14.0](Releases/v0.14.0.md) | export ซ้ำเฉพาะตัวที่เปลี่ยน และทำพร้อมกันได้ด้วย `--jobs` |
+| [v0.13.0](Releases/v0.13.0.md) | เก็บผลถอดเสียงไว้ใช้ซ้ำ ไม่ต้องโหลดโมเดลเมื่อเสียงไม่เปลี่ยน |
+| [v0.12.0](Releases/v0.12.0.md) | เพิ่มคำสั่ง `fc` สำหรับ 5 ขั้นตอน |
+| [v0.11.1](Releases/v0.11.1.md) | แยกคู่มือเฉพาะงานออกจาก 3 skill เพื่อลดข้อความที่ต้องอ่านตอนเริ่มงาน |
+| [v0.11.0](Releases/v0.11.0.md) | เพิ่ม CI และตรวจเลขเวอร์ชันของ skill กับโปรเจกต์ |
+| [v0.10.2](Releases/v0.10.2.md) | เพิ่ม[ตัวจับเวลา 5 ขั้นตอน](skills/filmcraft-project-export/references/timing.md) |
 
-- [v0.14.0](Releases/v0.14.0.md) export หลาย sequence พร้อมกันด้วย --jobs และข้ามตัวที่ไม่เปลี่ยน
-
-- [v0.13.0](Releases/v0.13.0.md) เก็บผลถอดเสียงไว้ใช้ซ้ำ ไม่ต้องโหลดโมเดลเมื่อเสียงไม่เปลี่ยน
-
-- [v0.12.0](Releases/v0.12.0.md) เพิ่มคำสั่ง fc สำหรับ 5 ขั้นตอน
-
-- [v0.11.1](Releases/v0.11.1.md) แยกคู่มือเฉพาะงานออกจาก 3 skill เพื่อลดข้อความที่ต้องอ่านตอนเริ่มงาน
-
-- [v0.11.0](Releases/v0.11.0.md) เพิ่ม CI และตรวจเลขเวอร์ชันของ skill กับโปรเจกต์
-
-- [v0.10.0](Releases/v0.10.0.md) เพิ่ม[ตัวจับเวลา 5 ขั้นตอน](skills/filmcraft-project-export/references/timing.md)
-
-ดูประวัติเวอร์ชันได้ที่ [Releases](https://github.com/pong34811/filmcraft-skill-editer/releases)
+v0.10.1 และรุ่นก่อนหน้าดูได้ที่ [GitHub Releases](https://github.com/pong34811/filmcraft-skill-editer/releases)

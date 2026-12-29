@@ -8,22 +8,43 @@
 wiki/
   README.md       คำอธิบายระบบ wiki (ไฟล์นี้)
   index.md        ดัชนี skill ทั้งหมดและคำอธิบายสั้น ๆ
-  skills/         หน้าละเอียดของแต่ละ skill (สร้างเมื่อมี skill ใหม่)
-  project.md      ข้อมูลโปรเจกต์ Katy404-5-12-2026 (คลิป, timeline, preset)
+  graph.md        จุดเริ่มต้นของ Graph view ใน Obsidian
+  team-roles.md   หน้าที่ของแต่ละ agent และลำดับงาน
+  skills/         หน้าของแต่ละ skill (สร้างเมื่อมี skill ใหม่)
 ```
 
 ## วิธีใช้งาน
 
 - เมื่อต้องการรู้ว่า skill ตัวไหนทำอะไร ให้อ่าน `wiki/index.md` ก่อน
-- เมื่อเพิ่ม skill ใหม่ใน `skills/` ให้สร้างหน้าย่อยใน `wiki/skills/` และอัปเดต `wiki/index.md`
-- เมื่อมีการเปลี่ยนแปลงโปรเจกต์ (เช่น เพิ่ม timeline, เปลี่ยน preset) ให้อัปเดต `wiki/project.md`
+- เมื่อเพิ่ม skill ใหม่หรือเลื่อนเลขเวอร์ชัน ให้ทำตาม[ขั้นตอนใน README หลัก](../README.md#เพิ่มหรือแก้-skill)
 
 ## Skill ที่มีใน repo ปัจจุบัน
 
-| Skill | ที่อยู่ | ทำอะไร |
+คำอธิบายแบบละเอียดอยู่ใน [index.md](index.md)
+
+### Skill โปรเจกต์ (12 ตัว)
+
+ทีมนี้เขียนและดูแลเอง
+
+| Skill | เวอร์ชัน | ใช้ทำอะไร |
 |---|---|---|
-| filmcraft-project | `skills/filmcraft-project/` | สร้างโปรเจกต์ FilmCraft ใหม่ |
-| filmcraft-square | `skills/filmcraft-square/` | สร้าง sequence แนวนอน `16:9` และแนวตั้ง `9:16`, Zoom Focus VTuber และกล่องสี่เหลี่ยม |
-| filmcraft-thai-subtitles | `skills/filmcraft-thai-subtitles/` | ซับไทยจาก Descript หรือ Whisper สำรอง (WhisperX venv) เข้า FilmCraft |
-| filmcraft-mcp-setup | `skills/filmcraft-mcp-setup/` | ตั้งค่า FilmCraft MCP server, `FILMCRAFT_CONTROL_TOKEN` และ control port `--bridge` |
-| filmcraft-clip-covers | `skills/filmcraft-clip-covers/` | ทำปกคลิป 16:9 และ 9:16 จากเฟรมจริงของคลิป |
+| [`filmcraft-project`](../skills/filmcraft-project/SKILL.md) | 0.0.3 | เริ่มงานใหม่: สร้าง `.fcproj` นำเข้าคลิป สร้าง Timeline |
+| [`youtube-downloader`](../skills/youtube-downloader/SKILL.md) | 0.0.4 | โหลดคลิปหรือเพลย์ลิสต์ YouTube พร้อมคัดลอกและตรวจไฟล์ |
+| [`filmcraft-stream-highlights`](../skills/filmcraft-stream-highlights/SKILL.md) | 0.3.4 | หาไฮไลต์จากไลฟ์ยาวแล้วสร้าง Timeline ต่อคลิป |
+| [`filmcraft-square`](../skills/filmcraft-square/SKILL.md) | 0.3.2 | Timeline 16:9 / 9:16, ซูม VTuber, เลย์เอาต์แนวตั้ง 2 ชั้น |
+| [`filmcraft-workflow-edit`](../skills/filmcraft-workflow-edit/SKILL.md) | 0.2.2 | ตัดคลิปให้น่าดู: ฮุค ซูม ทรานซิชัน BGM |
+| [`filmcraft-thai-subtitles`](../skills/filmcraft-thai-subtitles/SKILL.md) | 0.2.0 | ถอดเสียง ตรวจ และใส่ซับไทย |
+| [`filmcraft-overlay-cards`](../skills/filmcraft-overlay-cards/SKILL.md) | 0.0.2 | วางการ์ดภาพประกอบให้ตรงคำพูด |
+| [`filmcraft-render-video`](../skills/filmcraft-render-video/SKILL.md) | 0.0.6 | export MP4 และตรวจไฟล์ก่อนส่งมอบ |
+| [`filmcraft-project-export`](../skills/filmcraft-project-export/SKILL.md) | 0.8.0 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน |
+| [`filmcraft-clip-covers`](../skills/filmcraft-clip-covers/SKILL.md) | 0.1.0 | ปกคลิป 16:9 และ 9:16 จากเฟรมจริงของคลิป |
+| [`katy404-series-workflow`](../skills/katy404-series-workflow/SKILL.md) | 0.3.1 | ซีรีส์ Katy404 รายวัน ตั้งแต่ตัดจนปิดงาน |
+| [`filmcraft-mcp-setup`](../skills/filmcraft-mcp-setup/SKILL.md) | 0.0.2 | ตั้งค่า FilmCraft MCP server และ control port |
+
+### Skill third-party (1 ตัว)
+
+คัดลอกมาจาก [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) (MIT) รุ่น 4.40.16 แล้วปรับเพิ่มเป็น 4.40.17 สิ่งที่แก้และวิธีอัปเดตอยู่ใน [VENDORED.md](../skills/ffmpeg-skill/VENDORED.md)
+
+| Skill | เวอร์ชัน | ใช้ทำอะไร |
+|---|---|---|
+| [`ffmpeg-skill`](../skills/ffmpeg-skill/SKILL.md) | 4.40.17 | แก้และตรวจวิดีโอด้วย FFmpeg ในเครื่อง |

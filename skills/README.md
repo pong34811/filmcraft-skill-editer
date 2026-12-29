@@ -1,5 +1,30 @@
 # skills
 
-One folder per skill: `skills/<skill-name>/SKILL.md`. See `../AGENTS.md` for the format.
+หนึ่งโฟลเดอร์ต่อหนึ่ง skill: `skills/<ชื่อ skill>/SKILL.md` รูปแบบไฟล์อยู่ใน [`AGENTS.md`](../AGENTS.md) ส่วนคำอธิบายแบบละเอียดอยู่ใน [`wiki/index.md`](../wiki/index.md)
 
-- [`filmcraft-clip-covers`](filmcraft-clip-covers/SKILL.md): 16:9 and 9:16 covers for exported clips
+## Skill โปรเจกต์ (12 ตัว)
+
+ทีมนี้เขียนและดูแลเอง
+
+| Skill | เวอร์ชัน | ใช้ทำอะไร |
+|---|---|---|
+| [`filmcraft-project`](filmcraft-project/SKILL.md) | 0.0.3 | เริ่มงานใหม่: สร้าง `.fcproj` นำเข้าคลิป สร้าง Timeline |
+| [`youtube-downloader`](youtube-downloader/SKILL.md) | 0.0.4 | โหลดคลิปหรือเพลย์ลิสต์ YouTube พร้อมคัดลอกและตรวจไฟล์ |
+| [`filmcraft-stream-highlights`](filmcraft-stream-highlights/SKILL.md) | 0.3.4 | หาไฮไลต์จากไลฟ์ยาวแล้วสร้าง Timeline ต่อคลิป |
+| [`filmcraft-square`](filmcraft-square/SKILL.md) | 0.3.2 | Timeline 16:9 / 9:16, ซูม VTuber, เลย์เอาต์แนวตั้ง 2 ชั้น |
+| [`filmcraft-workflow-edit`](filmcraft-workflow-edit/SKILL.md) | 0.2.2 | ตัดคลิปให้น่าดู: ฮุค ซูม ทรานซิชัน BGM |
+| [`filmcraft-thai-subtitles`](filmcraft-thai-subtitles/SKILL.md) | 0.2.0 | ถอดเสียง ตรวจ และใส่ซับไทย |
+| [`filmcraft-overlay-cards`](filmcraft-overlay-cards/SKILL.md) | 0.0.2 | วางการ์ดภาพประกอบให้ตรงคำพูด |
+| [`filmcraft-render-video`](filmcraft-render-video/SKILL.md) | 0.0.6 | export MP4 และตรวจไฟล์ก่อนส่งมอบ |
+| [`filmcraft-project-export`](filmcraft-project-export/SKILL.md) | 0.8.0 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน |
+| [`filmcraft-clip-covers`](filmcraft-clip-covers/SKILL.md) | 0.1.0 | ปกคลิป 16:9 และ 9:16 จากเฟรมจริงของคลิป |
+| [`katy404-series-workflow`](katy404-series-workflow/SKILL.md) | 0.3.1 | ซีรีส์ Katy404 รายวัน ตั้งแต่ตัดจนปิดงาน |
+| [`filmcraft-mcp-setup`](filmcraft-mcp-setup/SKILL.md) | 0.0.2 | ตั้งค่า FilmCraft MCP server และ control port |
+
+## Skill third-party (1 ตัว)
+
+คัดลอกมาจาก [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) (MIT) รุ่น 4.40.16 แล้วปรับเพิ่มเป็น 4.40.17 สิ่งที่แก้และวิธีอัปเดตอยู่ใน [VENDORED.md](ffmpeg-skill/VENDORED.md)
+
+| Skill | เวอร์ชัน | ใช้ทำอะไร |
+|---|---|---|
+| [`ffmpeg-skill`](ffmpeg-skill/SKILL.md) | 4.40.17 | แก้และตรวจวิดีโอด้วย FFmpeg ในเครื่อง |
