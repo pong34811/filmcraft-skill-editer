@@ -21,7 +21,7 @@
 - skill ที่เป็นไฟล์และ agent ทั้งสามเห็นมี 26 ตัว: โปรเจกต์ 12, `ffmpeg-skill`, whisper, Descript 3 และ hyperframes 10 (`ramdy-creator-bootcamp` ไม่มี `SKILL.md`)
 - Claude Code ต้องติดตั้ง plugin เองหนึ่งครั้งต่อ clone ตาม [เอกสาร Claude Code](https://code.claude.com/docs/en/plugins/loading#enabled-in-project-settings-but-not-installed)
 - `enabledMcpjsonServers` อนุมัติ MCP 2 ตัวไว้ล่วงหน้า; มีผลหลังผู้ใช้ trust โฟลเดอร์เท่านั้น
-- เครื่องที่มีของเดิมใน user config ใช้ต่อได้: ทดสอบกับ ponytail แล้ว marketplace และ plugin ระดับผู้ใช้ไม่เปลี่ยน ส่วน skill ชื่อซ้ำใน Codex จะแสดงสองรายการ
+- เครื่องที่มีของเดิมใน user config ใช้ต่อได้: ทดสอบกับ ponytail แล้ว marketplace และ plugin ระดับผู้ใช้ไม่เปลี่ยน ส่วน skill ชื่อซ้ำใน Codex จะแสดงสองรายการ และใน OpenCode สำเนาใน `~/.agents/skills` จะถูกใช้แทนตัวจาก plugin (เครื่องนี้มี superpowers 5 ตัวและ `ponytail`)
 
 ### สิ่งที่ต่างจาก Claude Code
 
@@ -91,7 +91,7 @@
 | Descript MCP | `claude mcp list` แสดงว่า server connected; การ probe `list_projects` ก่อนหน้าหยุดเพราะ Claude ติดข้อจำกัด 5 ชั่วโมง; lead เลื่อน ASR/QC ด้วยเสียงจริงไปยังคลิปถัดไป จึงยังไม่สรุปความแม่นยำ transcript |
 | OpenCode junctions | ตรวจแล้ว 13 junction ชี้ไป `~/.agents/skills/` และทุกโฟลเดอร์มี `SKILL.md`: Hyperframes 9 รายการ พร้อม `figma`, `media-use`, `remotion-to-hyperframes` และ `slideshow` |
 | Ruff | ผ่านหลัง sync กลุ่ม dev ไปยัง virtualenv บน SSD |
-| pytest | 86 tests ผ่านเมื่อจำกัดการเก็บ test ไว้ที่ไฟล์ของ repo |
+| pytest | 91 tests ผ่านเมื่อจำกัดการเก็บ test ไว้ที่ไฟล์ของ repo |
 | check_versions | ผ่าน: skill frontmatter, ตาราง และ release version ตรงกัน |
 | Thai audio transcription + subtitle QC | lead เลื่อนไปทำกับคลิปตัดต่อจริงชิ้นถัดไป; รอบตรวจนี้ไม่ได้สร้าง transcript ตัวอย่าง จึงไม่ระบุว่าผ่านการตรวจความแม่นยำเสียง |
 
