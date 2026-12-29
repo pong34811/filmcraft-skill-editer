@@ -28,6 +28,11 @@ checked and sequences exported in that window, so unsaved edits are included and
 the file on disk is not written behind the app's back. Otherwise it runs headless
 on the saved file.
 
+Headless runs skip a sequence when nothing that decides its MP4 has changed since
+this script last exported it (see export_state.py) and can export several at once
+with --jobs. The open window always exports everything, one at a time. --force
+exports even when unchanged.
+
 Usage:
   python filmcraft_export_all.py --project "G:/.../job.fcproj" \
       --manifest manifest.json --dry-run
@@ -35,6 +40,8 @@ Usage:
       --manifest manifest.json
   python filmcraft_export_all.py --project "G:/.../job.fcproj" \
       --manifest manifest.json --out-dir _staging
+  python filmcraft_export_all.py --project "G:/.../job.fcproj" \
+      --manifest manifest.json --jobs 2 [--force]
 
 Each export names its sequence (`"sequence": <item id>`); nothing is switched or
 saved for export. In the open window the caption preflight does switch to each
@@ -48,7 +55,11 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import export_state
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "filmcraft-thai-subtitles" / "scripts"))
 import filmcraft_control  # noqa: E402  (control port, token and live bridge)
@@ -85,6 +96,24 @@ def probe_duration(path):
             return None
         return float(r.stdout.strip())
     except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def cli_tools():
+    """CLI version and built-in presets for the skip check, or None when unreadable."""
+    def ask(*args):
+        r = subprocess.run([CLI, *args], capture_output=True, text=True, encoding="utf-8", timeout=60)
+        r.check_returncode()
+        return r.stdout
+    try:
+        presets = json.loads(ask("export", "--list-presets", "--compact"))
+        return {
+            "cli": [ask("--version").strip(), export_state.stamp(shutil.which(CLI) or CLI)],
+            # A user's own preset can change without a trace here, so it is never skipped.
+            "presets": {p["name"]: {k: v for k, v in p.items() if k != "favorite"}
+                        for p in presets if p.get("builtin")},
+        }
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
         return None
 
 
@@ -312,6 +341,13 @@ def live_preflight(project, entries):
     return problems
 
 
+def positive(text):
+    n = int(text)
+    if n < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", required=True)
@@ -322,6 +358,9 @@ def main():
                     help="use manifest output as-is (legacy/intermediate names); default derives names")
     ap.add_argument("--out-dir", default=None,
                     help="folder for derived outputs (default: <project folder>/export); names still from Timeline; ignored with --explicit-outputs")
+    ap.add_argument("--jobs", type=positive, default=1,
+                    help="sequences to export at once when headless (default: 1)")
+    ap.add_argument("--force", action="store_true", help="export unchanged sequences too")
     a = ap.parse_args()
 
     if not (os.path.isfile(CLI) or shutil.which(CLI)):
@@ -357,23 +396,61 @@ def main():
         return 1
 
     print("via the open FilmCraft window" if live else "headless, from the saved project file", flush=True)
-    for i, e in enumerate(entries, 1):
-            out = (e["output"] if a.explicit_outputs
-                   else derive_output(a.project, int(e["sequence"]), e.get("output"), out_dir))
-            print(
-                f"[{i}/{len(entries)}] seq {e['sequence']} -> {out} "
-                f"[{e['preset']}]",
-                flush=True,
-            )
-            if a.dry_run:
-                continue
-            # file.exportMedia takes burnCaptions and hardwareEncoding at top level; the rest goes in settings.
-            params = {
-                "path": out, "preset": e["preset"], "sequence": int(e["sequence"]),
-                "range": "entire", **EXPORT_SETTINGS, "wait": True,
-            }
-            if not export_one(live, a.project, params):
-                return 1
+    if live and a.jobs > 1:
+        print("WARNING: the open window exports one at a time; using --jobs 1", file=sys.stderr, flush=True)
+    tools = None if live else cli_tools()
+    if not live and not tools:
+        print("WARNING: cannot read CLI version/presets; exporting without skipping", file=sys.stderr, flush=True)
+    stop = threading.Event()
+
+    def export_entry(i, e):
+        """'exported', 'skipped' or 'failed'; None when an earlier failure stopped the batch."""
+        if stop.is_set():
+            return None
+        out = (e["output"] if a.explicit_outputs
+               else derive_output(a.project, int(e["sequence"]), e.get("output"), out_dir))
+        label = f"[{i}/{len(entries)}] seq {e['sequence']} -> {out} [{e['preset']}]"
+        # file.exportMedia takes burnCaptions and hardwareEncoding at top level; the rest goes in settings.
+        params = {
+            "path": out, "preset": e["preset"], "sequence": int(e["sequence"]),
+            "range": "entire", **EXPORT_SETTINGS, "wait": True,
+        }
+
+        def inputs():
+            return export_state.stamp(a.project), export_state.fingerprint(a.project, params, tools)
+
+        def remember(saved, digest):
+            try:
+                export_state.record(a.project, out, digest, saved)
+            except OSError as ex:
+                print(f"WARNING: export state not saved: {ex}", file=sys.stderr, flush=True)
+
+        saved, digest = inputs()
+        if not a.force and export_state.is_current(a.project, out, digest) and (probe_duration(out) or 0) > 0:
+            print(f"SKIP unchanged {label}", flush=True)
+            if not a.dry_run:
+                remember(saved, digest)
+            return "skipped"
+        print(label, flush=True)
+        if a.dry_run:
+            return "exported"
+        if not export_one(live, a.project, params):
+            stop.set()
+            return "failed"
+        # A save or media change during the render leaves it unclear which version was exported.
+        if digest and inputs() == (saved, digest):
+            remember(saved, digest)
+        return "exported"
+
+    with ThreadPoolExecutor(1 if live else a.jobs) as pool:
+        results = list(pool.map(export_entry, range(1, len(entries) + 1), entries))
+    if stop.is_set():
+        print(f"STOPPED: {results.count('failed')} failed, {results.count(None)} not started",
+              file=sys.stderr, flush=True)
+        return 1
+    skipped = results.count("skipped")
+    if skipped:
+        print(f"{skipped} unchanged, not exported (use --force to export them)", flush=True)
     print("DONE", len(entries), flush=True)
     return 0
 
