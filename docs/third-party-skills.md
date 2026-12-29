@@ -9,18 +9,33 @@
 | whisper | 1.1.0, `7e76370` | Apache-2.0 | `third_party/whisper/` | ได้ | ได้ | ได้ |
 | Descript Skills | `5f12371` | MIT | `third_party/descript-skills/` | ได้ 3 skill | ได้ 3 skill | ได้ 3 skill |
 | hyperframes | v0.10.81, `c2ec3b8` | Apache-2.0 | `third_party/hyperframes/` | ได้ 10 skill | ได้ 10 skill | ได้ 10 skill |
-| superpowers | tag `v7.1.0` | MIT | `.claude/settings.json` | ได้หลังติดตั้ง | ไม่ได้จาก repo นี้ | ไม่ได้จาก repo นี้ |
-| ponytail | tag `v5.4.0` | MIT | `.claude/settings.json` | ได้หลังติดตั้ง | ไม่ได้จาก repo นี้ | ไม่ได้จาก repo นี้ |
-| uv / astral | commit `5909ea5` | MIT หรือ Apache-2.0 | `.claude/settings.json` | ได้หลังติดตั้ง | ไม่ได้จาก repo นี้ | ไม่ได้จาก repo นี้ |
-| caveman | tag `v5.1.0` | Apache-2.0 | `.claude/settings.json` | ได้หลังติดตั้ง; ไม่มี dependencies ของ pnpm | ไม่ได้จาก repo นี้ | ไม่ได้จาก repo นี้ |
-| context7 | npm 4.9.20 | MIT | `.mcp.json` | เชื่อมต่อได้ | ไม่ได้จาก repo นี้ | ไม่ได้จาก repo นี้ |
-| rea | npm 7.2.0 | MIT | `.mcp.json` | เชื่อมต่อได้ (288 tools) | ไม่ได้จาก repo นี้ | ไม่ได้จาก repo นี้ |
+| superpowers | tag `v7.1.0` | MIT | config ของแต่ละโปรแกรม | ได้หลังติดตั้ง | ได้ 15 skill | ได้ 15 skill พร้อม bootstrap |
+| ponytail | tag `v5.4.0` | MIT | config ของแต่ละโปรแกรม | ได้หลังติดตั้ง | ได้ 7 skill; hooks ใช้ได้หลัง trust | ได้ 7 skill พร้อมคำสั่ง `/ponytail` |
+| uv / astral | commit `5909ea5` | MIT หรือ Apache-2.0 | config ของ Claude Code และ Codex; `third_party/astral/` สำหรับ OpenCode | ได้หลังติดตั้ง | ได้ 3 skill | ได้ 3 skill |
+| caveman | tag `v5.1.0` | Apache-2.0 | config ของ Claude Code และ Codex; `third_party/caveman/` สำหรับ OpenCode | ได้หลังติดตั้ง; ไม่มี dependencies ของ pnpm | ได้ 22 skill | ได้ 22 skill |
+| context7 | npm 4.9.20 | MIT | config ของแต่ละโปรแกรม | เชื่อมต่อได้ | เชื่อมต่อได้ | เชื่อมต่อได้ |
+| rea | npm 7.2.0 | MIT | config ของแต่ละโปรแกรม | เชื่อมต่อได้ (288 tools) | เชื่อมต่อได้ | เชื่อมต่อได้ |
 
 - ผลนี้มาจาก clone ใหม่บน Windows: Claude Code 2.1.358 ใช้ config เปล่าที่ยังไม่ login จึงยืนยันได้ว่าโหลด skill, plugin และ MCP แต่ยังไม่ได้สั่งงานจริง; Codex 0.180.0 และ OpenCode 2.6.7 ยังเห็น skill ระดับผู้ใช้ของเครื่องนี้ด้วย จึงนับเฉพาะที่อยู่ใน clone
-- skill ใน repo ที่ agent ทั้งสามเห็นมี 26 ตัว: โปรเจกต์ 12, `ffmpeg-skill`, whisper, Descript 3 และ hyperframes 10 (`ramdy-creator-bootcamp` ไม่มี `SKILL.md`)
-- plugin ต้องติดตั้งเองหนึ่งครั้งต่อ clone ตาม [เอกสาร Claude Code](https://code.claude.com/docs/en/plugins/loading#enabled-in-project-settings-but-not-installed)
+- config ของแต่ละโปรแกรม: Claude Code ใช้ `.claude/settings.json` กับ `.mcp.json`; Codex ใช้ `.codex/config.toml` ซึ่งชี้ไป `.agents/plugins/marketplace.json`; OpenCode ใช้ `opencode.json`
+- skill ที่เป็นไฟล์และ agent ทั้งสามเห็นมี 26 ตัว: โปรเจกต์ 12, `ffmpeg-skill`, whisper, Descript 3 และ hyperframes 10 (`ramdy-creator-bootcamp` ไม่มี `SKILL.md`)
+- Claude Code ต้องติดตั้ง plugin เองหนึ่งครั้งต่อ clone ตาม [เอกสาร Claude Code](https://code.claude.com/docs/en/plugins/loading#enabled-in-project-settings-but-not-installed)
 - `enabledMcpjsonServers` อนุมัติ MCP 2 ตัวไว้ล่วงหน้า; มีผลหลังผู้ใช้ trust โฟลเดอร์เท่านั้น
 - เครื่องที่มีของเดิมใน user config ใช้ต่อได้: ทดสอบกับ ponytail แล้ว marketplace และ plugin ระดับผู้ใช้ไม่เปลี่ยน ส่วน skill ชื่อซ้ำใน Codex จะแสดงสองรายการ
+
+### สิ่งที่ต่างจาก Claude Code
+
+| รายการ | Codex | OpenCode |
+|---|---|---|
+| superpowers | ไม่มี SessionStart hook ที่โหลด `using-superpowers` ให้ เพราะ upstream ไม่ส่ง hook มากับ plugin ของ Codex; Codex เลือก skill จาก description เอง | ไม่ขาด: plugin ใส่ bootstrap ให้ทุก request |
+| ponytail | hooks 3 จุดทำงานหลัง trust ใน `/hooks`; ไม่มี task board และ hook ตรวจ tool call | plugin ใส่กฎให้ทุก request; ไม่มี task board และ hook ตรวจ tool call |
+| astral | ไม่มี LSP `ty` | ไม่มี LSP `ty` จาก plugin |
+| caveman | ไม่มี hooks, statusline และ subagent `cavecrew-*`; `/caveman-stats` ไม่มีข้อมูลจาก hook | เหมือน Codex และไม่มีคำสั่ง `/caveman` ที่จำโหมด |
+| context7, rea | ไม่ขาด | ไม่ขาด |
+
+- hook ของ caveman สำหรับ Codex และ plugin สำหรับ OpenCode มาจากตัวติดตั้งของ upstream ซึ่งเขียนลง user config จึงไม่ได้ใส่ใน repo
+- marketplace ของ ponytail สำหรับ Codex ชี้ไป `main` repo นี้จึงมี `.agents/plugins/marketplace.json` ของตัวเองเพื่อล็อกรุ่น
+- astral กับ caveman มีตัวชี้ใน `.opencode/skills` เท่านั้น เพื่อไม่ให้ Claude Code และ Codex เห็นซ้ำกับ plugin
 
 ## ที่ติดตั้งใน user config ของเครื่องเดิม
 

@@ -27,7 +27,7 @@
 
 ### Skill third-party (ใน repo 10 รายการ และแนวคิดอ้างอิง 1 รายการ)
 
-ทั้ง 10 รายการมาพร้อม repo ใน 3 แบบ: **ไฟล์** (คัดลอกไว้ใน repo), **plugin** (ประกาศใน [`.claude/settings.json`](.claude/settings.json)) และ **MCP** (ประกาศใน [`.mcp.json`](.mcp.json)). ที่มาและวิธีอัปเดตไฟล์อยู่ใน [`skills/ffmpeg-skill/VENDORED.md`](skills/ffmpeg-skill/VENDORED.md) และ [`third_party/VENDORED.md`](third_party/VENDORED.md). `llm-wiki` เป็นแนวคิดอ้างอิงสำหรับจัดโครงสร้าง `wiki/` ไม่ใช่ skill.
+ทั้ง 10 รายการมาพร้อม repo ใน 3 แบบ: **ไฟล์** (คัดลอกไว้ใน repo), **plugin** และ **MCP**. Claude Code อ่านจาก [`.claude/settings.json`](.claude/settings.json) กับ [`.mcp.json`](.mcp.json), Codex จาก [`.codex/config.toml`](.codex/config.toml) และ OpenCode จาก [`opencode.json`](opencode.json) โดยล็อกรุ่นเดียวกัน. ที่มาและวิธีอัปเดตไฟล์อยู่ใน [`skills/ffmpeg-skill/VENDORED.md`](skills/ffmpeg-skill/VENDORED.md) และ [`third_party/VENDORED.md`](third_party/VENDORED.md). `llm-wiki` เป็นแนวคิดอ้างอิงสำหรับจัดโครงสร้าง `wiki/` ไม่ใช่ skill.
 
 | Skill | เวอร์ชัน | Scope | ใช้ทำอะไร |
 |---|---|---|---|
@@ -48,16 +48,24 @@
 ต้องมี Git, Node.js (22.23.4+, 24.22.1+ หรือ 26.12.1+) และต่อเน็ต
 
 1. clone repo แล้วเปิด agent ที่ root ของ repo; skill ที่เป็นไฟล์ทั้งหมด (โปรเจกต์ 12 ตัว, `ffmpeg-skill`, whisper, Descript, hyperframes) ใช้ได้ทันทีใน Claude Code, Codex และ OpenCode
-2. Claude Code เท่านั้น: รัน `claude` แล้วกดยอมรับ trust dialog หนึ่งครั้ง จากนั้นปิดแล้วติดตั้ง plugin 4 ตัว (Claude Code ไม่ติดตั้ง plugin จาก settings ของ repo ให้เอง):
+2. **Claude Code:** รัน `claude` แล้วกดยอมรับ trust dialog หนึ่งครั้ง จากนั้นปิดแล้วติดตั้ง plugin 4 ตัว (Claude Code ไม่ติดตั้ง plugin จาก settings ของ repo ให้เอง):
 
    ```powershell
    $env:CLAUDE_CODE_SYNC_PLUGIN_INSTALL = "1"; claude -p /usage; Remove-Item Env:CLAUDE_CODE_SYNC_PLUGIN_INSTALL
    "superpowers@superpowers-dev", "ponytail@ponytail", "astral@astral-sh", "caveman@caveman" | ForEach-Object { claude plugin install $_ --scope project }
    ```
 
-3. MCP `context7` และ `rea` เริ่มเองหลัง trust; ครั้งแรกอาจ timeout ระหว่างดาวน์โหลด ให้เปิด session ใหม่ ถ้ามี API key ของ context7 ให้ตั้งเป็น environment variable `CONTEXT7_API_KEY`
+3. **Codex:** รัน `codex` แล้วกด trust โฟลเดอร์ Codex จะติดตั้ง plugin 4 ตัวเองเบื้องหลัง รอราว 1 นาทีแล้วเปิด session ใหม่ จากนั้นเปิด `/hooks` ตรวจและ trust hooks ของ ponytail ถ้า plugin ยังไม่ขึ้น ให้รัน:
 
-Codex และ OpenCode ไม่อ่าน `.claude/settings.json` กับ `.mcp.json` จึงไม่ได้ plugin 4 ตัวและ MCP 2 ตัวจาก repo นี้
+   ```powershell
+   codex plugin marketplace upgrade
+   "superpowers", "ponytail", "astral", "caveman" | ForEach-Object { codex plugin add "$_@filmcraft-skill-editer" }
+   ```
+
+4. **OpenCode:** รัน `opencode` ได้เลย ครั้งแรกจะดาวน์โหลด superpowers กับ ponytail เอง ส่วน astral กับ caveman เป็นไฟล์ใน repo
+5. MCP `context7` และ `rea` เริ่มเองทั้งสามโปรแกรม (Claude Code และ Codex เริ่มหลัง trust); ครั้งแรกอาจ timeout ระหว่างดาวน์โหลด ให้เปิด session ใหม่ ถ้ามี API key ของ context7 ให้ตั้งเป็น environment variable `CONTEXT7_API_KEY`
+
+Codex และ OpenCode ได้ครบทั้ง 10 รายการ แต่ hooks บางส่วนมีเฉพาะใน Claude Code ดู [สิ่งที่ต่างกันในแต่ละโปรแกรม](docs/third-party-skills.md#สิ่งที่ต่างจาก-claude-code)
 
 ดูรายละเอียดภาษาไทยของแต่ละ skill ได้ที่ [`wiki/index.md`](wiki/index.md)
 
@@ -125,9 +133,11 @@ skills/
     scripts/       สคริปต์ Python / แม่แบบ .jsonl
     templates/     แม่แบบสรุปงาน แผนงาน
 wiki/              ฐานความรู้ภาษาไทย (index, หน้า skill, หน้าที่ทีม)
-third_party/       skill จากภายนอก: whisper, Descript, hyperframes
-.claude/ .agents/  ตัวชี้ให้ agent เจอ skill (สร้างด้วย link_skills.py) และ plugin ของ Claude Code
-.mcp.json          MCP ของ repo: context7, rea
+third_party/       skill จากภายนอก: whisper, Descript, hyperframes, astral, caveman
+.claude/ .agents/ .opencode/  ตัวชี้ให้ agent เจอ skill (สร้างด้วย link_skills.py)
+.claude/settings.json .mcp.json  plugin และ MCP ของ Claude Code
+.codex/config.toml .agents/plugins/  plugin และ MCP ของ Codex
+opencode.json      plugin และ MCP ของ OpenCode
 docs/              รายงานสถานะ third-party skills
 filmcraft_cli.py   คำสั่ง fc
 scripts/           ตรวจเลขเวอร์ชัน (check_versions.py) และสร้างตัวชี้ skill (link_skills.py)

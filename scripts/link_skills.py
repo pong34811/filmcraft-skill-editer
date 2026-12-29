@@ -1,7 +1,8 @@
 """Write the pointer files that let Claude Code, Codex and OpenCode find every skill in this repo.
 
-Claude Code looks in .claude/skills, Codex in .agents/skills, OpenCode in both. The real skills stay
-in skills/ and third_party/. Pointers are plain files because Git on Windows may not create symlinks.
+Claude Code looks in .claude/skills, Codex in .agents/skills, OpenCode in both and in
+.opencode/skills. The real skills stay in skills/ and third_party/. Pointers are plain files because
+Git on Windows may not create symlinks.
 
     uv run --no-sync python scripts/link_skills.py           write them
     uv run --no-sync python scripts/link_skills.py --check   fail when one is missing or out of date
@@ -13,6 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 AGENT_DIRS = (".claude/skills", ".agents/skills")
+# Claude Code and Codex get these as plugins, so a pointer in AGENT_DIRS would list them twice.
+OPENCODE_DIR = ".opencode/skills"
+OPENCODE_ONLY = ("third_party/astral/", "third_party/caveman/")
 MARK = "<!-- Written by scripts/link_skills.py -->"
 
 
@@ -32,7 +36,7 @@ def pointers(root):
             f"Read that file now and follow it.\n"
             f"Paths in it are relative to `{folder}/`, not to the folder of this pointer.\n"
         )
-        for agent in AGENT_DIRS:
+        for agent in (OPENCODE_DIR,) if folder.startswith(OPENCODE_ONLY) else AGENT_DIRS:
             path = root / agent / name / "SKILL.md"
             if path in found:
                 raise ValueError(f"two skills are named {name}")
@@ -48,7 +52,7 @@ def stale(root, wanted):
     # Other tools keep their own skills in these folders; only files with MARK are ours.
     gone = [
         p
-        for agent in AGENT_DIRS
+        for agent in (*AGENT_DIRS, OPENCODE_DIR)
         for p in (root / agent).glob("*/SKILL.md")
         if p not in wanted and MARK in p.read_text(encoding="utf-8", errors="replace")
     ]

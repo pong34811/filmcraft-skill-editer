@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    "superpowers@git+https://github.com/obra/superpowers.git#v7.1.0",
+    "@dietrichgebert/ponytail@5.4.0"
+  ],
+  "mcp": {
+    "servers": {
+      "context7": { "type": "local", "command": ["npx", "-y", "@upstash/context7-mcp@4.9.20"] },
+      "rea": { "type": "local", "command": ["npx", "-y", "rea-agents@7.2.0", "mcp"] }
+    }
+  }
+}

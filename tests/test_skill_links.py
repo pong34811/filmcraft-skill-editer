@@ -19,3 +19,10 @@ def test_stale_finds_removed_skill_but_not_foreign_files(tmp_path):
     changed, gone = links["stale"](tmp_path, links["pointers"](tmp_path))
     assert {p.parent.name for p in changed} == {"new"} and len(changed) == 2
     assert gone == [old]
+
+
+def test_plugin_skills_are_linked_for_opencode_only(tmp_path):
+    skill = tmp_path / "third_party/astral/skills/uv/SKILL.md"
+    skill.parent.mkdir(parents=True)
+    skill.write_text("---\nname: uv\n---\n", encoding="utf-8")
+    assert list(links["pointers"](tmp_path)) == [tmp_path / ".opencode/skills/uv/SKILL.md"]

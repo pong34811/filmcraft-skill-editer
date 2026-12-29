@@ -1,0 +1,30 @@
+# Codex reads this file only after you trust the project, then installs the plugins itself.
+# Keep every version equal to .claude/settings.json and .mcp.json.
+[marketplaces.filmcraft-skill-editer]
+source_type = "git"
+source = "https://github.com/pong34811/filmcraft-skill-editer.git"
+ref = "main"
+sparse_paths = [".agents/plugins"]
+
+[plugins."superpowers@filmcraft-skill-editer"]
+enabled = true
+
+[plugins."ponytail@filmcraft-skill-editer"]
+enabled = true
+
+[plugins."astral@filmcraft-skill-editer"]
+enabled = true
+
+[plugins."caveman@filmcraft-skill-editer"]
+enabled = true
+
+[mcp_servers.context7]
+command = "npx"
+args = ["-y", "@upstash/context7-mcp@4.9.20"]
+env_vars = ["CONTEXT7_API_KEY"]
+startup_timeout_sec = 60
+
+[mcp_servers.rea]
+command = "npx"
+args = ["-y", "rea-agents@7.2.0", "mcp"]
+startup_timeout_sec = 60
