@@ -15,7 +15,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.14.0"
-      - run: uv sync --python 3.12 --locked --only-dev
+      - run: uv sync --python 3.12 --locked
+      - run: uv run --no-sync fc --help
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync python -m pytest -q
       - run: uv run --no-sync python scripts/check_versions.py
