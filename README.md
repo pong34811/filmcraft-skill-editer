@@ -94,7 +94,20 @@ New-Item -ItemType Junction -Path "<agent-skills-dir>\filmcraft-project-export" 
 3. เพิ่ม `version` ทุกครั้งที่แก้
 4. เพิ่มแถวใน `wiki/index.md` และหน้าใน `wiki/skills/`
 
+## ตรวจโค้ดและเวอร์ชัน
+
+ใช้ Python 3.12 และ uv ที่ราก repo โดยตั้ง `UV_PROJECT_ENVIRONMENT` เป็นพาธบน SSD หาก repo อยู่บนไดรฟ์เครือข่าย
+
+```powershell
+uv sync --locked --only-dev
+uv run --no-sync ruff check .
+uv run --no-sync python -m pytest -q
+uv run --no-sync python scripts/check_versions.py
+```
+
 ## Release
+
+- [v0.11.0](Releases/v0.11.0.md) เพิ่ม CI และตรวจเลขเวอร์ชันของ skill กับโปรเจกต์
 
 - [v0.10.0](Releases/v0.10.0.md) เพิ่ม[ตัวจับเวลา 5 ขั้นตอน](skills/filmcraft-project-export/references/timing.md)
 
