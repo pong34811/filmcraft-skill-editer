@@ -1,7 +1,7 @@
 ---
 name: filmcraft-project-export
 description: Use when building/editing/exporting FilmCraft batch jobs.
-version: 0.6.0
+version: 0.6.1
 author: Hermes
 license: MIT
 metadata:
@@ -23,15 +23,8 @@ Build one `.fcproj` per job with a `16:9` timeline per source clip, adding a `9:
 
 ## Measure pipeline stages
 
-For timed runs, prefix each existing command with the wrapper below, using the footage folder as $job. Use the matching stage name (asr, align, export, qc, copy). Direct calls remain unchanged.
-
-```powershell
-$timer = "Z:/github/filmcraft-skill-editer/skills/filmcraft-project-export/scripts/time_stage.py"
-uv run --no-sync python $timer --job $job export -- python "Z:/github/filmcraft-skill-editer/skills/filmcraft-project-export/scripts/filmcraft_export_all.py" --project $project --manifest $manifest
-Get-Content "$job/_qc/timing.jsonl" -Tail 1 | ConvertFrom-Json
-```
-
-Verify stage, UTC start, elapsed seconds and exit code against actual outputs. Exclude failed, skipped and dry runs. See [baseline commands](references/timing.md).
+For timed runs, use the [stage wrapper](references/timing-quickstart.md) and verify exit codes and outputs.
+Exclude failed, skipped and dry runs. See [baseline commands](references/timing.md) for repeat measurements.
 
 ## Always-on rules
 - **Route by the user's requested outcome:** when they name a local source and ask for an edit in FilmCraft, follow the supplied full-edit brief/cut list in an editable sequence. Do not run highlight discovery or substitute a short highlight/sample for the requested edit unless they explicitly ask for highlights or a sample. Treat an already-approved preview as a style reference, not the final deliverable. If the brief does not define the edit and full-edit versus highlight scope is genuinely unclear, ask one focused question before choosing.
@@ -49,41 +42,14 @@ Verify stage, UTC start, elapsed seconds and exit code against actual outputs. E
 - For subtitle-synced image refreshes, use the current SRT and current project readback; never execute a placement plan or JSONL generated from an older snapshot. Reuse imported cards unless the review identifies a missing or unsuitable asset.
 - Keep `export/` to what the brief actually asks for: when a superseded version is still present, move it to `_backup/<action>/` instead of deleting it, and delete permanently only when the user explicitly asks. Re-export under the same filename so existing links stay valid, with the original copied to `_backup/` first.
 
-## Retiming illustration cards to subtitles
+## Task guides
 
-1. Verify the working SRT is usable before mapping: confirm the transcription provider supports the source language and honor the user's selected source. If the user reports mismatches or the language is unsupported, do not retime/remove cards against that SRT; request a reviewed SRT or explicit approval for an alternate source. Then read the SRT for every target timeline and identify the first cue that names the visual subject/action. If an image is an inference rather than a literal cue match, label it as contextual. Do not alter subtitles during an image-only pass.
-2. Inspect the current sequence by name/item id and read its `Video 2` clips/transitions. Match cards by media name or asset id, never by timeline row order. Compare each clip's actual start/end with the full relevant cue interval; a screenshot taken mid-phrase alone cannot prove the image starts late.
-3. Anchor the card near the first relevant cue start, rounded to the sequence frame rate. Hold it through the full phrase or contiguous joke, with only a short tail, and end before the next unrelated cue. Avoid stacked/overlapping cards on V2; preserve the existing short cross-dissolves where possible. Do not force an illustration for every named entity or cue: omit cards when gameplay already communicates the idea or an overlay would obscure a key action; a timeline may have no image cards. Prefer in-game frames or game-specific official art over unrelated stock imagery, and use generic stock only when it genuinely adds context and fits the setting. When the user supplies a visual reference or explicit size/position, treat it as the spec: measure the visible card against the video viewport (not editor chrome), follow the requested placement including deliberate center alignment, and normalize apparent size across assets from their visible/alpha bounds rather than reusing the same numeric scale. For this user's centered-card reference, target a visible width of about 29% of the 16:9 frame; report any HUD/VTuber/caption overlap shown in that reference. Without a reference or explicit target, default to side cards around 20–25% of frame width in a clear corner away from HUD, VTuber, and captions. If position anchors the source-canvas center, compensate for transparent padding only after confirming the editor's anchor and scale semantics.
-4. Follow the live-app, backup, and single-writer rules above. Re-check the project after another editor saves before building commands; then edit by sequence and save through the live bridge. Use current clip ids only.
-5. After each save, read the sequence back and verify card count, start/end frames, transitions, positions/scales, and no V2 overlaps. Render a representative frame for each changed card design and compare visible size and center against the reference normalized to the video viewport; then check captions, HUD, and VTuber. Parameter readback alone cannot confirm apparent size.
-6. Before reporting, leave the live app on a timeline with a changed card and set the playhead inside its matched SRT cue; verify the active sequence/playhead and preview through the bridge. Do not leave the app on an unchanged timeline, because users may see no visible difference. If they report that the project looks unchanged, check the displayed sequence and playhead first, then switch to a changed cue rather than blindly re-saving. Report the number moved/retimed, retained, replaced, or newly imported. State that timing is matched to the SRT, not to speech audio, unless listening verification was also performed.
+- [Retiming cards](references/card-retiming.md) — open before syncing Video 2 cards to verified cues. Never assume the old order.
 
-## Split Descript SRT into short Thai phrases and import
+- [Splitting and importing Thai cues](references/subtitle-import.md) — open before creating TH Subs for either aspect.
+  Try Descript first, then Whisper if unavailable. Check drafts against audio and replace old tracks instead of disabling them.
 
-Use when the user asks for short one-line Thai subtitles for both sequences. Try Descript first; if unavailable use the Whisper fallback, following `filmcraft-thai-subtitles`. Treat either output as an unverified draft and check against audio.
-
-1. Export one raw SRT per clip into `subs/descript_mcp_raw/` or `subs/whisper_raw/`, as appropriate. Keep raw files untouched; edit a copy. Record the source, raw cue times and text, and the Descript project URL when applicable.
-   - Fast path for a local file: extract the audio (`ffmpeg -i src.mp4 -vn -c:a copy src.m4a`, ~1–2 MB per minute), call Descript `import_media` with `project_name`, `add_media {"<name>.m4a": {content_type:"audio/mp4", file_size:<bytes>}}` and `add_compositions` referencing it, `curl -X PUT -H "Content-Type: application/octet-stream" --data-binary @src.m4a <upload_url>`, then `wait_for_job` and `export_transcript {project_id, format:"srt", include_speaker_labels:"off"}`. Import already transcribes, so `transcribe_audio_video` is not needed; a 70 s clip takes ~30 s versus uploading a multi-hundred-MB MP4.
-   - If one Descript MCP server name reports not connected, search the tool list for another Descript server instance (e.g. `mcp__editor_descript_*`) before declaring transcription blocked.
-2. Split each raw cue, not the whole clip. Tokenize Thai with `pythainlp.word_tokenize(..., engine="newmm")`; never split a Latin/game token (`Teemo`, `Anivia`, item/ability names). Hard-split at ≤14 Thai characters per line, one line only, no wrapping. Merge pieces only when the merged text is still ≤14 Thai characters and the join needs no space; never insert a Thai–Thai space. If a merge would exceed 14, keep the pieces separate even when the gap is <0.3 s.
-3. If the raw text has no phrase boundary or a pause-sync chunk is coarser than the raw cue (one chunk covering several cues, or no pause inside), split the raw cue at phrase/verb/clause boundaries and distribute inside that cue's start/end; do not wait for a pause that is not there and do not cut mid-word or mid-Latin-token. If there is genuinely no usable boundary, leave one cue and flag it for listening.
-4. Place pieces at speech boundaries by listening, within the raw cue's start/end; do not time them proportionally to characters. Aim for 0.5–1.5 s per cue where speech permits, without overlaps; flag exceptions for review.
-5. Lint every file before import: Thai chars ≤14, one line, no Thai–Thai internal spaces, no <0.5 s, no >1.5 s, no overlaps, no empty text. Fix the file when the lint fails; do not weaken the lint. Also flag any cue with <50% Thai characters (Latin-only, English, or a non-Thai hallucination) for a listening check.
-6. Verify the split against the raw text: whitespace-normalized concatenation of cue texts must equal the raw cue concatenation after documented corrections. A re-split may move boundaries, not words or meaning. Fix clear non-Thai hallucinations only with same-transcript or on-screen evidence; otherwise replace with a short neutral marker or leave the cue flagged. Never import an unverified different-language cue as if it were the spoken text.
-7. Import one SRT per clip into both of that clip's sequences, through the live bridge with the app open and a valid token. One `file.save` after all sequences. Command shape:
-   `import_srt_filmcraft.py --live --port 9876 --sequence <seq-id> --srt <clip>_th.srt --name "TH Subs" --format 16x9 --size 56 --margin 0.19 --replace --no-save`
-   For 9:16 use `--format 9x16` and the placement rule below (on the seam between the top image and the bottom pane, above the face; if it overlaps, move the bottom crop down); pass the tested layout style (1056/864 bottom 0.45/size 56/outline 6; 608/1312 top 0.2974/size 46/outline 8), because a fixed bottom margin may cover the face. `--live` and `--project` cannot be combined: the app must already show the project (`filmcraft_control.py launch --project <job>.fcproj`). `--replace` replaces an existing track; it does not append. Always pass the layout's size/anchor/outline and the margin explicitly (size 56/outline 6 for 1056/864; size 46/outline 8 for 608/1312). Do not save inside the per-sequence loop.
-8. Verify each import: `sequence.open {"item": <seq-id>}`, then `captions.list` its `TH Subs` track; the cue count must equal the SRT count. Track IDs are scoped to the active sequence — opening the wrong sequence first makes a valid track look missing (`no such caption track`). Render one frame per layout at a cue boundary and confirm the text is inside the frame, not over the HUD/VTuber, with size 56 and the expected margin.
-9. Report per-clip and total cue counts, the style, the project path/revision, and a short list of unverified lines (non-Thai/English or flagged for listening). Do not call the text "confirmed" from two engines agreeing; the listen list is part of the deliverable.
-
-## Remove subtitle tracks across timelines
-
-Use when the user asks to remove subtitles from the project, not to delete the timelines or standalone SRT files.
-
-1. Follow the live-app, verified-backup and single-writer rules above. If an existing app session has unsaved changes and cannot be controlled through the bridge, ask the user to save and close it; verify the process has actually exited before reopening with control enabled. Never overwrite a live unsaved state with a saved snapshot.
-2. Read `inspect project --bridge` and recursively collect every requested `type: Sequence` item's current `item` ID, including sequences inside bins. Count and classify both aspect sets from the current project; do not assume the previous count is still correct.
-3. For each target ID, run `sequence.open {"item": <id>}`, then `captions.list`. Delete each requested track using `captions.deleteTrack {"track": <track-id>}` and list again to confirm it is gone. Track IDs and `captions.list` are scoped to the active sequence, so open each sequence immediately before using them. Stop on any error; preserve independent SRT files.
-4. Save once through the bridge, then reopen each target sequence and verify `captions.list` shows no tracks in the requested scope. Check `inspect project` reports `dirty:false`, and report the verified counts by aspect and the backup location. Existing exported videos are unchanged and require a fresh export to remove burned-in subtitles.
+- [Removing caption tracks](references/subtitle-removal.md) — open for subtitle removal only. Keep timelines and standalone SRTs.
 
 ## 9:16 caption placement: on the seam (two layers touching)
 
@@ -95,29 +61,10 @@ Use this for the standard two-pane `Short 9x16` (game top y 0–1056, VTuber bot
 4. Cards/other V2 overlays near the seam/face: move or shrink them so they do not touch the caption block. A card may sit above the seam, not over the text.
 5. Verify with frames at the first, middle, and last caption-bearing cue and at a card: block on the seam, face clear (or lower by crop), no bottom-UI overlap, same position across the clip. Check both aspects when the 16:9 twin has a different safe area.
 
-## Deleting timelines (cleanup)
+## Timeline cleanup
 
-Use when the request is to remove one or more timelines/sequences from a live project (e.g. drop unused `9x16` versions after the 16:9 edits are finished).
-
-1. Build the target set from the current file, not from a summary. Read the saved `.fcproj` (read-only) to list each sequence's id, name, width×height, and item counts per video/audio track; `inspect project` is enough for ids/names/dimensions. A timeline with one full-length clip is not empty — check clip counts and sources before deleting. Confirm the aspect set by dimensions/name, and re-check immediately before writing because another editor may save.
-2. Back up the project next to it (`_backup/<name>_before_delete_<action>_<HHMMSS>.fcproj`) and verify the copy's SHA-256 equals the source.
-3. Confirm single writer: the live app is open with `--control <port>`, `inspect project --bridge` reports `dirty:false`, and no other editor is active. If the active sequence is in the delete list, expect the app to switch or close it; record the new `activeSequence` after save.
-4. Delete the sequence items with `project.delete` (there is no `sequence.delete` command), params `{"items":[ids]}`, then `file.save`:
-
-```jsonl
-{"id":"project.delete","params":{"items":[140,152,164,176,188,200,212,224,236,248]}}
-{"id":"file.save","params":{}}
-```
-
-Run through `filmcraft-cli run delete.jsonl --bridge 127.0.0.1:9876 --compact` with `FILMCRAFT_CONTROL_TOKEN` exported. Use the current ids from step 1; ids shift after deletions.
-5. Verify after save:
-   - `inspect project --bridge` shows `dirty:false`, the expected sequence count, and no target ids/names.
-   - Diff the saved `.fcproj` before/after: every kept sequence's dimensions, video/audio item counts, V1/V2 counts, and transition counts must be identical; only the target ids should be absent. `scripts/fc_sequence_manifest.py <before> <after>` prints this manifest and diff.
-   - Media item count must be unchanged — deleting a sequence should not delete its media.
-   - If practical, export or render a 3 s QC of a kept sequence to confirm the saved project still opens and renders.
-6. If the manifest shows unintended changes, restore the backup and start over; do not retry a partially saved project.
-
-After saving, if the user reports the app still shows old timelines, compare the app's open `path`/`revision` with the saved file; they may be looking at a stale open instance or an export. Do not re-save or re-edit blindly — reopen the project file and verify.
+Before [deleting requested timelines](references/timeline-cleanup.md), verify the backup and live target IDs.
+Preserve source media and kept sequences. Restore on unexpected changes, never retry a partial deletion blindly.
 
 ## Batch close-out and Thai summary
 
@@ -152,18 +99,10 @@ Use after the last edit of a multi-clip batch, or when asked "สรุปงา
 8. Probe every export with ffprobe: h264, expected width×height, 60/1, AAC audio, duration ≈ source/sequence. Fix path/preset/offline media before the full run.
 9. For a full batch, run the export as a tracked background job with completion notification (the terminal tool rejects `nohup`/`&` wrappers) and poll its log; headless 1080p60 software encoding is slower than real time — budget minutes per clip, not seconds. When the job folder is on `G:/My Drive`, set the export `path` to a local scratch folder, then `cp` the MP4 into `export/` and the SRT into `subtitle/` (same stem) and compare size/MD5 again after ~1 min: files exported straight onto the Drive mount have vanished minutes later, and `exportMedia` can report `bytes: 0` for them.
 
-## Audio-only re-export (level fix without re-rendering)
+## Audio-only corrections
 
-Use when a finished export needs an audio correction — overall loudness, a hot hook, a level jump at a section boundary — while picture, cuts, burned-in captions and subtitle timings are already correct.
-
-1. Decide what must not change. If only audio level is wrong, never re-encode the video: `-c:v copy` keeps the exact picture and leaves burned-in captions and the sidecar SRT valid, because no frame moved. A video re-encode costs time, adds a generation, and can throw a burned-in subtitle track out of step with the new audio.
-2. Measure the file and each section that has its own level (hook vs body, per clip) before choosing gains: `ffmpeg -hide_banner -nostats -i in.mp4 -map 0:a:0 -af loudnorm=I=-14:TP=-1.5:print_format=json -f null -`. For a quick segment, put `-t`/`-ss` before `-i`. A single overall number hides a section jump — that is the exact failure a level check alone misses.
-3. Turn each change into a linear gain and write a piecewise `volume` expression with precomputed constants: `volume='<lin_main>+(<lin_hook>-<lin_main>)*lt(t,<cut>)':eval=frame`, where `<cut>` is the picture cut in seconds at the timeline frame rate. Precompute `10**(dB/20)` yourself; do not put `pow()` or division inside the expression (it can fail at graph build and waste a long render), and test the filter on a 2 s sample before the full file.
-4. Cap true peak with `alimiter=limit=<linear of the TP target>:attack=5:release=50:level=false` before the AAC encode, then measure the encoded file. AAC overshoot adds roughly 0.5 dB of true peak, so if the delivered file must meet −1.5 dBTP, limit around −2.0 dB pre-encode. The only measurement that counts is the one after encoding.
-5. Render to `_work/` with `-map 0:v:0 -map 0:a:0 -c:v copy -af "<filters>" -c:a aac -b:a 320k -ar 48000 -movflags +faststart out.mp4`.
-6. Verify before swapping: `ffprobe` for codec, size, fps, `nb_frames`, duration, audio rate and channels; `loudnorm` on the final file for the overall and each section; and video-stream identity via `ffmpeg -map 0:v:0 -c copy -f md5 -` on both files. Equal md5 plus the same frame count proves the picture is untouched; any mismatch means stop and restore the backup.
-7. Copy the original to `_backup/<action>/`, then `mv` the new file over the old name. Keep `export/` to the brief's deliverables; write SRTs to `subtitle/` with the same stems.
-8. Report measured I/TP per section, the artifact checked (name, size, frames, md5), and what was not measured (for example no ear check).
+Open [audio-only re-export](references/audio-only.md) for level fixes with locked picture and captions.
+Copy the video stream, verify each section and back up the original before replacement.
 
 ## Verify
 - `inspect project` counts and one `inspect sequence` per aspect.
