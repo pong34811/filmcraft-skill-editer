@@ -1,7 +1,7 @@
 ---
 name: filmcraft-thai-subtitles
 description: Use when making Thai subs for FilmCraft, SRT to captions.
-version: 0.1.7
+version: 0.2.0
 ---
 
 # FilmCraft Thai Subtitles
@@ -29,6 +29,7 @@ Past batch work exposed three recurring subtitle failures: timings drift when cu
 1. Work from the **locked edited dialogue audio**. Reuse an existing Descript transcript for that exact edit; otherwise transcribe with Descript MCP (`import_media` or `transcribe_audio_video`, then `wait_for_job` and `export_transcript`). If Descript cannot be used (tools missing, sign-in/quota failure, or calls fail after testing the `descript` server), tell the lead and switch at once to local GPU **two-engine `faster-whisper` via `uv`** (automatically loads `nvidia-cublas-cu12` / `nvidia-cudnn-cu12` DLLs via `gpu_env.py`, runs models sequentially to fit 4 GB VRAM, reduces `batch_size` and falls back to CPU with `WARNING` on OOM while preserving completed results, and keeps Engine A/B agreement check; Engine A defaults to `medium` if `TH_WHISPER_CT2` is unset — set `TH_WHISPER_CT2` to your converted `biodatlab/whisper-th-large-v3-combined` CT2 dir for the Thai fine-tune):
    `uv run --group asr python "$K/transcribe_two_engine.py" --dir "<subs>/subfix"`
    For first-time Thai model conversion, follow [Thai CT2 setup](references/thai-ct2-setup.md) outside the repo and set `TH_WHISPER_CT2`.
+   Unchanged audio reuses cached text without loading a model. After re-cutting audio pass the clip ID or `--force`. See [ASR cache and compute type](references/asr-cache.md) for stale text, model changes or low VRAM.
    (Still a draft — always proofread numbers/names against audio, e.g. `1,000` vs `หนึ่งหมื่น`, `Creeper`.)
    Only if `faster-whisper` cannot run at all, use the WhisperX CPU last-resort fallback (`C:/Users/pc-server/tools/whisperx-venv/Scripts/whisperx.exe "<dialogue.wav>" --model large-v3 --language th --no_align --device cpu --compute_type int8 --chunk_size 6 --output_format srt --output_dir "<subs>/whisper_raw"`). Never stop and wait for the user. Do not use FilmCraft transcription.
 2. Proofread the transcript (Descript or Whisper) against the edited audio, especially names, numbers, and words near cuts. Keep uncertain phrases flagged for a listen-through; do not invent text.
