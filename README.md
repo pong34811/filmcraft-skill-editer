@@ -43,7 +43,9 @@
 เครื่องมือ third-party 9 รายการที่ติดตั้งใน user-level assistant configuration แยกจาก skill ที่ทีมดูแลใน repo และ `ffmpeg-skill` ที่ vendored อยู่. ดู [`docs/third-party-skills.md`](docs/third-party-skills.md) สำหรับ scope, เวอร์ชัน/commit, always-on context, breaking changes และความเข้ากันได้. รายงานเป็น snapshot ตามวันที่ตรวจ ให้ตรวจ upstream ก่อนอัปเดต.
 
 - Claude plugins ที่ทำงานตลอด session มี context ประมาณ 3,826 tokens/session สำหรับ caveman, superpowers, ponytail และ astral; ตัวเลขนี้ไม่รวม MCP tool schemas.
-- ใช้ Hyperframes เตรียมภาพหรือกราฟิกเพื่อนำเข้า FilmCraft; FilmCraft ยังคงเป็นโปรแกรมตัดต่อและ export หลัก.
+- `superpowers` ใช้รุ่น 7.1.0 จาก `superpowers@superpowers-dev` (`522986d`); แม้ plugin อาจสร้าง branch อัตโนมัติเมื่อเริ่ม plan จาก `main` ให้ยึด `AGENTS.md` ซึ่งกำหนดให้ repo นี้ทำงานบน `main` เท่านั้น.
+- ใน `~/.config/opencode/skills/` มี 13 junction ไปยัง `~/.agents/skills/`: Hyperframes 9 รายการ และ `figma`, `media-use`, `remotion-to-hyperframes`, `slideshow`; ใช้ Hyperframes เตรียมภาพหรือกราฟิกเพื่อนำเข้า FilmCraft ซึ่งยังเป็นโปรแกรมตัดต่อและ export หลัก.
+- Descript Skills มี junction `~/.claude/skills/descript-skills` → `~/.claude/commands/descript-skills`, มี `references/` ครบ และ auto-discover `ascii-video`, `blog-post-social-video`, `podcast-edit`.
 - Whisper skill ทั่วไปเป็นเอกสารอ้างอิง; ซับไทยให้ใช้ Descript ก่อน แล้วใช้ faster-whisper เป็น fallback พร้อม proofread, resegment และ lint ตาม `filmcraft-thai-subtitles`.
 
 ## ถอดเสียงเป็นซับไทย
