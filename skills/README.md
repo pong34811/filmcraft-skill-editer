@@ -19,7 +19,7 @@
 | [`filmcraft-project-export`](filmcraft-project-export/SKILL.md) | 0.8.2 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน |
 | [`filmcraft-clip-covers`](filmcraft-clip-covers/SKILL.md) | 0.1.1 | ปกคลิป 16:9 และ 9:16 จากเฟรมจริงของคลิป |
 | [`katy404-series-workflow`](katy404-series-workflow/SKILL.md) | 0.3.4 | ซีรีส์ Katy404 รายวัน ตั้งแต่ตัดจนปิดงาน |
-| [`filmcraft-mcp-setup`](filmcraft-mcp-setup/SKILL.md) | 0.0.3 | ตั้งค่า FilmCraft MCP server และ control port |
+| [`filmcraft-mcp-setup`](filmcraft-mcp-setup/SKILL.md) | 0.0.4 | ตั้งค่า FilmCraft MCP server และ control port |
 
 ## Skill third-party (ใน repo 10 รายการ และแนวคิดอ้างอิง 1 รายการ)
 

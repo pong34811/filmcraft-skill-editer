@@ -1,7 +1,7 @@
 ---
 name: filmcraft-mcp-setup
 description: Use when setting up FilmCraft MCP and control server.
-version: 0.0.3
+version: 0.0.4
 ---
 
 <!-- Written by scripts/link_skills.py -->

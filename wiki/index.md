@@ -19,7 +19,7 @@
 | [[skills/filmcraft-project-export\|filmcraft-project-export]] | 0.8.2 | งานชุดหลายคลิปในโปรเจกต์เดียว (16:9 + 9:16 ต่อคลิป): สร้าง ใส่ซับ ตั้งเวลาการ์ด export และปิดงานด้วย `batch_closeout_check.py` + สรุปภาษาไทย · `filmcraft_export_all.py` ข้ามตัวที่ไม่เปลี่ยนและทำพร้อมกันได้ด้วย `--jobs` |
 | [[skills/filmcraft-clip-covers\|filmcraft-clip-covers]] | 0.1.1 | ทำปกคลิป 16:9 และ 9:16 จากเฟรมจริงของคลิปและภาพตัวละครอ้างอิง (`make_covers.py`, `frame_sheet.py`) พร้อมตรวจข้อมูลส่วนตัวและเครดิต · สไตล์ `classic` หรือ `label` |
 | [[skills/katy404-series-workflow\|katy404-series-workflow]] | 0.3.4 | ตัดคลิป Katy404 รายวันตามมาตรฐาน Day 46 / สไตล์ Day 47–48 (`build_fc_day.py`), ปิดงานด้วย `closeout_qc.py` และสรุปงานทั้งโปรเจกต์ภาษาไทย |
-| [[skills/filmcraft-mcp-setup\|filmcraft-mcp-setup]] | 0.0.3 | ตั้งค่า FilmCraft MCP server, `FILMCRAFT_CONTROL_TOKEN`, control port และทดสอบการเชื่อมต่อ `--bridge` |
+| [[skills/filmcraft-mcp-setup\|filmcraft-mcp-setup]] | 0.0.4 | ตั้งค่า FilmCraft MCP server, `FILMCRAFT_CONTROL_TOKEN`, control port และทดสอบการเชื่อมต่อ `--bridge` |
 
 ## Skill third-party (ใน repo 10 รายการ และแนวคิดอ้างอิง 1 รายการ)
 
