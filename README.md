@@ -18,7 +18,7 @@
 | [`filmcraft-clip-covers`](skills/filmcraft-clip-covers/SKILL.md) | 0.1.0 | ปกคลิป 16:9 + 9:16 ต่อคลิป: ตัวละครจากภาพอ้างอิง ข้อความจากเนื้อหาจริง พื้นหลังจากเฟรมของคลิป ตัดชื่อแชต/QR/ข้อมูลส่วนตัว เก็บข้างไฟล์คลิป |
 | [`filmcraft-mcp-setup`](skills/filmcraft-mcp-setup/SKILL.md) | 0.0.2 | ตั้งค่า FilmCraft MCP server และ control port |
 | [`katy404-series-workflow`](skills/katy404-series-workflow/SKILL.md) | 0.3.1 | ซีรีส์ Katy404 รายวัน: มาตรฐาน Day 46 และสไตล์ Day 47–48; แนวตั้ง 2 ชั้น (`two_pane`) และบันทึก Day 54 |
-| [`youtube-downloader`](skills/youtube-downloader/SKILL.md) | 0.0.2 | โหลดคลิป/เพลย์ลิสต์ YouTube ลงโฟลเดอร์ฟุตเทจ พร้อมตรวจไฟล์ |
+| [`youtube-downloader`](skills/youtube-downloader/SKILL.md) | 0.0.3 | โหลดคลิป/เพลย์ลิสต์ YouTube ลงโฟลเดอร์ฟุตเทจ พร้อมตรวจไฟล์ |
 | [`filmcraft-stream-highlights`](skills/filmcraft-stream-highlights/SKILL.md) | 0.3.4 | หาไฮไลต์ 30 วิ–3 นาทีจากไลฟ์ YouTube/ไลฟ์ยาว แล้วสร้าง Timeline ต่อคลิป; คะแนนไวรัล 0–100 + สัญญาณแชต/"clip that" แบบ StreamLadder; โปรไฟล์เกม/หัวข้อใน `references/topics/` + บังคับเก็บ `.fcproj` ในโฟลเดอร์ที่สั่งงาน |
 | [`ffmpeg-skill`](skills/ffmpeg-skill/SKILL.md) | 4.40.17 | (third-party จาก kajisho5) แก้/ตรวจวิดีโอด้วย FFmpeg ในเครื่อง: probe, ตัด, ซับ, loudness, ตรวจไฟล์ก่อนส่ง |
 
@@ -117,6 +117,8 @@ uv run --no-sync python scripts/check_versions.py
 ```
 
 ## Release
+
+- [v0.15.0](Releases/v0.15.0.md) คัดลอกไฟล์และคำนวณ BLAKE3 ไปพร้อมกัน พร้อมสำรอง SHA-256 เมื่อไม่มี blake3
 
 - [v0.14.0](Releases/v0.14.0.md) export หลาย sequence พร้อมกันด้วย --jobs และข้ามตัวที่ไม่เปลี่ยน
 
