@@ -1,7 +1,7 @@
 ---
 name: filmcraft-mcp-setup
 description: Use when setting up FilmCraft MCP and control server.
-version: 0.0.2
+version: 0.0.3
 ---
 
 # FilmCraft MCP & Control Server Setup
@@ -56,7 +56,7 @@ claude mcp add filmcraft -- node "C:\Users\pc-server\tools\filmcraft-mcp-server\
 5. Launch FilmCraft with `--control 9876` on a project:
 
 ```powershell
-uv run --no-sync python "C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\filmcraft-thai-subtitles\scripts\filmcraft_control.py" launch --project "C:\Users\pc-server\OpenBot\Shared\filmcraft\projects\<project>.fcproj"
+uv run --no-sync python "Z:\github\filmcraft-skill-editer\skills\filmcraft-thai-subtitles\scripts\filmcraft_control.py" launch --project "C:\Users\pc-server\OpenBot\Shared\filmcraft\projects\<project>.fcproj"
 ```
 
 ## Verify
@@ -66,7 +66,7 @@ uv run --no-sync python "C:\Users\pc-server\Desktop\filmcraft-skill-editer\skill
 ```powershell
 $env:FILMCRAFT_CONTROL_TOKEN = [Environment]::GetEnvironmentVariable("FILMCRAFT_CONTROL_TOKEN", "User")
 $env:FILMCRAFT_CONTROL_PORT = [Environment]::GetEnvironmentVariable("FILMCRAFT_CONTROL_PORT", "User")
-uv run --no-sync python "C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\filmcraft-thai-subtitles\scripts\filmcraft_control.py" status
+uv run --no-sync python "Z:\github\filmcraft-skill-editer\skills\filmcraft-thai-subtitles\scripts\filmcraft_control.py" status
 & "C:\Program Files\FilmCraft\filmcraft-cli.exe" --bridge "127.0.0.1:9876" inspect project --compact
 ```
 

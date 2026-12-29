@@ -1,7 +1,7 @@
 ---
 name: filmcraft-project
 description: Use when starting a FilmCraft job, create the .fcproj.
-version: 0.0.3
+version: 0.0.4
 ---
 
 <!-- Written by scripts/link_skills.py -->

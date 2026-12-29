@@ -15,7 +15,7 @@ skills/
 
 - Name each skill folder in lowercase with hyphens, for example `filmcraft-project-setup`.
 - Keep one skill for one job. Split a skill when it covers two different jobs.
-- **One source of truth:** FilmCraft skills live only in `C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills`. Edit them here. The skill folders in this repo (`.claude/skills`, `.agents/skills`, `.opencode/skills`) hold only pointers: after you add, rename or remove a skill, or change its frontmatter, run `uv run --no-sync python scripts/link_skills.py` and commit the result; never edit a pointer by hand. User-level skill folders must link here with a directory junction, not hold a copy.
+- **One source of truth:** FilmCraft skills live only in `Z:\github\filmcraft-skill-editer\skills`. Edit them here. The skill folders in this repo (`.claude/skills`, `.agents/skills`, `.opencode/skills`) hold only pointers: after you add, rename or remove a skill, or change its frontmatter, run `uv run --no-sync python scripts/link_skills.py` and commit the result; never edit a pointer by hand. User-level skill folders must link here with a directory junction, not hold a copy.
 
 ## SKILL.md format
 

@@ -1,7 +1,7 @@
 ---
 name: filmcraft-thai-subtitles
 description: Use when making Thai subs for FilmCraft, SRT to captions.
-version: 0.2.3
+version: 0.2.4
 ---
 
 # FilmCraft Thai Subtitles
@@ -49,7 +49,7 @@ Set these once per shell:
 
 ```bash
 F="/c/Program Files/FilmCraft/filmcraft-cli.exe"
-K=C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/filmcraft-thai-subtitles/scripts
+K=Z:/github/filmcraft-skill-editer/skills/filmcraft-thai-subtitles/scripts
 W=C:/Users/pc-server/OpenBot/Shared/filmcraft/subs
 P="<footage_dir>/<job>.fcproj"   # fall back to Shared/filmcraft/projects/<job>.fcproj if no footage folder
 ```

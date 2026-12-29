@@ -1,7 +1,7 @@
 ---
 name: katy404-series-workflow
 description: Use when editing a Katy404 rice day, build to close-out.
-version: 0.3.3
+version: 0.3.4
 author: Hermes
 metadata:
   hermes:
@@ -12,7 +12,7 @@ metadata:
 
 One day of the Katy404 "ปลูกข้าวจนกว่าจะ 10K ผู้ติดตาม" series in FilmCraft: build one `.fcproj` with `Main 16x9` + `Short 9x16` from a plan JSON (Day 46 standard), export both, then close out with a final QC and a Thai whole-project summary. Thai text comes from Descript MCP only (`filmcraft-thai-subtitles`); export details are in `filmcraft-render-video`.
 
-Skill dir: `C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\katy404-series-workflow` (below: `SK`).
+Skill dir: `Z:\github\filmcraft-skill-editer\skills\katy404-series-workflow` (below: `SK`).
 
 ## When to use
 
@@ -31,8 +31,8 @@ Skill dir: `C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\katy404-ser
 2. Read `SK/references/filmcraft-day-edit.md` (cut list, 6 speech beats, track table, layout math, audio, caption placement, export).
 3. Copy `SK/templates/day46-filmcraft-plan.json` to `$JOB/katy404_day<N>_plan.json`, set paths, segments, beats and avatar boxes measured on this day's frame, then run:
    ```bash
-   uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/build_fc_day.py" "$JOB/katy404_day<N>_plan.json" --dry-run
-   uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/build_fc_day.py" "$JOB/katy404_day<N>_plan.json"
+   uv run --no-sync python "Z:/github/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/build_fc_day.py" "$JOB/katy404_day<N>_plan.json" --dry-run
+   uv run --no-sync python "Z:/github/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/build_fc_day.py" "$JOB/katy404_day<N>_plan.json"
    ```
    Exit 0 built + read back, 1 CLI/readback failure, 2 bad plan (incl. black-edge layout), 3 project exists.
 4. Binding user rules: one project / two sequences (no separate projects, no 1:1); landscape first; open on "สวัสดี", drop menu + "1 2 3", cut pauses, end after "บ๊ายบาย"; captions Mitr Bold 56, outline 6, one line ≤14 code points, lineSpacing 2.0, margin 0.1706 (16:9) / bottom 0.4302/size 56/outline 6 (9:16 standard 1056/864; tested: text bottom ~37 px above the seam, above the face, not centered); for 608/1312 use top 0.2814/size 46/outline 8 (tested: centered on the seam); 0.683 bottom is clamped to 0.45, exactly one `TH Subs` per sequence. `Short 9x16` layout: the user's latest choice wins. Day 47/48 style = game top, VTuber band bottom, plus a full-screen VTuber layer (V4) on zoom beats; the team-noted alternative is two layers only (game y 0–1056, VTuber pane 1080×864, no blur, `filmcraft-square` Mode B). Ask when the brief names neither.
@@ -50,18 +50,18 @@ A QC from before the last change (caption size, re-split, re-export) or the expo
 
 1. Project readback:
    ```bash
-   uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/fc_day_inspect.py" "$JOB/katy404_day<N>.fcproj"
+   uv run --no-sync python "Z:/github/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/fc_day_inspect.py" "$JOB/katy404_day<N>.fcproj"
    ```
    Both sequences same frames, one `TH Subs` each with size/margins above. MD5 equal to the Shared master if one exists; every media path in the project points into `G:`.
 2. File QC, once per MP4 (use `export/` for the vertical file; SRTs in `subtitle/`):
    ```bash
-   uv run --no-sync python "C:/Users/pc-server/Desktop/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/closeout_qc.py" "$JOB/Katy404_Day<N>_16x9_56.mp4" --compare-dir "C:/Users/pc-server/OpenBot/Shared/filmcraft/export" --strip-dir "C:/Users/pc-server/AppData/Local/hermes/cache/scratch/day<N>_closeout"
+   uv run --no-sync python "Z:/github/filmcraft-skill-editer/skills/katy404-series-workflow/scripts/closeout_qc.py" "$JOB/Katy404_Day<N>_16x9_56.mp4" --compare-dir "C:/Users/pc-server/OpenBot/Shared/filmcraft/export" --strip-dir "C:/Users/pc-server/AppData/Local/hermes/cache/scratch/day<N>_closeout"
    ```
    Exit 0 = PASS: h264/aac, 1920×1080 / 1080×1920, −14±0.5 LUFS, true peak ≤ −1, no black, MD5 equal to the Shared export.
 3. Look at each `<name>_capband.png` (tile n = second n, row-major): every cue whole and clear of face, hotbar and hearts. Report touching cues with their second; keep the standard bottom margin 0.4302 and list them as open; the text is not centered (test: ~37 px above the seam at size 56); for 608/1312 use top 0.2814/size 46/outline 8.
 4. Job folder holds the final MP4s and `.fcproj`. From Day 48 the finals go straight into `$JOB/export/` as `Katy404_Day<N>_16x9_final.mp4` / `_9x16_final.mp4`, each with a `.srt` sidecar; older exports move to `$JOB/_backup/exports_old_<stamp>/`. Day 46 convention: deliver only the last version (`_56` = caption-size-56 export; older `_final`, `_subs_v2`, … stay in Shared). Note SRTs/scripts left only in Shared.
 5. A file on `G:/My Drive` is not proof of online sync: check the Drive web page or report "not verified". YouTube upload is the user's step.
-6. `git -C C:/Users/pc-server/Desktop/filmcraft-skill-editer status --short skills/` → list uncommitted skills; commit only when asked.
+6. `git -C Z:/github/filmcraft-skill-editer status --short skills/` → list uncommitted skills; commit only when asked.
 7. Write the summary in plain Thai from `SK/templates/project-summary-th.md` (8 sections: งานที่ได้รับ, ผลงานที่ส่งมอบ, สิ่งที่ตัดต่อ, ซับไทย, สิ่งที่เปลี่ยนระหว่างทาง, สกิลและเอกสาร, ใครทำอะไร, ที่ยังเปิดอยู่). Name who measured any number you did not measure yourself.
 
 ### C. Review → final handoff (_review → _final)

@@ -1,7 +1,7 @@
 ---
 name: youtube-downloader
 description: Use when downloading YouTube videos/playlists as footage.
-version: 0.0.4
+version: 0.0.5
 author: claude
 metadata:
   hermes:
@@ -12,7 +12,7 @@ metadata:
 
 Download a YouTube video or playlist (usually multi-hour VTuber VODs) with `yt-dlp`, stage it on a local data drive, then copy verified MP4s into the user's `G:/My Drive/FilmCraft/<Channel>/<YYYY-MM>` folder.
 
-Skill dir: `C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\youtube-downloader` (below: `SK`).
+Skill dir: `Z:\github\filmcraft-skill-editer\skills\youtube-downloader` (below: `SK`).
 
 ## When to use
 
