@@ -21,6 +21,7 @@ include = [
     "/skills/filmcraft-thai-subtitles/scripts/transcribe_two_engine.py",
     "/skills/filmcraft-thai-subtitles/scripts/build_srt_aligned.py",
     "/skills/filmcraft-thai-subtitles/scripts/gpu_env.py",
+    "/skills/filmcraft-thai-subtitles/scripts/asr_cache.py",
     "/skills/filmcraft-thai-subtitles/scripts/filmcraft_control.py",
     "/skills/katy404-series-workflow/scripts/closeout_qc.py",
     "/skills/youtube-downloader/scripts/stage_copy_verify.py",

@@ -11,7 +11,7 @@
 | [`filmcraft-project`](skills/filmcraft-project/SKILL.md) | 0.0.3 | เริ่มงานใหม่: สร้าง `.fcproj` นำเข้าคลิป สร้าง Timeline |
 | [`filmcraft-square`](skills/filmcraft-square/SKILL.md) | 0.3.2 | Timeline 16:9 / 9:16, ซูม VTuber, เลย์เอาต์แนวตั้ง 2 ชั้น |
 | [`filmcraft-workflow-edit`](skills/filmcraft-workflow-edit/SKILL.md) | 0.2.2 | ตัดคลิปให้น่าดู: ฮุค ซูม ทรานซิชัน BGM |
-| [`filmcraft-thai-subtitles`](skills/filmcraft-thai-subtitles/SKILL.md) | 0.1.7 | ซับไทยจาก Descript MCP → SRT → แทร็ก `TH Subs`; งานชุดหลายคลิป: ถอดจากเสียงที่ตัดแล้วด้วย 2 โมเดล + จับเวลาด้วย forced alignment + listen list |
+| [`filmcraft-thai-subtitles`](skills/filmcraft-thai-subtitles/SKILL.md) | 0.2.0 | ซับไทยจาก Descript MCP → SRT → แทร็ก `TH Subs`; งานชุดหลายคลิป: ถอดจากเสียงที่ตัดแล้วด้วย 2 โมเดล + จับเวลาด้วย forced alignment + listen list |
 | [`filmcraft-overlay-cards`](skills/filmcraft-overlay-cards/SKILL.md) | 0.0.2 | การ์ดภาพประกอบตรงคำพูด ทั้ง 16:9 และ 9:16 |
 | [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.8.0 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน; QC ก่อน export สุดท้าย |
 | [`filmcraft-render-video`](skills/filmcraft-render-video/SKILL.md) | 0.0.6 | export MP4 และตรวจไฟล์ก่อนส่งมอบ |
@@ -119,6 +119,8 @@ uv run --no-sync python scripts/check_versions.py
 ## Release
 
 - [v0.14.0](Releases/v0.14.0.md) export หลาย sequence พร้อมกันด้วย --jobs และข้ามตัวที่ไม่เปลี่ยน
+
+- [v0.13.0](Releases/v0.13.0.md) เก็บผลถอดเสียงไว้ใช้ซ้ำ ไม่ต้องโหลดโมเดลเมื่อเสียงไม่เปลี่ยน
 
 - [v0.12.0](Releases/v0.12.0.md) เพิ่มคำสั่ง fc สำหรับ 5 ขั้นตอน
 
