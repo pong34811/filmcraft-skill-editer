@@ -14,6 +14,14 @@
 | [rea](https://github.com/morluto/rea) | global npm package; คงค่า MCP user เดิมไว้ | `rea-agents` 7.2.0 (จาก 6.7.0) | 7.2.0 | ไม่รัน `rea setup` และไม่ติดตั้ง `frida`/dynamic engine เพราะโปรเจกต์ไม่ต้องใช้ engine นี้ |
 | [caveman](https://github.com/JuliusBrussee/caveman) | Claude plugin จาก marketplace `caveman` | 5.1.0; `95227c7` | v5.1.0 / HEAD | ติดตั้งแล้ว แต่ plugin แจ้งว่าไม่ติดตั้ง yarn/pnpm dependencies จึงอาจมีบางส่วนใช้ไม่ได้ |
 
+## ffmpeg-skill (vendored ใน repo)
+
+| upstream | วิธีติดตั้งและ scope | เวอร์ชัน | ตรวจเมื่อ | ความเข้ากันได้ |
+|---|---|---|---|---|
+| [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | คัดลอก `SKILL.md` ไว้ใน `skills/ffmpeg-skill/`; โปรแกรมเรียกผ่าน `npx -y ffmpeg-skill@5.5.2` | 4.40.17 → 5.5.2; `460e629` | 2026-12-29 | ไม่มี skill อื่นใน repo เรียกสคริปต์เดิม; ทดสอบกับคลิปจำลองบน Windows แล้ว; ไม่มี hooks และไม่ได้ลงทะเบียน MCP |
+
+รุ่น 5 เปลี่ยนจากสคริปต์ Python เป็นโปรแกรม Rust; breaking changes และ local patches ที่เลิกใช้อยู่ใน [VENDORED.md](../skills/ffmpeg-skill/VENDORED.md)
+
 ## Always-on และผลต่อ context
 
 ข้อมูลจาก `claude plugin details` ณ วันตรวจ เป็นค่าประมาณของ harness ต่อ Claude Code session:

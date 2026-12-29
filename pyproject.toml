@@ -77,9 +77,3 @@ addopts = "--ignore=skills/filmcraft-clip-covers/scripts/test_make_covers.py"
 
 [tool.ruff.lint]
 select = ["E9", "F63", "F7", "F82"]
-
-# Existing quoted type annotations refer to names outside module scope.
-[tool.ruff.lint.per-file-ignores]
-"skills/ffmpeg-skill/scripts/_common/asr.py" = ["F821"]
-"skills/ffmpeg-skill/scripts/_common/decision.py" = ["F821"]
-"skills/ffmpeg-skill/scripts/loudness.py" = ["F821"]

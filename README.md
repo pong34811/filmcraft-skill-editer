@@ -27,21 +27,21 @@
 
 ### Skill third-party (ใน repo 1 ตัว, user config 9 ตัว และแนวคิดอ้างอิง 1 รายการ)
 
-`ffmpeg-skill` เป็น third-party skill ตัวเดียวที่ vendored อยู่ใน repo (MIT, 4.40.17); upstream และวิธีอัปเดตอยู่ใน [VENDORED.md](skills/ffmpeg-skill/VENDORED.md). อีก 9 รายการอยู่ใน user config. `llm-wiki` เป็นแนวคิดอ้างอิงสำหรับจัดโครงสร้าง `wiki/` ไม่ใช่ skill ที่ติดตั้งหรือ vendored.
+`ffmpeg-skill` เป็น third-party skill ตัวเดียวที่ vendored อยู่ใน repo (MIT, 5.5.2; โปรแกรม Rust เรียกผ่าน `npx`); upstream และวิธีอัปเดตอยู่ใน [VENDORED.md](skills/ffmpeg-skill/VENDORED.md). อีก 9 รายการอยู่ใน user config. `llm-wiki` เป็นแนวคิดอ้างอิงสำหรับจัดโครงสร้าง `wiki/` ไม่ใช่ skill ที่ติดตั้งหรือ vendored.
 
-| Skill | Scope | เวอร์ชัน | ใช้ทำอะไร |
+| Skill | เวอร์ชัน | Scope | ใช้ทำอะไร |
 |---|---|---|---|
-| [`ffmpeg-skill`](skills/ffmpeg-skill/SKILL.md) | repo | 4.40.17 | แก้และตรวจวิดีโอด้วย FFmpeg: probe, ตัด, ซับ, loudness และตรวจไฟล์ก่อนส่ง |
-| [whisper](https://github.com/TerminalSkills/skills) | user config | 1.1.0 | เอกสารอ้างอิงเท่านั้น; ซับไทยยังใช้ Descript ก่อนและ faster-whisper เป็น fallback |
-| [Descript Skills](https://github.com/descriptinc/skills) | user config | HEAD `5f12371` | คู่มือ Descript; มี references และ discover 3 sub-skills: `ascii-video`, `blog-post-social-video`, `podcast-edit` |
-| [superpowers](https://github.com/obra/superpowers) | user config | 7.1.0 / `522986d` | ช่วยวางแผนและพัฒนาซอฟต์แวร์; กฎ `main`-only ใน `AGENTS.md` มีผลเหนือการสร้าง branch อัตโนมัติ |
-| [ponytail](https://github.com/DietrichGebert/ponytail) | user config | 5.4.0 | มี hooks ตรวจ tool calls และอาจ rewrite หรือ approve คำสั่ง |
-| [`uv` / astral](https://github.com/astral-sh/agent-plugins) | user config | 0.1.0 | เครื่องมือและ workflow สำหรับ Python, Ruff และ ty |
-| [hyperframes](https://github.com/heygen-com/hyperframes) | user config | v0.10.81 | ใช้ทำภาพและกราฟิก; มี Hyperframes 9 รายการ และ junction OpenCode รวม 13 รายการกับ 4 skill เสริม; ไม่ใช้แทน FilmCraft |
-| [context7](https://github.com/upstash/context7) | user config | 4.9.20 | MCP สำหรับค้นเอกสารเทคนิค; ตั้งเป็น `@latest` และไม่ใช้ API key |
-| [rea](https://github.com/morluto/rea) | user config | 7.2.0 | MCP สำหรับ reverse engineering; ไม่ติดตั้ง `frida` หรือ dynamic engine |
-| [caveman](https://github.com/JuliusBrussee/caveman) | user config | 5.1.0 | มี hooks 4 จุดและ inject โหมดตอบสั้น; plugin แจ้งว่าอาจไม่มี dependencies ของ yarn/pnpm |
-| [llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) | แนวคิดอ้างอิง | — | แนวคิดฐานความรู้ถาวรของ Karpathy ที่ใช้อ้างอิงกับ `wiki/` (ไม่ใช่ skill ใน `skills/`) |
+| [`ffmpeg-skill`](skills/ffmpeg-skill/SKILL.md) | 5.5.2 | repo | แก้และตรวจวิดีโอด้วย FFmpeg: probe, ตัด, ซับ, loudness และตรวจไฟล์ก่อนส่ง |
+| [whisper](https://github.com/TerminalSkills/skills) | 1.1.0 | user config | เอกสารอ้างอิงเท่านั้น; ซับไทยยังใช้ Descript ก่อนและ faster-whisper เป็น fallback |
+| [Descript Skills](https://github.com/descriptinc/skills) | HEAD `5f12371` | user config | คู่มือ Descript; มี references และ discover 3 sub-skills: `ascii-video`, `blog-post-social-video`, `podcast-edit` |
+| [superpowers](https://github.com/obra/superpowers) | 7.1.0 / `522986d` | user config | ช่วยวางแผนและพัฒนาซอฟต์แวร์; กฎ `main`-only ใน `AGENTS.md` มีผลเหนือการสร้าง branch อัตโนมัติ |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | 5.4.0 | user config | มี hooks ตรวจ tool calls และอาจ rewrite หรือ approve คำสั่ง |
+| [uv / astral](https://github.com/astral-sh/agent-plugins) | 0.1.0 | user config | เครื่องมือและ workflow สำหรับ Python, Ruff และ ty |
+| [hyperframes](https://github.com/heygen-com/hyperframes) | v0.10.81 | user config | ใช้ทำภาพและกราฟิก; มี Hyperframes 9 รายการ และ junction OpenCode รวม 13 รายการกับ 4 skill เสริม; ไม่ใช้แทน FilmCraft |
+| [context7](https://github.com/upstash/context7) | 4.9.20 | user config | MCP สำหรับค้นเอกสารเทคนิค; ตั้งเป็น `@latest` และไม่ใช้ API key |
+| [rea](https://github.com/morluto/rea) | 7.2.0 | user config | MCP สำหรับ reverse engineering; ไม่ติดตั้ง `frida` หรือ dynamic engine |
+| [caveman](https://github.com/JuliusBrussee/caveman) | 5.1.0 | user config | มี hooks 4 จุดและ inject โหมดตอบสั้น; plugin แจ้งว่าอาจไม่มี dependencies ของ yarn/pnpm |
+| [llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) | — | แนวคิดอ้างอิง | แนวคิดฐานความรู้ถาวรของ Karpathy ที่ใช้อ้างอิงกับ `wiki/` (ไม่ใช่ skill ใน `skills/`) |
 
 ดูรายละเอียดภาษาไทยของแต่ละ skill ได้ที่ [`wiki/index.md`](wiki/index.md)
 

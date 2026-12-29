@@ -23,11 +23,11 @@
 
 ## Skill third-party (1 ตัว และแนวคิดอ้างอิง 1 รายการ)
 
-`ffmpeg-skill` คัดลอกมาจาก [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) (MIT) รุ่น 4.40.16 แล้วปรับเพิ่มเป็น 4.40.17 สิ่งที่แก้และวิธีอัปเดตอยู่ใน [VENDORED.md](../skills/ffmpeg-skill/VENDORED.md) ส่วน `llm-wiki` เป็นเอกสารแนวคิดที่ใช้กับ `wiki/` ไม่ใช่โฟลเดอร์ใน `skills/`
+`ffmpeg-skill` คัดลอกมาจาก [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) (MIT) รุ่น 5.5.2 ซึ่งเป็นโปรแกรม Rust เรียกผ่าน `npx` (ไม่มีสคริปต์ Python ใน repo แล้ว) สิ่งที่แก้และวิธีอัปเดตอยู่ใน [VENDORED.md](../skills/ffmpeg-skill/VENDORED.md) ส่วน `llm-wiki` เป็นเอกสารแนวคิดที่ใช้กับ `wiki/` ไม่ใช่โฟลเดอร์ใน `skills/`
 
 | Skill | เวอร์ชัน | ใช้ทำอะไร |
 |---|---|---|
-| [[skills/ffmpeg-skill\|ffmpeg-skill]] | 4.40.17 | ชุดสคริปต์ FFmpeg 41 เครื่องมือ: probe, ตัด, ต่อ, ซับ, loudness, export และตรวจไฟล์ตามแพลตฟอร์ม (`check.py`) |
+| [[skills/ffmpeg-skill\|ffmpeg-skill]] | 5.5.2 | คำสั่งเดียว `edit` และเครื่องมือย่อย 41 ตัว: ตัด, ต่อ, ซับ, loudness, export และตรวจไฟล์ตามแพลตฟอร์ม (`check --platform`) |
 | [llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) | — | แนวคิดฐานความรู้ถาวรของ Karpathy ที่ใช้อ้างอิงกับโฟลเดอร์ `wiki/` (ไม่ใช่ skill ใน `skills/`) |
 
 > ถอดเสียงไทยเป็นซับ: ใช้ Descript MCP ก่อน ถ้าใช้ไม่ได้ให้เปลี่ยนไปใช้ `faster-whisper` 2 โมเดลในเครื่องทันที แล้วตรวจกับเสียงจริงทุกครั้ง
