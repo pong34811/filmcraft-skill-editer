@@ -49,3 +49,7 @@ wiki/
 |---|---|---|
 | [`ffmpeg-skill`](../skills/ffmpeg-skill/SKILL.md) | 4.40.17 | แก้และตรวจวิดีโอด้วย FFmpeg ในเครื่อง |
 | [llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) | — | แนวคิดฐานความรู้ถาวรของ Karpathy ที่ใช้อ้างอิงกับโฟลเดอร์ `wiki/` (ไม่ใช่ skill ใน `skills/`) |
+
+### External third-party tools
+
+Machine-level plugins and assistant skills are not part of the repo-owned `skills/` list. See [docs/third-party-skills.md](../docs/third-party-skills.md) for installed versions, scope, always-on context, breaking changes, and compatibility notes. Verify this dated snapshot before updating a user-level installation.

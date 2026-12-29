@@ -162,3 +162,11 @@ Fallback / temporary staging folder (use **only** when no source footage folder 
 - `wiki/README.md` — คำอธิบายระบบ wiki
 - `wiki/index.md` — ดัชนี skill ทั้งหมดและสถานะ
 - เมื่อเพิ่ม skill ใหม่ ให้อัปเดต `wiki/index.md` และ (เสนอ) สร้างหน้าย่อยใน `wiki/skills/`
+
+## Third-party skills and wiki maintenance
+
+- Before adding or updating an external skill or plugin, read its upstream README and record its repository, install method, scope, version or commit, check date, compatibility, breaking changes, hooks, and always-on context in `docs/third-party-skills.md`. Keep credentials out of repo files and use environment variables for API keys.
+- Review always-on instructions and hooks before enabling or upgrading them. Do not force-update or delete user-level skill copies outside this repo unless the task explicitly authorizes that change; record stale copies and let their owner decide.
+- Use Hyperframes for graphics or images that will be brought into FilmCraft. FilmCraft remains the primary editor and export pipeline.
+- Treat the generic Whisper skill as reference material. For Thai subtitles, follow `filmcraft-thai-subtitles`: Descript first, local two-engine faster-whisper through `uv` when Descript is unavailable, then proofread, resegment, align, and lint. Never use FilmCraft `sequence.transcribe`.
+- Keep `wiki/README.md` and `wiki/index.md` aligned with the current project skills and their frontmatter, and link to the dated third-party compatibility report without counting user-level plugins as repo-owned skills. Run `scripts/check_versions.py` after wiki or version-list changes.

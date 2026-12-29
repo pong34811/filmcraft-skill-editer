@@ -46,3 +46,9 @@
 - [[graph]] — กราฟความรู้ใน Obsidian
 - โฟลเดอร์ทำงานร่วม: `C:\Users\pc-server\OpenBot\Shared\filmcraft\`
 - FilmCraft CLI: `C:\Program Files\FilmCraft\filmcraft-cli.exe` (v0.21.0)
+
+## External third-party tools
+
+Plugins and skills installed in user configuration are separate from the 12 project skills and the vendored `ffmpeg-skill` listed above. The dated machine snapshot, versions, hooks, risks, and FilmCraft compatibility are in [docs/third-party-skills.md](../docs/third-party-skills.md).
+
+Use Hyperframes only to prepare graphics for FilmCraft. Keep the Thai subtitle path in `filmcraft-thai-subtitles`: Descript first, faster-whisper fallback, then proofread, resegment, and lint.
