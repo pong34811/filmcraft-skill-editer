@@ -154,6 +154,8 @@ Fallback / temporary staging folder (use **only** when no source footage folder 
 - Edit this repo only on `main`; do not create branches or open PRs.
 - Write commit details, release notes, and summary reports as bullet points.
 - Commit or push only when the user asks.
+- Commit only the files you changed, staged by name. Never use `git add -A`, `git add .`, `git add -u` or `git commit -a`: while an agent runs, Multica temporarily adds its internal instructions to this file, and this repo is public.
+- To change `AGENTS.md` itself, stage only your own lines with `git add -p AGENTS.md`. Check `git diff --cached` before you commit and `git diff origin/main HEAD` before you push: Multica's instructions must not appear in either.
 
 ## LLM Wiki
 
