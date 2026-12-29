@@ -17,8 +17,8 @@ Exports of this state: `export/Katy404_Day46_16x9_56.mp4`, `export/Katy404_Day46
 - Keep FilmCraft open on screen with the project loaded so the user can watch the edit.
 - Thai text from Descript (Whisper fallback only if Descript cannot be used), resegmented per `filmcraft-thai-subtitles`: one line, ≤14 code points,
   ~≤1.5 s per cue. A two-line split ("shortsubs") was rejected: redo by the skill, never wrap.
-- Caption style: Mitr Bold **56**, white, outline 6 black, no box, bottom centre; margin 0.19 (16:9),
-  bottom 0.45/size 56/outline 6 (9:16 standard 1056/864; tested: text bottom ~37 px above the seam, above the face, not centered); for 608/1312 use top 0.2974/size 46/outline 8 (tested: centered on the seam); 0.683 bottom is clamped to 0.45. The user set 56 after size 16 proved unreadable.
+- Caption style: Mitr Bold **56**, white, outline 6 black, no box, bottom centre; lineSpacing 2.0, margin 0.1706 (16:9),
+  bottom 0.4302/size 56/outline 6 (9:16 standard 1056/864; tested: text bottom ~37 px above the seam, above the face, not centered); for 608/1312 use top 0.2814/size 46/outline 8 (tested: centered on the seam); 0.683 bottom is clamped to 0.45. The user set 56 after size 16 proved unreadable.
 - Replacing captions = delete the old track; exactly one `TH Subs` per sequence.
 - The Day 46 standard has no title overlay; add graphics only when asked.
 
@@ -93,6 +93,8 @@ Source W×H, motion anchor at the source centre; `position` = where that centre 
   Day 46 boxes only when the OBS layout is unchanged.
 
 ## Caption placement (checked on renders)
+
+Margins below were measured at the old lineSpacing 1.25. At the current 2.0 the same places are 0.1706 (0.19), 0.4302 (0.45) and top 0.2814 (0.2974).
 
 - 16:9 margin 0.19: one line at lower centre above hearts/XP/hotbar; on zoom beats it sits left of
   the avatar, off the face. 0.08 lands on the HUD; 0.13 covers the armour row.

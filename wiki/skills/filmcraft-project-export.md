@@ -7,7 +7,7 @@
 - สร้าง/เพิ่ม/ลบ Timeline ในโปรเจกต์ชุดเดียว (ลบด้วย `project.delete` แล้วตรวจด้วย `fc_sequence_manifest.py`)
 - แก้สดในแอปผ่าน `--bridge 127.0.0.1:9876` สำรองไฟล์ก่อนแก้ทุกครั้ง และให้มีคนเขียนโปรเจกต์ได้ทีละคน
 - ตั้งเวลาการ์ดภาพประกอบให้ตรง SRT (กลางจอ กว้างราว 29% ของเฟรม, dissolve 8 เฟรม)
-- ตัด SRT จาก Descript เป็นคิวบรรทัดเดียว ≤14 ตัวอักษร แล้ว import เข้า `TH Subs` ทั้งสองแบบ (56; 0.19 / bottom 0.45 for 1056/864; 608/1312 top 0.2974/size 46/outline 8; 0.683 clamped to 0.45)
+- ตัด SRT จาก Descript เป็นคิวบรรทัดเดียว ≤14 ตัวอักษร แล้ว import เข้า `TH Subs` ทั้งสองแบบ (56; `lineSpacing` 2.0; 0.1706 / bottom 0.4302 for 1056/864; 608/1312 top 0.2814/size 46/outline 8; 0.683 clamped to 0.45)
 - export ทุก Timeline ด้วย `filmcraft_export_all.py` ซึ่งข้ามตัวที่ไม่เปลี่ยน และทำพร้อมกันได้ด้วย `--jobs` ([กฎการข้าม](../../skills/filmcraft-project-export/references/export-jobs.md))
 - **ปิดงานชุด:** `batch_closeout_check.py` หา MP4 ที่เก่ากว่าการแก้ล่าสุด (STALE), export ที่ขาด, คิว < 0.5 วินาที, คิวที่ขึ้นต้นด้วย "ๆ" และคำที่ยังไม่ยืนยัน แล้วสรุปงานภาษาไทยด้วย `templates/batch-summary-th.md`
 

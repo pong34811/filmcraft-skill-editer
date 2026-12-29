@@ -33,12 +33,12 @@ wiki/
 | [`filmcraft-stream-highlights`](../skills/filmcraft-stream-highlights/SKILL.md) | 0.3.4 | หาไฮไลต์จากไลฟ์ยาวแล้วสร้าง Timeline ต่อคลิป |
 | [`filmcraft-square`](../skills/filmcraft-square/SKILL.md) | 0.3.2 | Timeline 16:9 / 9:16, ซูม VTuber, เลย์เอาต์แนวตั้ง 2 ชั้น |
 | [`filmcraft-workflow-edit`](../skills/filmcraft-workflow-edit/SKILL.md) | 0.2.2 | ตัดคลิปให้น่าดู: ฮุค ซูม ทรานซิชัน BGM |
-| [`filmcraft-thai-subtitles`](../skills/filmcraft-thai-subtitles/SKILL.md) | 0.2.1 | ถอดเสียง ตรวจ และใส่ซับไทย |
+| [`filmcraft-thai-subtitles`](../skills/filmcraft-thai-subtitles/SKILL.md) | 0.2.2 | ถอดเสียง ตรวจ และใส่ซับไทย |
 | [`filmcraft-overlay-cards`](../skills/filmcraft-overlay-cards/SKILL.md) | 0.0.2 | วางการ์ดภาพประกอบให้ตรงคำพูด |
 | [`filmcraft-render-video`](../skills/filmcraft-render-video/SKILL.md) | 0.0.6 | export MP4 และตรวจไฟล์ก่อนส่งมอบ |
-| [`filmcraft-project-export`](../skills/filmcraft-project-export/SKILL.md) | 0.8.0 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน |
+| [`filmcraft-project-export`](../skills/filmcraft-project-export/SKILL.md) | 0.8.1 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน |
 | [`filmcraft-clip-covers`](../skills/filmcraft-clip-covers/SKILL.md) | 0.1.0 | ปกคลิป 16:9 และ 9:16 จากเฟรมจริงของคลิป |
-| [`katy404-series-workflow`](../skills/katy404-series-workflow/SKILL.md) | 0.3.1 | ซีรีส์ Katy404 รายวัน ตั้งแต่ตัดจนปิดงาน |
+| [`katy404-series-workflow`](../skills/katy404-series-workflow/SKILL.md) | 0.3.2 | ซีรีส์ Katy404 รายวัน ตั้งแต่ตัดจนปิดงาน |
 | [`filmcraft-mcp-setup`](../skills/filmcraft-mcp-setup/SKILL.md) | 0.0.2 | ตั้งค่า FilmCraft MCP server และ control port |
 
 ### Skill third-party (ใน repo 10 รายการ และแนวคิดอ้างอิง 1 รายการ)

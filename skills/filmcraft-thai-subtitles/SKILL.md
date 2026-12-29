@@ -1,7 +1,7 @@
 ---
 name: filmcraft-thai-subtitles
 description: Use when making Thai subs for FilmCraft, SRT to captions.
-version: 0.2.1
+version: 0.2.2
 ---
 
 # FilmCraft Thai Subtitles
@@ -13,8 +13,8 @@ Take a Thai SRT (from Descript), split it into short one-line cues, lint it, imp
 ## Current channel style (both sequences)
 
 For the shared one-project/two-sequence workflow:
-- `Main 16x9` (1920×1080): Mitr Bold, **size 56**, current caption margin `0.19`.
-- `Short 9x16` (1080×1920): Mitr Bold, **size 56**, bottom `0.45`/outline 6 for the standard 1056/864 layout (tested: text bottom ~37 px above the seam, above the face, not centered); for 608/1312 use top `0.2974`/size 46/outline 8 (tested: centered on the seam); 0.683 bottom is clamped to 0.45.
+- `Main 16x9` (1920×1080): Mitr Bold, **size 56**, margin `0.1706`, `lineSpacing` `2.0`.
+- `Short 9x16` (1080×1920): Mitr Bold, **size 56**, bottom `0.4302`/outline 6/`lineSpacing` `2.0` for the standard 1056/864 layout (tested: text bottom ~37 px above the seam, above the face, not centered); for 608/1312 use top `0.2814`/size 46/outline 8/`lineSpacing` `2.0` (tested: centered on the seam); 0.683 bottom is clamped to 0.45.
 - Use one line and at most **14 Thai characters per cue** in both sequences. These values supersede the legacy 16:9 `64` / margin `0.08` and 9:16 `72` / margin `0.22` defaults. Margins position text rather than change its size; verify them on a rendered frame and adjust for the composition if needed.
 
 ### References (`references/`)
@@ -99,7 +99,7 @@ P="<footage_dir>/<job>.fcproj"   # fall back to Shared/filmcraft/projects/<job>.
 
 - `captions.import {"path","name","language":"th"}` returns `{"captions":n,"track":id,"sequence":id,"warnings":[]}`
 - `captions.list` returns tracks with `id`, `label` (C1), `name`, `style`, and `captions[{id,in,out,text}]`
-- Current channel style: `captions.setStyle {"track":id,"font":"Mitr","fontStyle":"Bold","size":56,"outline":6,"outlineColor":"#000000","background":false,"anchor":"bottom","margin":0.19}` for `Main 16x9`; for `Short 9x16`, use the same settings with the tested placement from `filmcraft-project-export` §9:16 caption placement (1056/864 bottom `0.45`/size 56/outline 6: text bottom ~37 px above the seam, above the face, not centered; 608/1312 top `0.2974`/size 46/outline 8: centered on the seam; 0.683 bottom is clamped to 0.45); do not use a fixed margin that lands on the face; if it overlaps, move the bottom crop down.
+- Current channel style: `captions.setStyle {"track":id,"font":"Mitr","fontStyle":"Bold","size":56,"outline":6,"outlineColor":"#000000","background":false,"anchor":"bottom","margin":0.1706,"lineSpacing":2.0}` for `Main 16x9`; for `Short 9x16`, use the same settings with the tested placement from `filmcraft-project-export` §9:16 caption placement (1056/864 bottom `0.4302`/size 56/outline 6: text bottom ~37 px above the seam, above the face, not centered; 608/1312 top `0.2814`/size 46/outline 8: centered on the seam; 0.683 bottom is clamped to 0.45); do not use a fixed margin that lands on the face; if it overlaps, move the bottom crop down.
 - `captions.deleteTrack {"track":id}`, `captions.setTimes`, `captions.trim`, `captions.move`
 - `fonts.list` shows the installed family `Mitr`.
 
@@ -120,8 +120,9 @@ After a burn-in export, check one video frame of the output the same way.
 ## Pitfalls
 
 - **Captions do not wrap automatically.** A long cue can run off the frame; split it instead of shrinking the font. The channel limit is 14 Thai characters per line in both formats.
-- **`size` scales with frame height.** The current channel standard is Mitr Bold size `56` for 16:9 and 1056/864, and `46` for 608/1312. Do not use the retired `64` / `72` size defaults. Current style: `0.19`/16:9; 1056/864 bottom `0.45`/size 56/outline 6; 608/1312 top `0.2974`/size 46/outline 8; 0.683 bottom is clamped to 0.45; verify the rendered frame after changing them.
-- **The 9:16 `0.45` is the maximum bottom margin FilmCraft accepts, not a centered seam position.** In `Short 9x16` stacked layouts, inspect a dense-HUD frame (e.g., heart/item bar at the bottom of the game band); test: 1056/864 bottom `0.45`/size 56/outline 6 leaves the text bottom ~37 px above the seam and above the face, not centered; 608/1312 uses top `0.2974`/size 46/outline 8 and is centered on the seam; 0.683 bottom is clamped to 0.45 and unusable. If the caption overlaps the face, move the bottom crop down; do not use `0.42`–`0.44` to dodge the face.
+- **`size` scales with frame height.** The current channel standard is Mitr Bold size `56` for 16:9 and 1056/864, and `46` for 608/1312. Do not use the retired `64` / `72` size defaults. Current style: `lineSpacing` `2.0` with `0.1706`/16:9; 1056/864 bottom `0.4302`/size 56/outline 6; 608/1312 top `0.2814`/size 46/outline 8; 0.683 bottom is clamped to 0.45; verify the rendered frame after changing them.
+- **The default `lineSpacing` (1.25) cuts stacked Thai marks.** FilmCraft draws nothing above the line box, so "น้ำ", "ปั๊ม" and "ที่" lose the top of the tone mark. Keep `2.0`: 1.7 still clips 608/1312 and 1.8 has no spare pixel. A taller line moves the text, so when you change `lineSpacing` or `size`, lower the margin by about `(lineSpacing - 1.25) * size / 2160` from `0.19` / `0.45` / top `0.2974` and compare a rendered frame (the formula can be 1 px off). Projects styled before 0.2.2 keep the clipped style until their track is re-imported with `--replace`.
+- **The 9:16 `0.45` is the maximum bottom margin FilmCraft accepts, not a centered seam position.** In `Short 9x16` stacked layouts, inspect a dense-HUD frame (e.g., heart/item bar at the bottom of the game band); test: 1056/864 bottom `0.4302`/size 56/outline 6 leaves the text bottom ~37 px above the seam and above the face, not centered; 608/1312 uses top `0.2814`/size 46/outline 8 and is centered on the seam; 0.683 bottom is clamped to 0.45 and unusable. If the caption overlaps the face, move the bottom crop down; do not change the margin to dodge the face.
 - **Re-running `captions.import` adds a second track** with a new id instead of replacing the old one. Delete the old track first (`--replace` does this).
 - **`captions.import` writes to the active sequence.** Open the correct sequence first.
 - **Do not duplicate sequences when adding subtitles.** Adding captions with `captions.import` (or `import_srt_filmcraft.py --sequence <id>`) attaches a `C1` track directly to the existing sequence. Creating a new sequence or importing a burned-in export back into the project turns 12 sequences into 24 items.

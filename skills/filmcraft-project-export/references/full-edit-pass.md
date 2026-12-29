@@ -7,7 +7,7 @@ Choose the edit mode before building the cut list. If the user asks for real tim
 - Whisper can repeat or omit speech under game audio. Export the edited sequence audio, optionally isolate vocals, and transcribe using the Whisper fallback command in `filmcraft-thai-subtitles`.
 - Listen and proofread names, numbers and suspected hallucinations against the original audio. Keep profanity as spoken; flag uncertainty.
 - Split at speech boundaries into one-line cues of ≤14 code points, without overlaps; do not infer timings from text length. Lint with `caption_lint.py --max-chars 14` → must print 0 problems.
-- Import per sequence: `import_srt_filmcraft.py --project P --sequence <id> --srt NN_th.srt --format 16x9 --size 56 --margin 0.19`.
+- Import per sequence: `import_srt_filmcraft.py --project P --sequence <id> --srt NN_th.srt --format 16x9` (defaults: size 56, margin 0.1706, lineSpacing 2.0).
 
 ## 2. Illustration images
 - Sources that return direct files without scraping: Riot Data Dragon (`ddragon.leagueoflegends.com/api/versions.json`, then `cdn/img/champion/splash/<Champ>_0.jpg`, `cdn/<ver>/img/item/<id>.png`, `img/passive/<Champ>_P.png`; Wukong is `MonkeyKing`), Minecraft Wiki and Wikimedia Commons via MediaWiki API `generator=search&gsrnamespace=6&prop=imageinfo&iiprop=url` (add `iiurlwidth=960` for big photos). Send a User-Agent.

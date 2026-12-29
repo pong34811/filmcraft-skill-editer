@@ -1,7 +1,7 @@
 ---
 name: katy404-series-workflow
 description: Use when editing a Katy404 rice day, build to close-out.
-version: 0.3.1
+version: 0.3.2
 author: Hermes
 metadata:
   hermes:

@@ -27,17 +27,18 @@ from pathlib import Path
 
 CLI = os.environ.get("FILMCRAFT_CLI", r"C:\Program Files\FilmCraft\filmcraft-cli.exe")
 TOKEN_FILE = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "hermes" / "filmcraft-control-token"
-# Tested on FilmCraft 0.21.0 with a 1080x1920 test project (not Tygarina):
-# 608/1312: anchor top, margin 0.2974, size 46, outline 8 -> caption centered on the 608 seam
-#           (text bbox 579-636, center 607.5).
-# 1056/864: anchor bottom, margin 0.45, size 56, outline 6 -> text bottom 1019,
-#           ~37 px above the 1056 seam, above the face, not centered.
+# FilmCraft cuts everything above the line box, so its default lineSpacing 1.25 loses the top of
+# stacked marks ("\u0e19\u0e49\u0e33"). 1.7 still clips 608x1312, 1.8 just fits, 2.0 leaves room (0.21.1).
+# A taller line moves the text, so the margins are smaller than the old 0.19 / 0.45 / 0.2974 by
+# about (2.0 - 1.25) * size / 1080 / 2, then matched to the pixel on renders. The text stays where it was:
+# 608/1312: centered on the 608 seam. 1056/864: text bottom ~37 px above the 1056 seam, above the
+# face, not centered.
 # 0.683 bottom is clamped by FilmCraft to 0.45 (readback margin 0.449999988) and is unusable.
 STYLE = {
-    "16x9": {"size": 56, "margin": 0.19, "anchor": "bottom", "outline": 6},
+    "16x9": {"size": 56, "margin": 0.1706, "anchor": "bottom", "outline": 6, "lineSpacing": 2.0},
     "9x16": {
-        "1056x864": {"size": 56, "margin": 0.45, "anchor": "bottom", "outline": 6},
-        "608x1312": {"size": 46, "margin": 0.2974, "anchor": "top", "outline": 8},
+        "1056x864": {"size": 56, "margin": 0.4302, "anchor": "bottom", "outline": 6, "lineSpacing": 2.0},
+        "608x1312": {"size": 46, "margin": 0.2814, "anchor": "top", "outline": 8, "lineSpacing": 2.0},
     },
 }
 
@@ -90,13 +91,13 @@ def main():
     ap.add_argument("--size", type=float,
                     help="override text size; channel default is 56 in both formats")
     ap.add_argument("--layout", choices=["1056x864", "608x1312"], default="1056x864",
-                    help="9:16 layout: 1056x864 (default; bottom 0.45/size 56/outline 6; text bottom ~37 px above the seam, above the face, not centered) or 608x1312 (top 0.2974/size 46/outline 8; tested centered on the seam); 0.683 bottom is clamped to 0.45")
+                    help="9:16 layout: 1056x864 (default; bottom 0.4302/size 56/outline 6; text bottom ~37 px above the seam, above the face, not centered) or 608x1312 (top 0.2814/size 46/outline 8; tested centered on the seam); 0.683 bottom is clamped to 0.45")
     ap.add_argument("--anchor", choices=["top", "bottom"], default=None,
                     help="override caption anchor; defaults to the layout (bottom for 1056x864, top for 608x1312)")
     ap.add_argument("--outline", type=float, default=None,
                     help="override outline width; defaults to the layout (6 for 1056x864, 8 for 608x1312)")
     ap.add_argument("--margin", type=float,
-                    help="override margin; defaults are 0.19 (16x9), 0.45 bottom (1056x864) or 0.2974 top (608x1312)")
+                    help="override margin; defaults are 0.1706 (16x9), 0.4302 bottom (1056x864) or 0.2814 top (608x1312)")
     a = ap.parse_args()
 
     srt = str(Path(a.srt).resolve())
@@ -134,7 +135,7 @@ def main():
         "track": track, "font": a.font, "fontStyle": a.font_style,
         "size": a.size or st["size"], "color": "#ffffff",
         "outline": outline, "outlineColor": "#000000", "background": False,
-        "anchor": anchor, "align": "center",
+        "anchor": anchor, "align": "center", "lineSpacing": st["lineSpacing"],
         "margin": a.margin if a.margin is not None else st["margin"]}, save=save)
     saved = None
     if a.live and not a.no_save:
@@ -144,17 +145,18 @@ def main():
     got = len(got_t["captions"])
     style_want = {"font": a.font, "size": a.size or st["size"],
                   "margin": a.margin if a.margin is not None else st["margin"],
-                  "anchor": anchor, "outline": outline}
+                  "anchor": anchor, "outline": outline, "lineSpacing": st["lineSpacing"]}
     got_style = got_t["style"]
     style_ok = (got_style.get("font") == a.font
                 and abs(got_style.get("size", 0) - style_want["size"]) < 0.01
                 and abs(got_style.get("margin", -1) - style_want["margin"]) < 0.001
                 and got_style.get("anchor") == style_want["anchor"]
-                and abs(got_style.get("outline", -1) - style_want["outline"]) < 0.01)
+                and abs(got_style.get("outline", -1) - style_want["outline"]) < 0.01
+                and abs(got_style.get("lineSpacing", 0) - style_want["lineSpacing"]) < 0.01)
     print(json.dumps({"target": a.project or f"live:{a.port}", "sequence": res["sequence"],
                       "track": track, "label": got_t["label"], "srt_cues": want, "imported": got,
                       "warnings": res.get("warnings"), "font": got_style.get("font"),
-                      "style": style_want, "readback_style": {k: got_style.get(k) for k in ("font", "size", "margin", "anchor", "outline")},
+                      "style": style_want, "readback_style": {k: got_style.get(k) for k in ("font", "size", "margin", "anchor", "outline", "lineSpacing")},
                       "saved": (saved or {}).get("path") if a.live else (a.project if save else None)},
                      ensure_ascii=False))
     if got != want or not style_ok:

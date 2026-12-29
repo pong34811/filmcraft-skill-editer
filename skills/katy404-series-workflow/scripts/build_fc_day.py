@@ -84,6 +84,9 @@ def load_plan(path: str) -> dict:
     missing = [k for k in need if k not in plan]
     if missing:
         raise PlanError(f"plan is missing keys: {missing}")
+    if "lineSpacing" not in plan["captions"]:
+        raise PlanError("captions.lineSpacing is missing and the default cuts Thai tone marks: "
+                        "set 2.0 with margin_16x9 0.1706 and margin_9x16 0.4302")
     segs = plan["segments"]
     for i, (a, b) in enumerate(segs):
         if b <= a or (i and a < segs[i - 1][1]):
@@ -305,7 +308,8 @@ def captions(proj, plan, seq_id, margin):
     exec_cmd(proj, "captions.setStyle", {
         "track": track, "font": C["font"], "fontStyle": C["fontStyle"], "size": C["size"],
         "color": "#ffffff", "outline": C["outline"], "outlineColor": "#000000", "background": False,
-        "anchor": "bottom", "align": "center", "margin": margin})
+        "anchor": "bottom", "align": "center", "margin": margin,
+        "lineSpacing": C["lineSpacing"]})
     return track
 
 
@@ -332,10 +336,11 @@ def readback(proj, plan, seqs, focus_pieces, n_sfx, cues):
         if tracks:
             t = tracks[0]
             row.update(cues=len(t["captions"]), font=t["style"].get("font"), caption_size=t["style"].get("size"),
-                       margin=round(t["style"].get("margin", 0), 3))
+                       margin=round(t["style"].get("margin", 0), 3), line_spacing=t["style"].get("lineSpacing"))
         good = (got_v[:len(e["video"])] == e["video"] and got_a[:3] == e["audio"] and len(tracks) == 1
                 and row.get("cues") == cues and row.get("caption_size") == C["size"]
-                and abs(row.get("margin", -1) - e["margin"]) < 0.005)
+                and abs(row.get("margin", -1) - e["margin"]) < 0.005
+                and abs((row.get("line_spacing") or 0) - C["lineSpacing"]) < 0.01)
         row["ok"] = good
         ok &= good
         report[name] = row

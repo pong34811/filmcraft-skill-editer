@@ -82,6 +82,7 @@ def probe_duration(path):
 PREFIX_RE = re.compile(r"^(?:9x16|16x9)\s+\d{2,3}\s+")
 FORBIDDEN_RE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 LEGACY_NAMES = {"Main 16x9", "Short 9x16"}
+FINAL_RE = re.compile(r"_(?:16x9|9x16)_final$")
 
 
 def project_sequences(project):
@@ -112,13 +113,23 @@ def timeline_base(name):
     return b.strip().rstrip(" .") or None
 
 
+def name_key(stem):
+    """Comparison key; Katy404_Day56_16x9_final equals katy404_day56_16x9_final and TeamTest equals team_test."""
+    stem = stem.lower()
+    return re.sub(r"[ _-]", "", stem) if FINAL_RE.search(stem) else stem
+
+
 def expected_stems(project):
-    """{aspect: [(seq id, MP4 stem, Timeline name)]} plus Katy404 legacy names."""
+    """{aspect: [(seq id, MP4 stem, Timeline name)]} plus the Main 16x9 / Short 9x16 sequences.
+
+    Those two are named after the project file: <project without _vN>_<aspect>_final.
+    """
     seqs = project_sequences(project)
     if not seqs:
         return {}, []
     out = {"16x9": [], "9x16": []}
     legacy = []
+    job = re.sub(r"[ _-]v\d+$", "", os.path.splitext(os.path.basename(project))[0], flags=re.I)
     for sid, m in seqs.items():
         w, h = m.get("width") or 0, m.get("height") or 0
         if not w or not h:
@@ -126,6 +137,7 @@ def expected_stems(project):
         aspect = "16x9" if w > h else "9x16"
         if m["name"] in LEGACY_NAMES:
             legacy.append((sid, m["name"], aspect))
+            out[aspect].append((sid, f"{job}_{aspect}_final", m["name"]))
             continue
         base = timeline_base(m["name"])
         if base:
@@ -139,28 +151,27 @@ def check_names(folder, expected, mp4s, srt_dir=None, label="export", mp4_expect
         print(f"[{label}] no timeline metadata; name check skipped")
         return 0
     open_items = 0
-    stems = {stem.lower(): (sid, stem, name, aspect)
+    stems = {name_key(stem): (sid, stem, name, aspect)
              for aspect, items in expected.items()
              for sid, stem, name in items}
-    mp4_stems = {stem.lower(): (sid, stem, name, aspect)
+    mp4_stems = {name_key(stem): (sid, stem, name, aspect)
                  for aspect, items in (mp4_expected or expected).items()
                  for sid, stem, name in items}
-    present = {os.path.splitext(f)[0].lower() for f in mp4s}
+    present = {name_key(os.path.splitext(f)[0]) for f in mp4s}
+    example = next((f"expected e.g. {v[1]}.mp4" for v in mp4_stems.values()), "no Timeline for this folder")
     for f in mp4s:
-        stem = os.path.splitext(f)[0]
-        if stem.lower() not in mp4_stems:
+        if name_key(os.path.splitext(f)[0]) not in mp4_stems:
             open_items += 1
-            print(f"  NAME MISMATCH {f}: not a Timeline name (expected e.g. "
-                  f"{next(iter(mp4_stems))}.mp4)")
+            print(f"  NAME MISMATCH {f}: not a Timeline name ({example})")
     for key, (sid, stem, name, aspect) in mp4_stems.items():
         if key not in present:
             open_items += 1
             print(f"  MISSING NAME {stem}.mp4 (seq {sid}: {name})")
     if srt_dir and os.path.isdir(srt_dir):
-        srt_stems = {os.path.splitext(f)[0].lower() for f in os.listdir(srt_dir)
+        srt_stems = {name_key(os.path.splitext(f)[0]) for f in os.listdir(srt_dir)
                      if f.lower().endswith(".srt")}
         for f in sorted(os.listdir(srt_dir)):
-            if f.lower().endswith(".srt") and os.path.splitext(f)[0].lower() not in stems:
+            if f.lower().endswith(".srt") and name_key(os.path.splitext(f)[0]) not in stems:
                 open_items += 1
                 print(f"  NAME MISMATCH SRT {f}: not a Timeline stem")
         for key, (sid, stem, name, aspect) in stems.items():
@@ -288,7 +299,7 @@ def main():
     n = 0
     expected, legacy = expected_stems(a.project)
     if legacy:
-        print("[NAME] Katy404 legacy naming allowed: " + ", ".join(
+        print("[NAME] named after the project file (<project>_<aspect>_final): " + ", ".join(
             f"seq {sid} {name!r} ({aspect})" for sid, name, aspect in legacy))
     if a.exports:
         mp4s = sorted(f for f in os.listdir(a.exports) if f.lower().endswith(".mp4")) if os.path.isdir(a.exports) else []

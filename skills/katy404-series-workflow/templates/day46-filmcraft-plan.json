@@ -25,5 +25,5 @@
  "audio": {"dialogue_gain_db": 12.0, "comp_threshold": -24.0, "comp_ratio": 2.2, "comp_makeup": 6.0,
            "lim_threshold": -1.5, "output": 1.5, "bgm_db": -21.0, "bgm_fade_in_frames": 12, "bgm_fade_out_frames": 96},
  "captions": {"name": "TH Subs", "font": "Mitr", "fontStyle": "Bold", "size": 56, "outline": 6,
-              "margin_16x9": 0.19, "margin_9x16": 0.45}
+              "lineSpacing": 2.0, "margin_16x9": 0.1706, "margin_9x16": 0.4302}
 }
