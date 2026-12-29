@@ -1,7 +1,7 @@
 ---
 name: youtube-downloader
 description: Use when downloading YouTube videos/playlists as footage.
-version: 0.0.3
+version: 0.0.4
 author: claude
 metadata:
   hermes:
@@ -57,7 +57,7 @@ Skill dir: `C:\Users\pc-server\Desktop\filmcraft-skill-editer\skills\youtube-dow
 ## Pitfalls
 
 - **Do not download straight into `G:/My Drive`.** Fragment/merge writes fail on the sync mount, and FilmCraft exports written there disappeared minutes later. Stage on `D:` and copy finished files.
-- **Hash before copy.** Another agent deleted the staging folder mid-verification once, leaving one file checkable only by size + duration. The script hashes everything first for this reason.
+- **Keep staging until `ALL OK`.** Another agent deleted the staging folder mid-verification once, leaving one file checkable only by size + duration. The script now hashes, copies and verifies one file at a time, so files already marked `OK` stay verified, but the rest still need staging.
 - **One downloader per job.** Two agents were given the same playlist in this channel; check `tasklist` and the destination first, and never let two yt-dlp processes share a staging folder (corrupt merges).
 - Keep the video ID as an untrimmed filename prefix; titles contain `｜ ⧸` and brackets, so match files by `startswith(id)`, not by glob with `[...]`.
 - Generic selectors can pick HLS/m3u8 streams that fragment badly; prefer explicit IDs. HTTP 416 on resume → rerun with `--no-continue`.

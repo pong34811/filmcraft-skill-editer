@@ -1,4 +1,4 @@
-"""Check the skill table, frontmatter and repository release metadata."""
+"""Check every skill list, the frontmatter and repository release metadata."""
 
 import re
 import sys
@@ -7,27 +7,40 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = r"[0-9]+\.[0-9]+\.[0-9]+"
+# Documents that list every skill, with the link form each one uses. A document may
+# split its list over several tables.
+LISTS = {
+    "README.md": r"\[`([\w-]+)`\]\(skills/\1/SKILL\.md\)",
+    "skills/README.md": r"\[`([\w-]+)`\]\(\1/SKILL\.md\)",
+    "wiki/README.md": r"\[`([\w-]+)`\]\(\.\./skills/\1/SKILL\.md\)",
+    "wiki/index.md": r"\[\[skills/([\w-]+)\\\|\1\]\]",
+}
 
 
 def read(path):
     return path.read_text(encoding="utf-8-sig")
 
 
+def read_list(root, file, errors):
+    """Return {skill: version} from the table rows whose first cell is a skill link."""
+    table = {}
+    for line in read(root / file).splitlines():
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)]
+        if len(cells) < 3 or cells[0] or not cells[1].startswith(("[`", "[[")):
+            continue
+        link = re.fullmatch(LISTS[file], cells[1])
+        if not link:
+            errors.append(f"{file}: invalid skill row: {line}")
+            continue
+        if link[1] in table:
+            errors.append(f"{file}: duplicate skill {link[1]}")
+        table[link[1]] = cells[2]
+    return table
+
+
 def check(root):
     errors = []
-    table = {}
-    for line in read(root / "README.md").splitlines():
-        if not line.lstrip().startswith("|") or "](skills/" not in line:
-            continue
-        cells = line.split("|")
-        link = re.fullmatch(r"\[`([\w-]+)`\]\(skills/\1/SKILL\.md\)", cells[1].strip())
-        if not link or len(cells) < 3:
-            errors.append(f"README.md: invalid skill row: {line}")
-            continue
-        name = link[1]
-        if name in table:
-            errors.append(f"README.md: duplicate skill {name}")
-        table[name] = cells[2].strip()
+    tables = {file: read_list(root, file, errors) for file in LISTS}
 
     folders = {
         p.name: p
@@ -36,7 +49,7 @@ def check(root):
     }
     if not folders:
         errors.append("No skill directories found")
-    for name in sorted(table.keys() | folders.keys()):
+    for name in sorted(folders.keys() | set().union(*tables.values())):
         path = root / "skills" / name / "SKILL.md"
         if not path.is_file():
             errors.append(f"Missing {path}")
@@ -46,9 +59,10 @@ def check(root):
             errors.append(f"{name}: invalid frontmatter")
             continue
         versions = re.findall(r"^version:[ \t]*(.*)$", parts[1], re.M)
-        expected = table.get(name, "<missing>")
-        if not re.fullmatch(VERSION, expected) or versions != [expected]:
-            errors.append(f"{name}: README.md={expected}, SKILL.md={versions}")
+        for file, table in tables.items():
+            listed = table.get(name, "<missing>")
+            if not re.fullmatch(VERSION, listed) or versions != [listed]:
+                errors.append(f"{name}: {file}={listed}, SKILL.md={versions}")
 
     project = tomllib.loads(read(root / "pyproject.toml"))["project"]
     version = project["version"]
