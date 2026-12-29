@@ -13,7 +13,7 @@
 | [`filmcraft-workflow-edit`](skills/filmcraft-workflow-edit/SKILL.md) | 0.2.2 | ตัดคลิปให้น่าดู: ฮุค ซูม ทรานซิชัน BGM |
 | [`filmcraft-thai-subtitles`](skills/filmcraft-thai-subtitles/SKILL.md) | 0.1.6 | ซับไทยจาก Descript MCP → SRT → แทร็ก `TH Subs`; งานชุดหลายคลิป: ถอดจากเสียงที่ตัดแล้วด้วย 2 โมเดล + จับเวลาด้วย forced alignment + listen list |
 | [`filmcraft-overlay-cards`](skills/filmcraft-overlay-cards/SKILL.md) | 0.0.2 | การ์ดภาพประกอบตรงคำพูด ทั้ง 16:9 และ 9:16 |
-| [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.5.11 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน; QC ก่อน export สุดท้าย |
+| [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.6.0 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน; QC ก่อน export สุดท้าย |
 | [`filmcraft-render-video`](skills/filmcraft-render-video/SKILL.md) | 0.0.6 | export MP4 และตรวจไฟล์ก่อนส่งมอบ |
 | [`filmcraft-clip-covers`](skills/filmcraft-clip-covers/SKILL.md) | 0.0.1 | ปกคลิป 16:9 + 9:16 ต่อคลิป: ตัวละครจากภาพอ้างอิง ข้อความจากเนื้อหาจริง พื้นหลังจากเฟรมของคลิป ตัดชื่อแชต/QR/ข้อมูลส่วนตัว เก็บข้างไฟล์คลิป |
 | [`filmcraft-mcp-setup`](skills/filmcraft-mcp-setup/SKILL.md) | 0.0.2 | ตั้งค่า FilmCraft MCP server และ control port |
@@ -95,5 +95,7 @@ New-Item -ItemType Junction -Path "<agent-skills-dir>\filmcraft-project-export" 
 4. เพิ่มแถวใน `wiki/index.md` และหน้าใน `wiki/skills/`
 
 ## Release
+
+- [v0.10.0](Releases/v0.10.0.md) เพิ่ม[ตัวจับเวลา 5 ขั้นตอน](skills/filmcraft-project-export/references/timing.md)
 
 ดูประวัติเวอร์ชันได้ที่ [Releases](https://github.com/pong34811/filmcraft-skill-editer/releases)
