@@ -17,7 +17,7 @@
 | [`filmcraft-stream-highlights`](skills/filmcraft-stream-highlights/SKILL.md) | 0.3.4 | หาไฮไลต์ 30 วิ–3 นาทีจากไลฟ์ YouTube/ไลฟ์ยาว แล้วสร้าง Timeline ต่อคลิป; คะแนนไวรัล 0–100 + สัญญาณแชต/"clip that" แบบ StreamLadder; โปรไฟล์เกม/หัวข้อใน `references/topics/` + บังคับเก็บ `.fcproj` ในโฟลเดอร์ที่สั่งงาน |
 | [`filmcraft-square`](skills/filmcraft-square/SKILL.md) | 0.3.2 | Timeline 16:9 / 9:16, ซูม VTuber, เลย์เอาต์แนวตั้ง 2 ชั้น |
 | [`filmcraft-workflow-edit`](skills/filmcraft-workflow-edit/SKILL.md) | 0.2.2 | ตัดคลิปให้น่าดู: ฮุค ซูม ทรานซิชัน BGM |
-| [`filmcraft-thai-subtitles`](skills/filmcraft-thai-subtitles/SKILL.md) | 0.2.0 | ซับไทยจาก Descript MCP → SRT → แทร็ก `TH Subs`; ถ้าใช้ Descript ไม่ได้ ถอดในเครื่องด้วย 2 โมเดลและเก็บผลไว้ใช้ซ้ำ; จับเวลาด้วย forced alignment + listen list |
+| [`filmcraft-thai-subtitles`](skills/filmcraft-thai-subtitles/SKILL.md) | 0.2.1 | ซับไทยจาก Descript MCP → SRT → แทร็ก `TH Subs`; ถ้าใช้ Descript ไม่ได้ ถอดในเครื่องด้วย 2 โมเดลและเก็บผลไว้ใช้ซ้ำ; จับเวลาด้วย forced alignment + listen list |
 | [`filmcraft-overlay-cards`](skills/filmcraft-overlay-cards/SKILL.md) | 0.0.2 | การ์ดภาพประกอบตรงคำพูด ทั้ง 16:9 และ 9:16 |
 | [`filmcraft-render-video`](skills/filmcraft-render-video/SKILL.md) | 0.0.6 | export MP4 และตรวจไฟล์ก่อนส่งมอบ |
 | [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.8.0 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน; export ซ้ำเฉพาะตัวที่เปลี่ยน และทำพร้อมกันได้ด้วย `--jobs` |
@@ -25,15 +25,31 @@
 | [`katy404-series-workflow`](skills/katy404-series-workflow/SKILL.md) | 0.3.1 | ซีรีส์ Katy404 รายวัน: มาตรฐาน Day 46 และสไตล์ Day 47–48; แนวตั้ง 2 ชั้น (`two_pane`) และบันทึก Day 54 |
 | [`filmcraft-mcp-setup`](skills/filmcraft-mcp-setup/SKILL.md) | 0.0.2 | ตั้งค่า FilmCraft MCP server และ control port |
 
-### Skill third-party (1 ตัว)
+### Skill third-party (1 ตัว และแนวคิดอ้างอิง 1 รายการ)
 
-คัดลอกมาจาก [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) (MIT) รุ่น 4.40.16 แล้วปรับเพิ่มเป็น 4.40.17 สิ่งที่แก้และวิธีอัปเดตอยู่ใน [VENDORED.md](skills/ffmpeg-skill/VENDORED.md)
+`ffmpeg-skill` คัดลอกมาจาก [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) (MIT) รุ่น 4.40.16 แล้วปรับเพิ่มเป็น 4.40.17 สิ่งที่แก้และวิธีอัปเดตอยู่ใน [VENDORED.md](skills/ffmpeg-skill/VENDORED.md) ส่วน `llm-wiki` เป็นเอกสารแนวคิดที่ใช้จัดโครงสร้าง `wiki/` ไม่ใช่โฟลเดอร์ใน `skills/` และไม่ได้คัดลอกเนื้อหามาใน repo
 
 | Skill | เวอร์ชัน | ใช้ทำอะไร |
 |---|---|---|
 | [`ffmpeg-skill`](skills/ffmpeg-skill/SKILL.md) | 4.40.17 | แก้/ตรวจวิดีโอด้วย FFmpeg ในเครื่อง: probe, ตัด, ซับ, loudness, ตรวจไฟล์ก่อนส่ง |
+| [llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) | — | แนวคิดฐานความรู้ถาวรของ Karpathy ที่ใช้อ้างอิงกับโฟลเดอร์ `wiki/` (ไม่ใช่ skill ใน `skills/`) |
 
 ดูรายละเอียดภาษาไทยของแต่ละ skill ได้ที่ [`wiki/index.md`](wiki/index.md)
+
+## ถอดเสียงเป็นซับไทย
+
+ขั้นตอนและกฎเต็มอยู่ที่ [`skills/filmcraft-thai-subtitles/SKILL.md`](skills/filmcraft-thai-subtitles/SKILL.md)
+
+- **ลำดับเครื่องมือ:** ใช้ Descript MCP ก่อน (ไฟล์ในเครื่องใช้ `import_media`, URL ใช้ `transcribe_audio_video` เลือกอย่างเดียวต่อหนึ่งเสียง) → ถ้าใช้ไม่ได้เปลี่ยนทันทีเป็น `faster-whisper` 2 โมเดลบน GPU ในเครื่อง (`transcribe_two_engine.py`, เก็บ cache ตาม hash ใน `asr-cache/`) → ใช้ WhisperX บน CPU เป็นทางเลือกสุดท้ายเท่านั้น (ห้ามใช้ FilmCraft `sequence.transcribe`)
+- **โมเดล Engine A/B:** Engine A เลือกตามลำดับ `--th-model` → `TH_WHISPER_CT2` → `medium` (ใช้โมเดลไทย `biodatlab/whisper-th-large-v3-combined` ได้เมื่อแปลงเป็น CT2 และตั้ง `TH_WHISPER_CT2`) ส่วน Engine B เลือกตาม `--b-model` → `WHISPER_MODEL_B` → `large-v3`
+- **การจับเวลา:** หลังตรวจและรวมข้อความร่าง ให้จับเวลาคำ/วลีจากเสียงที่ตัดแล้วด้วย forced alignment (`build_srt_aligned.py`, โมเดล `airesearch/wav2vec2-large-xlsr-53-th`) ไม่หารเวลาตามจำนวนตัวอักษร
+- **ตรวจกับเสียงจริง:** ข้อความจากทั้ง Descript และ Whisper เป็นฉบับร่าง ต้องตรวจชื่อคน ชื่อเกม และตัวเลขกับเสียงจริง และรัน `caption_lint.py --max-chars 14 --min-seconds 0.5` ก่อนนำเข้าแทร็ก `TH Subs`
+- **คำสั่ง `fc`:**
+  ```powershell
+  uv run --no-sync fc --job "D:/footage/job" asr --dir "D:/footage/job/subs/subfix"
+  $env:SUBFIX_DIR = "D:/footage/job/subs/subfix"
+  uv run --no-sync fc --job "D:/footage/job" align
+  ```
 
 ## มาตรฐานงาน
 
