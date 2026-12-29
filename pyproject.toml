@@ -1,6 +1,6 @@
 [project]
 name = "filmcraft-skill-editer"
-version = "0.9.3"
+version = "0.10.0"
 description = "FilmCraft video editing skills and Python helper scripts for Thai VTuber and gaming channels."
 requires-python = ">=3.12,<3.14"
 dependencies = []

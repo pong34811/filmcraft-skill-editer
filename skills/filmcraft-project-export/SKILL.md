@@ -1,7 +1,7 @@
 ---
 name: filmcraft-project-export
 description: Use when building/editing/exporting FilmCraft batch jobs.
-version: 0.5.11
+version: 0.6.0
 author: Hermes
 license: MIT
 metadata:
@@ -20,6 +20,18 @@ Build one `.fcproj` per job with a `16:9` timeline per source clip, adding a `9:
 - You need to remove timelines from an existing `.fcproj` (e.g. drop unused `9x16` versions after the 16:9 edits are finished).
 - You need to export multiple sequences to 1080p 16:9 and 1080×1920 MP4.
 - You need a highlight/recap timeline cut from an already-polished Main sequence in the same project: follow `references/highlight-from-edited-sequence.md` (rebuild by re-placing source windows and carrying zooms, SFX gains, voice stem and caption style over; do not duplicate-and-ripple Main).
+
+## Measure pipeline stages
+
+For timed runs, prefix each existing command with the wrapper below, using the footage folder as $job. Use the matching stage name (asr, align, export, qc, copy). Direct calls remain unchanged.
+
+```powershell
+$timer = "Z:/github/filmcraft-skill-editer/skills/filmcraft-project-export/scripts/time_stage.py"
+uv run --no-sync python $timer --job $job export -- python "Z:/github/filmcraft-skill-editer/skills/filmcraft-project-export/scripts/filmcraft_export_all.py" --project $project --manifest $manifest
+Get-Content "$job/_qc/timing.jsonl" -Tail 1 | ConvertFrom-Json
+```
+
+Verify stage, UTC start, elapsed seconds and exit code against actual outputs. Exclude failed, skipped and dry runs. See [baseline commands](references/timing.md).
 
 ## Always-on rules
 - **Route by the user's requested outcome:** when they name a local source and ask for an edit in FilmCraft, follow the supplied full-edit brief/cut list in an editable sequence. Do not run highlight discovery or substitute a short highlight/sample for the requested edit unless they explicitly ask for highlights or a sample. Treat an already-approved preview as a style reference, not the final deliverable. If the brief does not define the edit and full-edit versus highlight scope is genuinely unclear, ask one focused question before choosing.
