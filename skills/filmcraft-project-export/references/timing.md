@@ -64,3 +64,47 @@ uv run --no-sync python $timer --job $j qc -- python "$PWD/skills/katy404-series
 uv run --no-sync python $timer --job $j copy -- python "$PWD/skills/youtube-downloader/scripts/stage_copy_verify.py" "$j/export" "$j/copied"
 Get-Content "$j/_qc/timing.jsonl"
 ```
+
+## Comparison (245b5d7 vs 64073a6) on 2026-12-29
+
+Alternating 3-round run (`old1 → new1 → old2 → new2 → old3 → new3`) using the
+same Armigon dataset, SHA-256 hashes, `time_stage.py` wrapper, and fresh job
+folder per round (`C:\Users\warit\pong34-bench\results.jsonl`, 39/39 runs exit 0).
+All `new` runs went through `fc` (`exit_code: 0`, `child_exit_code: 0`).
+`old` = `245b5d7` (pre-Step 1), `new` = `64073a6` (PR #13 merge; PR #14 `3ca062f`
+is docs-only and did not modify any stage script).
+Rounds 1–2 and `new3 export-jobs1` were run by `opencode-katy`; the remaining
+7 commands of `new3` (`export-jobs2` to `copy`) were completed by `google-katy`.
+
+GPU note (`nvidia-smi` recorded before every run): `RTX 5060 Ti (16,311 MiB)`
+with `DaVinci Resolve` and `NVIDIA Broadcast` open (not closed). VRAM used
+before runs was ~9,067–9,217 MiB (rounds 1–2, `old3`, `new3 export-jobs1`) and
+~8,000–8,014 MiB (`new3` remaining 7 runs); GPU util was 3–12% except `old1 align`
+(40%).
+
+| Stage / case | Old `245b5d7` median (min–max) s | New `64073a6` median (min–max) s | Delta | Verified |
+|---|---:|---:|---:|---|
+| export (fresh, `--jobs 1`) | 52.524 (50.866–54.301) | 53.367 (50.992–53.883) | +0.843 s (+1.6%) | 0 skips |
+| export (fresh, `--jobs 2`) | 52.524 (50.866–54.301) | 48.600 (44.772–49.479) | −3.924 s (−7.5%) | 0 skips |
+| export (rerun, unchanged) | 52.524 (50.866–54.301) | 1.452 (1.452–1.469) | −51.072 s (−97.2%) | `skips=2` (3/3) |
+| asr (fresh / `--force`) | 13.229 (12.972–13.619) | 13.530 (12.897–16.249) | +0.301 s (+2.3%) | 0 cache hits |
+| asr (rerun, cache hit) | 13.229 (12.972–13.619) | 1.109 (1.029–1.174) | −12.120 s (−91.6%) | `cache_hit=2` (3/3) |
+| align (unchanged script) | 10.379 (9.885–10.863) | 11.711 (10.432–13.483) | +1.332 s (+12.8%) | exit 0 (3/3) |
+| qc (unchanged script) | 3.689 (3.601–3.750) | 3.689 (3.625–4.075) | +0.000 s (0.0%) | exit 0 (3/3) |
+| copy (BLAKE3 streaming) | 0.509 (0.505–0.580) | 0.485 (0.461–0.502) | −0.024 s (−4.7%) | `blake3=2`, 0 fallback (3/3) |
+
+Notes:
+- Fresh `export --jobs 1` (+1.6%) and fresh `asr --force` (+2.3%) are within normal variance; `align` was unchanged and showed higher variance in `new3` (`13.483 s`).
+- `copy` used BLAKE3 in all 3 `new` rounds (`blake3: 2`, `sha256_warn: 0`).
+- Compared to the single-sample baseline above, these medians reflect warmed OS/model caches and the alternating `old`/`new` protocol.
+
+### `SKILL.md` size (`245b5d7` vs `3ca062f`)
+
+All 13 `SKILL.md` files are now ≤ 150 lines. Total across all 13 skills
+decreased from **1,405 lines / 164,623 bytes** to **1,364 lines / 148,892 bytes**
+(−41 lines, −15,731 bytes, −9.6%). The 3 trimmed skills (`ffmpeg-skill`,
+`filmcraft-project-export`, `filmcraft-thai-subtitles`) decreased from
+**73,150 bytes** (521 lines) to **53,935 bytes** (428 lines, −26.3%), while
+`filmcraft-clip-covers` (+3,215 bytes from `dc23243`) and `youtube-downloader`
+(+269 bytes from PR #13/#14) grew slightly.
+
