@@ -28,6 +28,7 @@ import filmcraft_control  # noqa: E402  (shows the edit in the FilmCraft window)
 
 CLI = os.environ.get("FILMCRAFT_CLI", r"C:\Program Files\FilmCraft\filmcraft-cli.exe")
 TPS = 254_016_000_000  # FilmCraft ticks per second
+MIN_LINE_SPACING = 1.8  # lowest value that kept every stacked mark in all three caption layouts
 SEQ16, SEQ9 = "Main 16x9", "Short 9x16"
 
 
@@ -84,9 +85,10 @@ def load_plan(path: str) -> dict:
     missing = [k for k in need if k not in plan]
     if missing:
         raise PlanError(f"plan is missing keys: {missing}")
-    if "lineSpacing" not in plan["captions"]:
-        raise PlanError("captions.lineSpacing is missing and the default cuts Thai tone marks: "
-                        "set 2.0 with margin_16x9 0.1706 and margin_9x16 0.4302")
+    spacing = plan["captions"].get("lineSpacing")
+    if type(spacing) not in (int, float) or not spacing >= MIN_LINE_SPACING:  # "not >=" also refuses NaN
+        raise PlanError(f"captions.lineSpacing is {spacing!r}; below {MIN_LINE_SPACING} FilmCraft cuts Thai tone "
+                        "marks: set 2.0 with margin_16x9 0.1706 and margin_9x16 0.4302")
     segs = plan["segments"]
     for i, (a, b) in enumerate(segs):
         if b <= a or (i and a < segs[i - 1][1]):

@@ -14,7 +14,7 @@ while FilmCraft is open without a control port, or has unsaved changes in anothe
 project (file.open would silently drop them). The token is
 kept in %LOCALAPPDATA%/hermes/filmcraft-control-token (created once, reused).
 Exit 0 ok, 2 blocked (see message), 1 failure.
-Other skill scripts import show() and live_cli() to edit in the visible window.
+Other skill scripts import show(), live_cli() and ask() to edit in the visible window.
 """
 import argparse
 import json
@@ -62,6 +62,23 @@ def bridge(port, *args):
                           capture_output=True, text=True, encoding="utf-8", env=env)
 
 
+def explain(r):
+    """Readable reason for a failed bridge call."""
+    text = r.stderr.strip() or r.stdout.strip()
+    if "authentication" in text.lower():
+        return ("FilmCraft refused the control token: the window was opened with a different one. Save and close "
+                "FilmCraft, then open the project with: filmcraft_control.py launch --project <p>")
+    return text[-2000:] or f"filmcraft-cli exit {r.returncode}"
+
+
+def ask(port, *args):
+    """stdout of a bridge call; stops the script with a readable reason when it fails."""
+    r = bridge(port, *args)
+    if r.returncode:
+        sys.exit(f"FAIL {' '.join(args[:2])}: {explain(r)}")
+    return r.stdout
+
+
 def same(a, b):
     return bool(a) and os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
 
@@ -72,7 +89,7 @@ def show(project, port=PORT):
     if port_open(port):
         r = bridge(port, "inspect", "project")
         if r.returncode:
-            return f"port {port} does not answer as FilmCraft: {r.stderr.strip()}"
+            return f"port {port}: {explain(r)}"
         cur = json.loads(r.stdout)
         if same(cur.get("path"), proj):
             return None
@@ -124,7 +141,7 @@ def status(port):
             "apps": [{"pid": a["ProcessId"], "cmd": a["CommandLine"]} for a in apps]}
     if info["listening"]:
         r = bridge(port, "inspect", "project")
-        info["bridge"] = (json.loads(r.stdout)["path"] if r.returncode == 0 else r.stderr.strip())
+        info["bridge"] = (json.loads(r.stdout)["path"] if r.returncode == 0 else explain(r))
     return info
 
 

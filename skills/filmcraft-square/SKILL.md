@@ -1,7 +1,7 @@
 ---
 name: filmcraft-square
 description: Use when making 16:9 or 9:16 VTuber zoom or square boxes.
-version: 0.3.2
+version: 0.3.3
 ---
 
 # FilmCraft Square (16:9 & 9:16 VTuber Zoom)
@@ -18,13 +18,12 @@ Build **16:9** (`1920×1080`) or **9:16** (`1080×1920`) sequences with `filmcra
 
 0. **Edit live in the open app, so the user can watch.** Do not edit the `.fcproj` headlessly while the user is waiting. Start the app with its control channel, open the project, and send every edit with `--bridge` (finish each script with `{"id":"file.save","params":{}}`):
    ```bash
-   # FILMCRAFT_CONTROL_TOKEN (64 hex) must be the same for the app and the CLI; it is set in the user environment
-   powershell -NoProfile -Command "Start-Process 'C:\Program Files\FilmCraft\filmcraft.exe' -ArgumentList '--control','9876'"
-   # open.jsonl: {"id":"file.open","params":{"path":"<p>.fcproj"}}
-   "C:/Program Files/FilmCraft/filmcraft-cli.exe" run open.jsonl --bridge 127.0.0.1:9876 --compact
+   uv run --no-sync python skills/filmcraft-thai-subtitles/scripts/filmcraft_control.py launch --project "<p>.fcproj"
+   # the CLI must send the token the app was opened with; the Windows variable can be out of date
+   export FILMCRAFT_CONTROL_TOKEN="$(cat "$LOCALAPPDATA/hermes/filmcraft-control-token")"
    "C:/Program Files/FilmCraft/filmcraft-cli.exe" run <edits>.jsonl --bridge 127.0.0.1:9876 --compact
    ```
-   If the app is already open without `--control` (port 9876 not listening), close it and start it again with `--control`. For the command examples below, replace `--project "<p>.fcproj" --save` with `--bridge 127.0.0.1:9876` (followed by `file.save`) whenever the live app is open; use headless `--project … --save` only for `inspect`, `render`, and `export` of a saved file, or when the app is closed.
+   If the app is already open without `--control` (port 9876 not listening), save, close it and run the `launch` line again. For the command examples below, replace `--project "<p>.fcproj" --save` with `--bridge 127.0.0.1:9876` (followed by `file.save`) whenever the live app is open; use headless `--project … --save` only for `inspect`, `render`, and `export` of a saved file, or when the app is closed.
 
 1. Read project item ids and source dimensions:
    ```bash

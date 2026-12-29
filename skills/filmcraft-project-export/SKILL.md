@@ -1,7 +1,7 @@
 ---
 name: filmcraft-project-export
 description: Use when building/editing/exporting FilmCraft batch jobs.
-version: 0.8.1
+version: 0.8.2
 author: Hermes
 license: MIT
 metadata:
@@ -89,6 +89,7 @@ Use after the last edit of a multi-clip batch, or when asked "สรุปงา
 - Strip only a leading `9x16 NN ` or `16x9 NN `; remove Windows-forbidden `<>:"/\|?*` and control characters; do not rename a base that legitimately starts with those words.
 - If two Timelines normalize to the same stem, stop and report; never overwrite.
 - Katy404 exception: sequences named `Main 16x9` / `Short 9x16` keep their existing explicit manifest output (`--explicit-outputs` in the old scripts); do not apply the new name to them.
+- `batch_closeout_check.py` also flags `CUT OFF` (missing tail), `WRONG SHAPE` (aspects swapped), `WRONG LENGTH` (over 0.1 s off the sequence, counted like FilmCraft: last item on any track, even disabled, or the in/out range) and `EMPTY SRT`.
 - `batch_closeout_check.py` flags `NAME MISMATCH`/`MISSING NAME`; `Main 16x9`/`Short 9x16` must be exported as `<project file name without _vN>_<aspect>_final`; run it on the real folder after renaming.
 
 ## Steps

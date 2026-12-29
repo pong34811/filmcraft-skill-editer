@@ -20,7 +20,7 @@ Verified on filmcraft-cli / filmcraft.exe 0.21.0, Windows 11, sandbox projects.
 - Right after launch: `app: FilmCraft is still starting; send the request again` for a few seconds; retry.
 - Do not pass `--project` with `--bridge`; the bridge targets the app's open project and active sequence.
 - Edits land in the app's undo stack and show in the timeline immediately; `inspect project` reports `dirty: true` until `exec file.save` (returns `{"path","bytes","backup"}`).
-- `filmcraft_control.py` stores the token at `%LOCALAPPDATA%\hermes\filmcraft-control-token` and reuses it, so later `import_srt_filmcraft.py --live` calls find it without env setup.
+- `filmcraft_control.py` stores the token at `%LOCALAPPDATA%\hermes\filmcraft-control-token` and reuses it, so later `import_srt_filmcraft.py --live` and `apply_subs_live.py` calls find it without env setup. They ignore `FILMCRAFT_CONTROL_TOKEN` in the environment.
 - `launch` exits 2 when another `filmcraft.exe` without `--control` has the same project in its command line, or the port is busy. Two instances on one `.fcproj` overwrite each other on save.
 - Test instances: `--data-dir <scratch>` and `--no-recover` keep auto-save/recovery away from the user's data; a different port (e.g. 9877) avoids clashing with a real session.
 

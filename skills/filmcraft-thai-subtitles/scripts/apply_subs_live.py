@@ -1,15 +1,14 @@
 """Replace the TH Subs caption track in BOTH the 16:9 (-vdo) and 9:16 (-short) sequence of each clip
 with subfix/srt/<id>.srt, through the live FilmCraft app (bridge). Reads every track back and checks
-cue count + first/last text against the SRT. Does NOT save; run file.save separately after announcing.
+cue count, first/last text and the stored style. Does NOT save; run file.save separately after announcing.
 usage: py -3.13 apply_subs.py [id ...]"""
-import json, os, re, subprocess, sys, tempfile
+import json, os, re, sys, tempfile
 
-from import_srt_filmcraft import STYLE as LAYOUTS
+from filmcraft_control import ask
+from import_srt_filmcraft import STYLE as LAYOUTS, style_diff
 
 D = os.environ.get("SUBFIX_DIR") or os.getcwd()   # work dir: wav/ tx/ recon/ srt/ qc/
-CLI = os.environ.get("FILMCRAFT_CLI", r"C:\Program Files\FilmCraft\filmcraft-cli.exe")
 PORT = os.environ.get("FILMCRAFT_CONTROL_PORT", "9876")
-BR = ["--bridge", f"127.0.0.1:{PORT}", "--compact"]
 CAPTION_NAME = "TH Subs"
 BASE = dict(font="Mitr", fontStyle="Bold", color="#ffffff", outlineColor="#000000", background=False, align="center")
 STYLE = {"vdo": {**BASE, **LAYOUTS["16x9"]}, "short": {**BASE, **LAYOUTS["9x16"]["1056x864"]}}
@@ -19,11 +18,13 @@ def run_lines(lines):
     fd, p = tempfile.mkstemp(suffix=".jsonl"); os.close(fd)
     with open(p, "w", encoding="utf-8") as f:
         f.write("\n".join(json.dumps(l, ensure_ascii=False) for l in lines) + "\n")
-    r = subprocess.run([CLI, "run", p] + BR, capture_output=True, text=True, encoding="utf-8")
-    os.remove(p)
-    if r.returncode != 0 or '"ok":false' in r.stdout:
-        print(r.stdout[-3000:], r.stderr[-2000:]); sys.exit(1)
-    return r.stdout
+    try:
+        out = ask(PORT, "run", p)
+    finally:
+        os.remove(p)
+    if '"ok":false' in out:
+        sys.exit(f"FAIL: {out[-3000:]}")
+    return out
 
 
 def cmd(i, **params):
@@ -31,12 +32,11 @@ def cmd(i, **params):
 
 
 def ex(i, params="{}"):
-    r = subprocess.run([CLI, "exec", i, params] + BR, capture_output=True, text=True, encoding="utf-8")
-    return json.loads(r.stdout or "{}")
+    return json.loads(ask(PORT, "exec", i, params))
 
 
 def insp(what):
-    return json.loads(subprocess.run([CLI, "inspect", what] + BR, capture_output=True, text=True, encoding="utf-8").stdout)
+    return json.loads(ask(PORT, "inspect", what))
 
 
 def walk(n, out):
@@ -78,9 +78,11 @@ for cid in ids:
         caps = mine[0].get("captions", []) if len(mine) == 1 else []
         ok = (len(mine) == 1 and len(caps) == len(want) and bool(want)
               and caps[0]["text"].strip() == want[0] and caps[-1]["text"].strip() == want[-1])
+        bad_style = style_diff(mine[0].get("style", {}), STYLE[kind]) if mine else {}
+        ok = ok and not bad_style
         r = {"id": cid, "seq": name, "old_tracks": len(replace), "other_tracks": len(old) - len(replace),
-             "caps": len(caps), "srt": len(want), "ok": ok}
+             "caps": len(caps), "srt": len(want), "bad_style": bad_style, "ok": ok}
         rep.append(r); print(json.dumps(r, ensure_ascii=False), flush=True)
         if not ok:
-            sys.exit(f"mismatch in {name}")
+            sys.exit(f"mismatch in {name}: cues {len(caps)}/{len(want)}, style not stored: {bad_style or 'none'}")
 json.dump(rep, open(os.path.join(D, "apply_subs_report.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

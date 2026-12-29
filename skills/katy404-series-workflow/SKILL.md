@@ -1,7 +1,7 @@
 ---
 name: katy404-series-workflow
 description: Use when editing a Katy404 rice day, build to close-out.
-version: 0.3.2
+version: 0.3.3
 author: Hermes
 metadata:
   hermes:
@@ -101,6 +101,7 @@ Rename only when ALL hold: `closeout_qc.py` exits 0 on both review MP4s (h264/aa
 - Day 52 (55.3 s → 40.78 s, 16 segments, 49 cues): no Descript tool was loaded in the session, so text came from local faster_whisper again (`_work/make_plan_day52.py`, built from the Day 51 script; a false-start repeat was dropped). Code-point-proportional cue times drifted up to 0.75 s late on long chunks (numbers like "2,530", "10K"); re-time every cue start to the large-v3 word onset − 0.03 s (`words_large_v3.json` mapped through the segments) before export, then replace the track live (delete `C1` → `captions.import` → `captions.setStyle C1`, `scripts/katy404_day52_live_fix1_retime_subs.jsonl`). Bridge export ran at ~3.5 fps (~11.5 min per 41 s file); check progress with `jobs.list`, cancel with `jobs.cancel`, and don't change the sequence until the job finishes.
 - Day 53 (80.5 s → 63.3 s, 16 segments, 9 beats; full log `SK/references/day53-closeout.md`): Descript quota was empty again, so text came from local ASR. Cue times split by character count were off by > 0.25 s on 30 of 65 cues (1–2 s late at 34–46 s), and the user reported "ซับไม่ตรงเสียง". `align_cues_to_edit.py` on the export fixed it. The jump cuts had also removed real words ("แต่พอ", "ยอดผู้ติดตามของเคที"), so captions showed words nobody hears. Subtitle only what the export says, and offer to widen the cut if the sentence loses meaning.
 - Day 53: the 2560×1440 OBS recording had 44 px of black at the top, which showed as a 34 px bar on 16:9 `fitToFrame` game shots. Run `cropdetect` on the source before building, and if it finds a bar, scale V1 by 1080 ÷ visible height and shift it. Use `cropdetect=24:2:1` per frame, because `reset=0` reports the union of the whole file and hides bars.
+- `build_fc_day.py` refuses a plan whose `captions.lineSpacing` is missing or below 1.8, because FilmCraft would cut Thai tone marks.
 - Day 53: the bridge rejected the user-env `FILMCRAFT_CONTROL_TOKEN` ("control authentication failed"). Load it from `%LOCALAPPDATA%\hermes\filmcraft-control-token` for each CLI call.
 - OpenBot chat attachments are capped at 100 MB and the finals are ~150 MB. For a "เปิดคลิปให้ดู" request, attach a preview copy (`h264_nvenc -rc vbr -b:v 7M -maxrate 9M`, ~54 MB for 63 s) and point to the full files in `export/`.
 - Backup folder names use the Thai year (`25691209`); quote the real `_backup` listing, not a remembered name.

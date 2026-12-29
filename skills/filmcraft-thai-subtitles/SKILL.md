@@ -1,7 +1,7 @@
 ---
 name: filmcraft-thai-subtitles
 description: Use when making Thai subs for FilmCraft, SRT to captions.
-version: 0.2.2
+version: 0.2.3
 ---
 
 # FilmCraft Thai Subtitles
@@ -128,7 +128,7 @@ After a burn-in export, check one video frame of the output the same way.
 - **Do not duplicate sequences when adding subtitles.** Adding captions with `captions.import` (or `import_srt_filmcraft.py --sequence <id>`) attaches a `C1` track directly to the existing sequence. Creating a new sequence or importing a burned-in export back into the project turns 12 sequences into 24 items.
 - **`exec` without `--save` is not saved.** A later `render` or `export` reloads the file and will not show the edit.
 - **`setText` and `setStyle` print `null` when they succeed.** Confirm with `captions.list`.
-- **The live app needs a token on both sides.** `filmcraft.exe --control 9876` serves the port only when env `FILMCRAFT_CONTROL_TOKEN` (64 hex) is set. `filmcraft-cli --bridge 127.0.0.1:9876` must send the same token. `filmcraft_control.py` keeps the token in `%LOCALAPPDATA%\hermes\filmcraft-control-token`. A double-clicked app has no control port, and v0.21.0 has no menu item for importing captions.
+- **The live app needs a token on both sides.** `filmcraft.exe --control 9876` serves the port only when env `FILMCRAFT_CONTROL_TOKEN` (64 hex) is set. `filmcraft-cli --bridge 127.0.0.1:9876` must send the same token. `filmcraft_control.py` keeps the token in `%LOCALAPPDATA%\hermes\filmcraft-control-token`. Open the window with its `launch` command: the live scripts always send that file's token and ignore the Windows variable, which can be out of date. "FilmCraft refused the control token" means the window was opened with another token: save, close it and `launch` again. A double-clicked app has no control port, and v0.21.0 has no menu item for importing captions.
 - **MCP live mode uses `FILMCRAFT_CONTROL_TOKEN` from the server's own environment.** If it is missing, set it with `filmcraft-mcp-setup` and restart the agent host.
 - **Descript text is a draft.** It can mangle English champion/game names and numbers or drop words; flag uncertain terms and listen through before burn-in export.
 - **Short cues (< 0.5 s) and leading `ๆ`:** Flashing sub-0.5 s cues or splitting `ๆ` onto a new cue/line hurts readability; `caption_lint.py` checks both automatically.

@@ -4,7 +4,7 @@ Layout (1080x1920): top pane 0..PANE_TOP = game clip (V1), bottom pane PANE_TOP.
 VTuber clip cropped to a source window with the pane's aspect (1080 x (1920-PANE_TOP)),
 scaled to fill the full width. Any gaussian_blur fill clip is deleted (no blur layer).
 
-Usage (app started with --control 9876, project open, FILMCRAFT_CONTROL_TOKEN set):
+Usage (app started with --control 9876, opened with filmcraft_control.py launch, which also sets the token used here):
   py -3.13 vertical_two_pane.py plan  --seqs 140,152
   py -3.13 vertical_two_pane.py apply --seqs 140,152 --window 1270,560,1920,1080
 Then save: filmcraft-cli exec file.save '{}' --bridge 127.0.0.1:9876
@@ -12,26 +12,30 @@ Then save: filmcraft-cli exec file.save '{}' --bridge 127.0.0.1:9876
 --window is x0,y0,x1,y1 in source pixels (1920x1080 source). Its aspect must equal the
 pane aspect (1080/864 = 1.25 for PANE_TOP 1056); the script adjusts y0 to keep it.
 """
-import argparse, json, os, subprocess, sys, tempfile
+import argparse, json, os, sys, tempfile
+from pathlib import Path
 
-CLI = os.environ.get("FILMCRAFT_CLI", r"C:\Program Files\FilmCraft\filmcraft-cli.exe")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "filmcraft-thai-subtitles" / "scripts"))
+from filmcraft_control import ask  # noqa: E402
+
 PORT = os.environ.get("FILMCRAFT_CONTROL_PORT", "9876")
-BR = ["--bridge", f"127.0.0.1:{PORT}", "--compact"]
 
 
 def run_lines(lines):
     fd, p = tempfile.mkstemp(suffix=".jsonl"); os.close(fd)
     with open(p, "w", encoding="utf-8") as f:
         f.write("\n".join(json.dumps(l, ensure_ascii=False) for l in lines) + "\n")
-    r = subprocess.run([CLI, "run", p] + BR, capture_output=True, text=True, encoding="utf-8")
-    if r.returncode != 0 or '"ok":false' in r.stdout:
-        print(r.stdout[-2000:], r.stderr[-2000:]); sys.exit(1)
-    return r.stdout
+    try:
+        out = ask(PORT, "run", p)
+    finally:
+        os.remove(p)
+    if '"ok":false' in out:
+        sys.exit(f"FAIL: {out[-2000:]}")
+    return out
 
 
 def inspect():
-    r = subprocess.run([CLI, "inspect", "sequence"] + BR, capture_output=True, text=True, encoding="utf-8")
-    return json.loads(r.stdout)
+    return json.loads(ask(PORT, "inspect", "sequence"))
 
 
 def sp(cid, eff, param, val):

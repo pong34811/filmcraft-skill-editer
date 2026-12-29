@@ -14,8 +14,8 @@ Usage:
 Steps: (open sequence) -> refuse if a track named --name exists (exit 3) unless
 --replace -> captions.import -> captions.setStyle -> captions.list readback
 (count == SRT cue count, font set) -> save. Exit 0 ok, 3 track exists, 1 failure.
-Live mode reads the token from FILMCRAFT_CONTROL_TOKEN or the token file that
-filmcraft_control.py writes.
+Live mode uses the token file of filmcraft_control.py, like the window it opens;
+FILMCRAFT_CONTROL_TOKEN in the environment is ignored because it can be out of date.
 """
 import argparse
 import json
@@ -25,8 +25,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import filmcraft_control
+
 CLI = os.environ.get("FILMCRAFT_CLI", r"C:\Program Files\FilmCraft\filmcraft-cli.exe")
-TOKEN_FILE = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "hermes" / "filmcraft-control-token"
 # FilmCraft cuts everything above the line box, so its default lineSpacing 1.25 loses the top of
 # stacked marks ("\u0e19\u0e49\u0e33"). 1.7 still clips 608x1312, 1.8 just fits, 2.0 leaves room (0.21.1).
 # A taller line moves the text, so the margins are smaller than the old 0.19 / 0.45 / 0.2974 by
@@ -46,32 +47,33 @@ STYLE = {
 class Target:
     def __init__(self, project=None, port=None):
         self.project, self.port = project, port
-        self.env = dict(os.environ)
-        if port is not None and not self.env.get("FILMCRAFT_CONTROL_TOKEN"):
-            if not TOKEN_FILE.is_file():
-                sys.exit(f"no control token: run filmcraft_control.py launch first ({TOKEN_FILE})")
-            self.env["FILMCRAFT_CONTROL_TOKEN"] = TOKEN_FILE.read_text().strip()
 
     def run(self, cmd_id, params=None, save=False):
-        args = [CLI]
-        if self.port is not None:
-            args += ["--bridge", f"127.0.0.1:{self.port}"]
-        args += ["exec", cmd_id]
+        args = ["exec", cmd_id]
         if params is not None:
             args.append(json.dumps(params, ensure_ascii=False))
-        if self.project:
-            args += ["--project", self.project] + (["--save"] if save else [])
-        args.append("--compact")
-        r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", env=self.env)
-        if r.returncode != 0:
-            sys.exit(f"FAIL {cmd_id}: {r.stderr.strip() or r.stdout.strip()}")
-        out = r.stdout.strip()
+        if self.port is not None:
+            out = filmcraft_control.ask(self.port, *args).strip()
+        else:
+            args += ["--project", self.project] + (["--save"] if save else []) + ["--compact"]
+            r = subprocess.run([CLI, *args], capture_output=True, text=True, encoding="utf-8")
+            if r.returncode != 0:
+                sys.exit(f"FAIL {cmd_id}: {r.stderr.strip() or r.stdout.strip()}")
+            out = r.stdout.strip()
         return json.loads(out) if out else None
 
 
 def srt_cues(path):
     text = Path(path).read_text(encoding="utf-8-sig")
     return len(re.findall(r"\d+:\d\d:\d\d[,.]\d{3}\s*-->", text))
+
+
+def style_diff(got, want):
+    """{key: stored value} for every checked style key that FilmCraft did not store as asked."""
+    tolerance = {"size": 0.01, "margin": 0.001, "outline": 0.01, "lineSpacing": 0.01}
+    diff = {k: got.get(k) for k in ("font", "fontStyle", "anchor") if got.get(k) != want[k]}
+    diff.update({k: got.get(k) for k, t in tolerance.items() if abs(got.get(k, -1) - want[k]) >= t})
+    return diff
 
 
 def main():
@@ -143,23 +145,17 @@ def main():
 
     got_t = next(x for x in t.run("captions.list")["tracks"] if x["id"] == track)
     got = len(got_t["captions"])
-    style_want = {"font": a.font, "size": a.size or st["size"],
+    style_want = {"font": a.font, "fontStyle": a.font_style, "size": a.size or st["size"],
                   "margin": a.margin if a.margin is not None else st["margin"],
                   "anchor": anchor, "outline": outline, "lineSpacing": st["lineSpacing"]}
     got_style = got_t["style"]
-    style_ok = (got_style.get("font") == a.font
-                and abs(got_style.get("size", 0) - style_want["size"]) < 0.01
-                and abs(got_style.get("margin", -1) - style_want["margin"]) < 0.001
-                and got_style.get("anchor") == style_want["anchor"]
-                and abs(got_style.get("outline", -1) - style_want["outline"]) < 0.01
-                and abs(got_style.get("lineSpacing", 0) - style_want["lineSpacing"]) < 0.01)
     print(json.dumps({"target": a.project or f"live:{a.port}", "sequence": res["sequence"],
                       "track": track, "label": got_t["label"], "srt_cues": want, "imported": got,
                       "warnings": res.get("warnings"), "font": got_style.get("font"),
-                      "style": style_want, "readback_style": {k: got_style.get(k) for k in ("font", "size", "margin", "anchor", "outline", "lineSpacing")},
+                      "style": style_want, "readback_style": {k: got_style.get(k) for k in style_want},
                       "saved": (saved or {}).get("path") if a.live else (a.project if save else None)},
                      ensure_ascii=False))
-    if got != want or not style_ok:
+    if got != want or style_diff(got_style, style_want):
         print("FAIL: readback mismatch", file=sys.stderr)
         sys.exit(1)
 

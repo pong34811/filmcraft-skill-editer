@@ -21,8 +21,8 @@ def sequence(name, *refs):
         "kind": {
             "Sequence": {
                 "settings": {"width": 1920, "height": 1080},
-                "video_tracks": [{"items": [{"item": r, "start": 0} for r in refs]}],
-                "caption_tracks": [{"name": "TH Subs", "captions": [{"text": "ก"}]}],
+                "video_tracks": [{"items": [{"item": r, "start": 0, "duration": 0} for r in refs]}],
+                "caption_tracks": [{"name": "TH Subs", "captions": [{"text": "ก", "start": 0, "duration": 0}]}],
             }
         },
     }

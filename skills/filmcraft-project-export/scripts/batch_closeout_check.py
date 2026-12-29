@@ -4,9 +4,11 @@ Read-only. Reports, per aspect:
   - exports: MP4 count vs expected, aspect suffix (_16x9 / _9x16) when the files
     share one folder, stale MP4s (older than the project save,
     unless filmcraft_export_all.py verified them against it), zero-byte files,
-    unreadable/zero duration (ffprobe), and the matching sidecar SRT in subtitle/;
+    a missing tail, unreadable/zero duration, a frame shape that does not match the
+    suffix, a length that differs from the sequence (ffprobe), and the matching
+    sidecar SRT in subtitle/;
     an SRT left in export/ is an open item
-  - subtitle/: cue count, cues shorter than --min-dur, cues starting with "ๆ"
+  - subtitle/: cue count, files with no cue, cues shorter than --min-dur, cues starting with "ๆ"
     (mai yamok split onto a new line), cues containing --watch words still unconfirmed
 
 Usage (current layout: one flat export folder, SRTs in a separate folder):
@@ -36,6 +38,8 @@ import export_state
 TS = re.compile(r"(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)")
 ASPECT = re.compile(r"(?<![0-9A-Za-z])(16x9|9x16)(?![0-9A-Za-z])", re.I)
 FFPROBE = shutil.which("ffprobe")
+TPS = 254_016_000_000  # FilmCraft ticks per second
+LENGTH_TOLERANCE = 0.1  # seconds; AAC padding adds up to about 0.03
 
 
 def secs(h, m, s, ms):
@@ -62,20 +66,38 @@ def aspect_of(name):
     return m.group(1).lower() if m else None
 
 
-def probe_duration(path):
-    """Seconds from ffprobe, or None when ffprobe is unavailable/unreadable."""
-    if not FFPROBE:
-        return None
+def cut_off(path):
+    """True when the last top-level MP4 box runs past the end of the file (interrupted copy or export)."""
+    size, pos = os.path.getsize(path), 0
+    with open(path, "rb") as f:
+        while pos < size:
+            f.seek(pos)
+            head = f.read(16)
+            box = int.from_bytes(head[:4], "big")
+            if box == 1:
+                box = int.from_bytes(head[8:16], "big")
+            elif box == 0:  # "until the end of the file"
+                return False
+            if box < 8:  # not a box: leave the verdict to ffprobe
+                return False
+            pos += box
+    return pos > size
+
+
+def probe_video(path):
+    """{seconds, width, height} from ffprobe, or None when the file is unreadable."""
     try:
         r = subprocess.run(
-            [FFPROBE, "-v", "error", "-show_entries", "format=duration",
-             "-of", "default=nw=1:nk=1", str(path)],
+            [FFPROBE, "-v", "error", "-select_streams", "v:0", "-show_entries",
+             "stream=width,height:format=duration", "-of", "json", str(path)],
             capture_output=True, text=True, timeout=30,
         )
         if r.returncode != 0:
             return None
-        return float(r.stdout.strip())
-    except (OSError, ValueError, subprocess.SubprocessError):
+        info = json.loads(r.stdout)
+        video = info["streams"][0]
+        return {"seconds": float(info["format"]["duration"]), "width": video["width"], "height": video["height"]}
+    except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError):
         return None
 
 
@@ -85,8 +107,16 @@ LEGACY_NAMES = {"Main 16x9", "Short 9x16"}
 FINAL_RE = re.compile(r"_(?:16x9|9x16)_final$")
 
 
+def export_seconds(sequence):
+    """Length FilmCraft exports: up to the last item on any track, even a disabled one, or the in/out range."""
+    items = [i for kind in ("video_tracks", "audio_tracks") for t in sequence.get(kind) or [] for i in t["items"]]
+    items += [c for t in sequence.get("caption_tracks") or [] for c in t["captions"]]
+    end = sequence.get("mark_out") or max((i["start"] + i["duration"] for i in items), default=0)
+    return (end - (sequence.get("mark_in") or 0)) / TPS
+
+
 def project_sequences(project):
-    """{sequence id: {name, width, height}} from the saved .fcproj (read-only)."""
+    """{sequence id: {name, width, height, seconds}} from the saved .fcproj (read-only)."""
     try:
         with open(project, encoding="utf-8-sig") as f:
             doc = json.load(f)
@@ -102,6 +132,7 @@ def project_sequences(project):
             "name": item.get("name") or "",
             "width": st.get("width"),
             "height": st.get("height"),
+            "seconds": export_seconds(kind["Sequence"]),
         }
     return out
 
@@ -114,9 +145,14 @@ def timeline_base(name):
 
 
 def name_key(stem):
-    """Comparison key; Katy404_Day56_16x9_final equals katy404_day56_16x9_final and TeamTest equals team_test."""
+    """Comparison key; Katy404_Day56_16x9_final equals katy404_day56_16x9_final and TeamTest equals team_test.
+
+    A separator between two digits stays, so day1_11 and day11_1 are different jobs.
+    """
     stem = stem.lower()
-    return re.sub(r"[ _-]", "", stem) if FINAL_RE.search(stem) else stem
+    if not FINAL_RE.search(stem):
+        return stem
+    return re.sub(r"(?<!\d)_|_(?!\d)", "", re.sub(r"[ _-]+", "_", stem))
 
 
 def expected_stems(project):
@@ -191,6 +227,9 @@ def check_exports(label, folder, expected, proj_mtime, force_aspect=None, projec
         return 1
     mp4s = sorted(f for f in os.listdir(folder) if f.lower().endswith(".mp4"))
     counts = {"16x9": 0, "9x16": 0, "?": 0}
+    seqs = project_sequences(project) if project else {}
+    lengths = {name_key(stem): seqs[sid]["seconds"]
+               for items in (expected_stems(project)[0] if project else {}).values() for sid, stem, _ in items}
     print(f"[{label}] {len(mp4s)} MP4 (expected {expected} per aspect) in {folder}")
     for f in mp4s:
         p = os.path.join(folder, f)
@@ -206,13 +245,22 @@ def check_exports(label, folder, expected, proj_mtime, force_aspect=None, projec
         elif stale or size == 0:
             open_items += 1
             tag = "STALE" if stale else ("EMPTY" if size == 0 else "ok")
+        elif cut_off(p):
+            open_items += 1
+            tag = "CUT OFF"
         elif FFPROBE:
-            dur = probe_duration(p)
-            if dur is None or dur <= 0:
-                open_items += 1
-                tag = "NO DURATION" if dur is None else "BAD DURATION"
-            else:
-                tag = "ok"
+            info = probe_video(p)
+            want = lengths.get(name_key(os.path.splitext(f)[0]))
+            tag = "ok"
+            if info is None:
+                tag = "NO DURATION"
+            elif info["seconds"] <= 0:
+                tag = "BAD DURATION"
+            elif (info["width"] > info["height"]) != (aspect == "16x9"):
+                tag = f"WRONG SHAPE {info['width']}x{info['height']}"
+            elif want is not None and abs(info["seconds"] - want) > LENGTH_TOLERANCE:
+                tag = f"WRONG LENGTH {info['seconds']:.2f}s, sequence is {want:.2f}s"
+            open_items += tag != "ok"
         else:
             tag = "ok"
         print(f"  {tag:14} {datetime.fromtimestamp(mt):%Y-%m-%d %H:%M}  {size/1048576:8.1f} MB  {f}")
@@ -232,6 +280,9 @@ def check_srts(folder, watch, min_dur):
     for f in files:
         cues = parse_srt(os.path.join(folder, f))
         total += len(cues)
+        if not cues:
+            open_items += 1
+            print(f"  EMPTY SRT {f}: no cue found")
         s = [c for c in cues if c[1] - c[0] < min_dur]
         short += len(s)
         yamok = [c for c in cues if c[2].startswith("ๆ")]
@@ -295,7 +346,7 @@ def main():
     pm = os.path.getmtime(a.project)
     print(f"project saved {datetime.fromtimestamp(pm):%Y-%m-%d %H:%M}: {a.project}")
     if not FFPROBE:
-        print("[WARN] ffprobe not found; MP4 duration check skipped")
+        print("[WARN] ffprobe not found; MP4 shape and length check skipped")
     n = 0
     expected, legacy = expected_stems(a.project)
     if legacy:
