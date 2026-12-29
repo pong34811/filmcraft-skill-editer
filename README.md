@@ -13,7 +13,7 @@
 | [`filmcraft-workflow-edit`](skills/filmcraft-workflow-edit/SKILL.md) | 0.2.2 | ตัดคลิปให้น่าดู: ฮุค ซูม ทรานซิชัน BGM |
 | [`filmcraft-thai-subtitles`](skills/filmcraft-thai-subtitles/SKILL.md) | 0.1.7 | ซับไทยจาก Descript MCP → SRT → แทร็ก `TH Subs`; งานชุดหลายคลิป: ถอดจากเสียงที่ตัดแล้วด้วย 2 โมเดล + จับเวลาด้วย forced alignment + listen list |
 | [`filmcraft-overlay-cards`](skills/filmcraft-overlay-cards/SKILL.md) | 0.0.2 | การ์ดภาพประกอบตรงคำพูด ทั้ง 16:9 และ 9:16 |
-| [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.6.1 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน; QC ก่อน export สุดท้าย |
+| [`filmcraft-project-export`](skills/filmcraft-project-export/SKILL.md) | 0.7.0 | งานชุดหลายคลิปในโปรเจกต์เดียว ตั้งแต่สร้างจนปิดงาน; QC ก่อน export สุดท้าย |
 | [`filmcraft-render-video`](skills/filmcraft-render-video/SKILL.md) | 0.0.6 | export MP4 และตรวจไฟล์ก่อนส่งมอบ |
 | [`filmcraft-clip-covers`](skills/filmcraft-clip-covers/SKILL.md) | 0.0.1 | ปกคลิป 16:9 + 9:16 ต่อคลิป: ตัวละครจากภาพอ้างอิง ข้อความจากเนื้อหาจริง พื้นหลังจากเฟรมของคลิป ตัดชื่อแชต/QR/ข้อมูลส่วนตัว เก็บข้างไฟล์คลิป |
 | [`filmcraft-mcp-setup`](skills/filmcraft-mcp-setup/SKILL.md) | 0.0.2 | ตั้งค่า FilmCraft MCP server และ control port |
@@ -94,18 +94,30 @@ New-Item -ItemType Junction -Path "<agent-skills-dir>\filmcraft-project-export" 
 3. เพิ่ม `version` ทุกครั้งที่แก้
 4. เพิ่มแถวใน `wiki/index.md` และหน้าใน `wiki/skills/`
 
+## คำสั่ง fc
+
+ที่ราก repo รัน `uv sync --locked` เพื่อติดตั้ง แล้วใช้ `uv run --no-sync fc --help` เพื่อหลีกเลี่ยงชื่อซ้ำกับ PowerShell และ Windows
+สำหรับงานเสียงติดตั้งด้วย `uv sync --locked --group asr --group align` ดู[ตัวอย่าง 5 คำสั่ง](skills/filmcraft-project-export/references/fc.md)
+ใช้ `uv run --no-sync fc --job "D:/footage/job" qc "D:/footage/job/export/demo_16x9.mp4" --strip-dir "D:/footage/job/_qc"` เพื่อจับเวลาพร้อมตรวจไฟล์
+
+- stdout มี JSON เดียว ส่วน log จากสคริปต์เดิมอยู่ที่ stderr
+- `exit_code` 0 สำเร็จ, 1 งานหรือการตรวจไม่ผ่าน, 2 เรียกผิดหรือขาดเครื่องมือ
+- `child_exit_code` เก็บรหัสเดิมของสคริปต์ลูก หรือ null เมื่อยังไม่ได้เรียกสคริปต์
+
 ## ตรวจโค้ดและเวอร์ชัน
 
 ใช้ Python 3.12 และ uv ที่ราก repo โดยตั้ง `UV_PROJECT_ENVIRONMENT` เป็นพาธบน SSD หาก repo อยู่บนไดรฟ์เครือข่าย
 
 ```powershell
-uv sync --locked --only-dev
+uv sync --locked
 uv run --no-sync ruff check .
 uv run --no-sync python -m pytest -q
 uv run --no-sync python scripts/check_versions.py
 ```
 
 ## Release
+
+- [v0.12.0](Releases/v0.12.0.md) เพิ่มคำสั่ง fc สำหรับ 5 ขั้นตอน
 
 - [v0.11.1](Releases/v0.11.1.md) แยกคู่มือเฉพาะงานออกจาก 3 skill เพื่อลดข้อความที่ต้องอ่านตอนเริ่มงาน
 

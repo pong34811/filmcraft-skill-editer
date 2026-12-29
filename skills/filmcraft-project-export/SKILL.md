@@ -1,7 +1,7 @@
 ---
 name: filmcraft-project-export
 description: Use when building/editing/exporting FilmCraft batch jobs.
-version: 0.6.1
+version: 0.7.0
 author: Hermes
 license: MIT
 metadata:
@@ -20,6 +20,9 @@ Build one `.fcproj` per job with a `16:9` timeline per source clip, adding a `9:
 - You need to remove timelines from an existing `.fcproj` (e.g. drop unused `9x16` versions after the 16:9 edits are finished).
 - You need to export multiple sequences to 1080p 16:9 and 1080×1920 MP4.
 - You need a highlight/recap timeline cut from an already-polished Main sequence in the same project: follow `references/highlight-from-edited-sequence.md` (rebuild by re-placing source windows and carrying zooms, SFX gains, voice stem and caption style over; do not duplicate-and-ripple Main).
+
+For one JSON result per command, use [the installed fc CLI](references/fc.md) for ASR, alignment, export, QC or copy.
+Run `uv run --no-sync fc --help` from the repository root. Use `--job` before the stage to record timing.
 
 ## Measure pipeline stages
 
