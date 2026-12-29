@@ -1,11 +1,12 @@
 [project]
 name = "filmcraft-skill-editer"
-version = "0.10.0"
+version = "0.11.0"
 description = "FilmCraft video editing skills and Python helper scripts for Thai VTuber and gaming channels."
 requires-python = ">=3.12,<3.14"
 dependencies = []
 
 [dependency-groups]
+dev = ["pytest>=8", "ruff>=0.11"]
 audio = [
     "numpy>=1.26",
     "soundfile>=0.12",
@@ -47,3 +48,16 @@ package = false
 required-environments = [
     "sys_platform == 'win32' and platform_machine == 'AMD64'",
 ]
+
+[tool.pytest.ini_options]
+python_files = ["test_*.py"]
+addopts = "--ignore=skills/filmcraft-clip-covers/scripts/test_make_covers.py"
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]
+
+# Existing quoted type annotations refer to names outside module scope.
+[tool.ruff.lint.per-file-ignores]
+"skills/ffmpeg-skill/scripts/_common/asr.py" = ["F821"]
+"skills/ffmpeg-skill/scripts/_common/decision.py" = ["F821"]
+"skills/ffmpeg-skill/scripts/loudness.py" = ["F821"]
