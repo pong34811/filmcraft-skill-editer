@@ -13,7 +13,7 @@
 | [[skills/filmcraft-stream-highlights\|filmcraft-stream-highlights]] | 0.3.4 | ทำรายการฟุตเทจไลฟ์ยาว หาช่วงน่าสนใจ 30 วิ–3 นาที (เล่นเกม/สนุก/meme) แล้วสร้าง 1 sequence ต่อคลิปใน `.fcproj` เดียว (`fc_highlight_timelines.py`) · โปรไฟล์เกม/หัวข้อ (Goose Goose Duck, Backrooms, PEAK, R.E.P.O., FREE TALK) ใน `references/topics/` · เทียบวิธี StreamLadder ClipGPT (คะแนนไวรัล, แชต, "clip that") ใน `references/streamladder-clipgpt.md` |
 | [[skills/filmcraft-square\|filmcraft-square]] | 0.3.2 | สร้าง sequence แนวนอน `16:9` และแนวตั้ง `9:16`, Zoom Focus VTuber และกล่องสี่เหลี่ยม |
 | [[skills/filmcraft-workflow-edit\|filmcraft-workflow-edit]] | 0.2.2 | ตัดคลิป 16:9 / 9:16 ให้น่าดู: ฮุค ซูมเข้า ทรานซิชัน เลย์เอาต์แนวตั้ง BGM ducking (สคริปต์ `fc_cutplan.py`) |
-| [[skills/filmcraft-thai-subtitles\|filmcraft-thai-subtitles]] | 0.2.0 | นำเข้าซับ SRT ภาษาไทยเข้า FilmCraft; ถอดเสียงด้วย Descript MCP ก่อน ถ้าใช้ไม่ได้ใช้ faster-whisper 2 โมเดลในเครื่อง (`transcribe_two_engine.py`) ซึ่งเก็บผลไว้ใช้ซ้ำ แล้วจับเวลาด้วย forced alignment |
+| [[skills/filmcraft-thai-subtitles\|filmcraft-thai-subtitles]] | 0.2.1 | นำเข้าซับ SRT ภาษาไทยเข้า FilmCraft; ถอดเสียงด้วย Descript MCP ก่อน ถ้าใช้ไม่ได้ใช้ faster-whisper 2 โมเดลในเครื่อง (`transcribe_two_engine.py`) ซึ่งเก็บผลไว้ใช้ซ้ำ แล้วจับเวลาด้วย forced alignment |
 | [[skills/filmcraft-overlay-cards\|filmcraft-overlay-cards]] | 0.0.2 | วางการ์ดภาพประกอบสีกรมท่าขอบ cyan/violet กลางจอ (~29%, dissolve 8 เฟรม) ตรงคำพูดทั้ง 16:9 และ 9:16 |
 | [[skills/filmcraft-render-video\|filmcraft-render-video]] | 0.0.6 | Export MP4 จาก sequence ที่มีอยู่ พร้อมฝังซับ ทำ SRT sidecar และตรวจเสียง/เฟรม |
 | [[skills/filmcraft-project-export\|filmcraft-project-export]] | 0.8.0 | งานชุดหลายคลิปในโปรเจกต์เดียว (16:9 + 9:16 ต่อคลิป): สร้าง ใส่ซับ ตั้งเวลาการ์ด export และปิดงานด้วย `batch_closeout_check.py` + สรุปภาษาไทย · `filmcraft_export_all.py` ข้ามตัวที่ไม่เปลี่ยนและทำพร้อมกันได้ด้วย `--jobs` |
@@ -21,13 +21,14 @@
 | [[skills/katy404-series-workflow\|katy404-series-workflow]] | 0.3.1 | ตัดคลิป Katy404 รายวันตามมาตรฐาน Day 46 / สไตล์ Day 47–48 (`build_fc_day.py`), ปิดงานด้วย `closeout_qc.py` และสรุปงานทั้งโปรเจกต์ภาษาไทย |
 | [[skills/filmcraft-mcp-setup\|filmcraft-mcp-setup]] | 0.0.2 | ตั้งค่า FilmCraft MCP server, `FILMCRAFT_CONTROL_TOKEN`, control port และทดสอบการเชื่อมต่อ `--bridge` |
 
-## Skill third-party (1 ตัว)
+## Skill third-party (1 ตัว และแนวคิดอ้างอิง 1 รายการ)
 
-คัดลอกมาจาก [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) (MIT) รุ่น 4.40.16 แล้วปรับเพิ่มเป็น 4.40.17 สิ่งที่แก้และวิธีอัปเดตอยู่ใน [VENDORED.md](../skills/ffmpeg-skill/VENDORED.md)
+`ffmpeg-skill` คัดลอกมาจาก [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) (MIT) รุ่น 4.40.16 แล้วปรับเพิ่มเป็น 4.40.17 สิ่งที่แก้และวิธีอัปเดตอยู่ใน [VENDORED.md](../skills/ffmpeg-skill/VENDORED.md) ส่วน `llm-wiki` เป็นเอกสารแนวคิดที่ใช้กับ `wiki/` ไม่ใช่โฟลเดอร์ใน `skills/`
 
 | Skill | เวอร์ชัน | ใช้ทำอะไร |
 |---|---|---|
 | [[skills/ffmpeg-skill\|ffmpeg-skill]] | 4.40.17 | ชุดสคริปต์ FFmpeg 41 เครื่องมือ: probe, ตัด, ต่อ, ซับ, loudness, export และตรวจไฟล์ตามแพลตฟอร์ม (`check.py`) |
+| [llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) | — | แนวคิดฐานความรู้ถาวรของ Karpathy ที่ใช้อ้างอิงกับโฟลเดอร์ `wiki/` (ไม่ใช่ skill ใน `skills/`) |
 
 > ถอดเสียงไทยเป็นซับ: ใช้ Descript MCP ก่อน ถ้าใช้ไม่ได้ให้เปลี่ยนไปใช้ `faster-whisper` 2 โมเดลในเครื่องทันที แล้วตรวจกับเสียงจริงทุกครั้ง
 

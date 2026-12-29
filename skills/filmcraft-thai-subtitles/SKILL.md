@@ -1,14 +1,14 @@
 ---
 name: filmcraft-thai-subtitles
 description: Use when making Thai subs for FilmCraft, SRT to captions.
-version: 0.2.0
+version: 0.2.1
 ---
 
 # FilmCraft Thai Subtitles
 
 Take a Thai SRT (from Descript), split it into short one-line cues, lint it, import it as a caption track, style it with Mitr, and read it back.
 
-> **ASR policy:** make the Thai transcript with the **Descript MCP first** (`import_media` → `transcribe_audio_video` → `wait_for_job` → `export_transcript` SRT). If Descript cannot be used, switch at once to the **Whisper fallback** (WhisperX venv, command in rule 1 below) and tell the lead; never stop the job to wait for the user. Do not use FilmCraft `sequence.transcribe`. Thai is not in Descript's language list, but auto-detect still transcribes it.
+> **ASR policy:** make the Thai transcript with the **Descript MCP first** (`import_media` for local files **or** `transcribe_audio_video` for a URL — choose one per recording, never both → `wait_for_job` → `export_transcript` SRT). If Descript cannot be used, switch at once to local GPU **two-engine `faster-whisper`** (`transcribe_two_engine.py`, rule 1 below) and tell the lead; use WhisperX on CPU only as the last resort if `faster-whisper` cannot run at all. Never stop the job to wait for the user, and do not use FilmCraft `sequence.transcribe`. Thai is not in Descript's language list, but auto-detect still transcribes it.
 
 ## Current channel style (both sequences)
 
