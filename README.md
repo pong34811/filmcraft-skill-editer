@@ -66,6 +66,21 @@
 5. **Antigravity CLI:** skill ที่เป็นไฟล์ (`whisper`, `Descript`, `hyperframes`, `ffmpeg-skill`), `astral` กับ `caveman` (ผ่าน `.agents/skills.json`) และ MCP `context7` กับ `rea` (ผ่าน `.agents/plugins/filmcraft-mcp/mcp_config.json`) โหลดจาก repo ได้เลย ส่วน `superpowers` (v7.1.0) กับ `ponytail` (v5.4.0) ไม่มี plugin marketplace ใน repo จึงต้องติดตั้งไว้ใน `~/.gemini/config/plugins/` หรือ `~/.gemini/config/skills/` ของเครื่อง
 6. MCP `context7` และ `rea` เริ่มเองทั้งสี่โปรแกรม (Claude Code และ Codex เริ่มหลัง trust); ครั้งแรกอาจ timeout ระหว่างดาวน์โหลด ให้เปิด session ใหม่ ถ้ามี API key ของ context7 ให้ตั้งเป็น environment variable `CONTEXT7_API_KEY`
 
+7. **Hermes:** ไม่มี config ใน repo จึงต้องตั้งค่าใน user config ของเครื่องหนึ่งครั้ง รันที่ root ของ repo:
+
+   ```powershell
+   hermes skills trust .
+   $repo = (Get-Location).Path.Replace('\', '/')
+   hermes config set skills.external_dirs "['$repo/third_party/astral/skills', '$repo/third_party/caveman/skills']"
+   "y" | hermes mcp add context7 -- npx -y "@upstash/context7-mcp@4.9.20"
+   "y" | hermes mcp add rea -- npx -y rea-agents@7.2.0 mcp
+   ```
+
+   - `external_dirs` แทนที่ค่าเดิมทั้งรายการ ถ้ามีของเดิมให้ใส่รวมไปด้วย
+   - ถ้า `rea` timeout ระหว่างดาวน์โหลดครั้งแรก ค่าจะถูกบันทึกแบบปิดไว้ ให้รัน `hermes mcp test rea` แล้ว `hermes mcp enable rea`
+   - `superpowers` กับ `ponytail` เป็นตัวเลือก: ทั้งคู่ใส่กฎในทุก session ของ Hermes และต้องข้ามการตรวจตอนติดตั้ง อ่าน [เงื่อนไข คำสั่งติดตั้ง และวิธีถอน](docs/third-party-skills.md#hermes) ก่อน
+   - เปิดงานหรือ session ใหม่หลังตั้งค่า เพราะ session เดิมที่มาจาก Multica จะไม่เห็น MCP ที่เพิ่มทีหลัง
+
 Codex, OpenCode และ Antigravity CLI ได้ครบทั้ง 10 รายการ แต่ hooks บางส่วนมีเฉพาะใน Claude Code ดู [สิ่งที่ต่างกันในแต่ละโปรแกรม](docs/third-party-skills.md#สิ่งที่ต่างจาก-claude-code)
 
 ดูรายละเอียดภาษาไทยของแต่ละ skill ได้ที่ [`wiki/index.md`](wiki/index.md)
@@ -166,7 +181,7 @@ Releases/          บันทึกแต่ละเวอร์ชัน
 
 ## ติดตั้งให้ agent
 
-ทุก skill อยู่ที่ `skills/` ในโฟลเดอร์นี้ที่เดียว โฟลเดอร์ skill ของ agent (`.claude\skills`, `.agents\skills`, Hermes) ต้องลิงก์มาที่นี่ด้วย directory junction ไม่ใช่คัดลอกไป:
+ทุก skill อยู่ที่ `skills/` ในโฟลเดอร์นี้ที่เดียว โฟลเดอร์ skill ของ agent (`.claude\skills`, `.agents\skills`) ต้องลิงก์มาที่นี่ด้วย directory junction ไม่ใช่คัดลอกไป ส่วน Hermes อ่านจาก repo โดยตรงตาม[ขั้นตอนเครื่องใหม่](#ติดตั้งบนเครื่องใหม่):
 
 ```powershell
 New-Item -ItemType Junction -Path "<agent-skills-dir>\filmcraft-project-export" -Target "<repo>\skills\filmcraft-project-export"

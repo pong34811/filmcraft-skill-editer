@@ -38,6 +38,55 @@
 - astral กับ caveman มีตัวชี้ใน `.opencode/skills` และ manifest `.agents/skills.json` เท่านั้น เพื่อไม่ให้ Claude Code และ Codex เห็นซ้ำกับ plugin
 - Antigravity CLI โหลด MCP `context7` และ `rea` จาก `.agents/plugins/filmcraft-mcp/mcp_config.json` (ซึ่งเป็น native plugin ที่ไม่ได้อยู่ใน `marketplace.json` ของ Codex) ส่วน `superpowers` v7.1.0 และ `ponytail` v5.4.0 ยังติดตั้งใน `~/.gemini/config/` ของเครื่อง (สำรองของเดิมไว้ที่ `~/.claude/backups/thirdparty-20261229/gemini-before-update/`)
 
+## Hermes
+
+ตรวจเมื่อ 2026-12-29 บน Windows จาก run จริงของ Multica (โฟลเดอร์งานคือ root ของ repo) Hermes ไม่มีไฟล์ config ใน repo ค่าทั้งหมดอยู่ใน user config `%LOCALAPPDATA%\hermes\config.yaml`
+
+| รายการ | รุ่น | Hermes อ่านจาก | ผลใน run ของ Multica |
+|---|---|---|---|
+| FilmCraft 12 ตัว, `ffmpeg-skill`, whisper, Descript 3, hyperframes 9 | ตาม repo | `.agents/skills/` หลัง `hermes skills trust` | เห็นครบ 26 ตัว |
+| uv / astral 3, caveman 22 | `5909ea5`, v5.1.0 | `third_party/` ผ่าน `skills.external_dirs` | เห็นครบ 25 ตัว; ใช้ได้ทุกโฟลเดอร์ตราบใดที่เข้าถึง path ของ repo ได้ |
+| superpowers | v7.1.0, `522986d` | `%LOCALAPPDATA%\hermes\plugins\superpowers` | เห็น 15 skill; bootstrap ใส่เฉพาะ turn แรกของ session ใหม่ จึงไม่มีใน session ที่เปิดก่อนติดตั้ง |
+| ponytail | v5.4.0, `4b36f09` | `%LOCALAPPDATA%\hermes\plugins\ponytail` | เห็น 7 skill และกฎโหมด `full` ทำงาน |
+| context7, rea | npm 4.9.20, 7.2.0 | `mcp_servers` | server เริ่มได้ แต่ **เรียกใช้ไม่ได้ใน session เดิม** ดูด้านล่าง |
+
+- **MCP ใน session เดิม:** Hermes ล็อกรายการ toolset ของ session ที่ Multica เปิดไว้ตั้งแต่ตอนสร้าง MCP ที่เพิ่มทีหลังจึงไม่ขึ้น แม้ restart gateway แล้ว ต้องเริ่มงานใหม่ใน Multica (issue ใหม่) ยังไม่ได้ทดสอบว่า issue ใหม่เรียก MCP ได้; การเรียก `context7` ผ่าน `hermes chat` ใน repo ทำได้แล้ว
+- **skill ชื่อซ้ำ:** ใน repo นี้ `ascii-video` ของ Descript ถูกใช้แทนตัวที่มากับ Hermes และ hyperframes จาก repo ถูกใช้แทนสำเนาในเครื่อง
+- **caveman:** ใช้เมื่อเรียกเท่านั้น ไม่มี hook ที่เปิดโหมดเอง
+
+### superpowers และ ponytail
+
+ทั้งคู่ใส่กฎในทุก session ของ Hermes ไม่ใช่เฉพาะ repo นี้ และต้องข้ามการตรวจตอนติดตั้ง เจ้าของโปรเจกต์อนุมัติเมื่อ 2026-12-29 เฉพาะรุ่นด้านล่าง ถ้าเปลี่ยนรุ่นต้องตรวจและขออนุมัติใหม่ ห้ามปิดตัวสแกนทั้งระบบ (`plugins.scan_on_install`)
+
+- **superpowers:** ตัวสแกนให้ผล CAUTION 183 รายการ (HIGH 7 จุด อยู่ในเอกสาร สคริปต์เทสต์ และคำสั่งตัวอย่างใน skill) และบล็อกไว้ จึงใช้ `--force` กับ commit นี้เท่านั้น
+- **ponytail:** Hermes ไม่รับ `plugin.json` ของรุ่นนี้ จึง clone เองตาม `INSTALL.md` ของ upstream วิธีนี้ไม่ผ่านตัวสแกน; ก่อนเปิดใช้ได้อ่าน `__init__.py` และ `plugin.yaml` แล้ว ไม่พบการใช้ network, subprocess หรือ credential
+
+```powershell
+# สำรองก่อน
+Copy-Item "$env:LOCALAPPDATA\hermes\config.yaml" "$env:LOCALAPPDATA\hermes\config.yaml.before-plugins"
+
+hermes plugins install obra/superpowers --ref 522986dabe61efd8bee711a6ffe30df679cf6195 --force --no-enable
+hermes plugins enable superpowers
+
+git clone --branch v5.4.0 --depth 1 https://github.com/DietrichGebert/ponytail.git "$env:LOCALAPPDATA\hermes\plugins\ponytail"
+git -C "$env:LOCALAPPDATA\hermes\plugins\ponytail" rev-parse HEAD   # ต้องได้ 4b36f09c2754e7663f93afe1ee8b79b684e59356
+hermes plugins enable ponytail
+
+hermes gateway restart   # ตัดงาน Hermes ที่กำลังรัน
+```
+
+ถอนออก:
+
+```powershell
+hermes plugins disable superpowers
+hermes plugins remove superpowers
+hermes plugins disable ponytail
+Remove-Item -Recurse -Force "$env:LOCALAPPDATA\hermes\plugins\ponytail"
+hermes gateway restart
+```
+
+คำสั่งตั้งค่า ติดตั้ง และถอน (ยกเว้น restart) ทดสอบแล้วใน Hermes home เปล่าบนเครื่องนี้
+
 ## ที่ติดตั้งใน user config ของเครื่องเดิม
 
 ตารางนี้คือสิ่งที่มีอยู่แล้วในเครื่องที่ตรวจ ไม่ใช่ขั้นตอนติดตั้ง

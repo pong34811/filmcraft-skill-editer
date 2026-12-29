@@ -29,8 +29,8 @@
 |---|---|---|
 | [[skills/ffmpeg-skill\|ffmpeg-skill]] | 5.5.2 | คำสั่งเดียว `edit` และเครื่องมือย่อย 41 ตัว: ตัด, ต่อ, ซับ, loudness, export และตรวจไฟล์ตามแพลตฟอร์ม (`check --platform`) |
 | [whisper, Descript, hyperframes](../third_party/VENDORED.md) | ดูในลิงก์ | ไฟล์ใน `third_party/`: เอกสารอ้างอิง Whisper, คู่มือ Descript และเครื่องมือทำกราฟิก |
-| [superpowers, ponytail, astral, caveman](../.claude/settings.json) | ดูในลิงก์ | plugin / repo config; ล็อกรุ่นเดียวกันสำหรับ Claude Code, Codex, OpenCode และ Antigravity CLI (`superpowers`/`ponytail` ของ Antigravity ติดตั้งใน `~/.gemini/config/`) |
-| [context7, rea](../.mcp.json) | ดูในลิงก์ | MCP; ล็อกรุ่นเดียวกันทั้งสี่โปรแกรม |
+| [superpowers, ponytail, astral, caveman](../.claude/settings.json) | ดูในลิงก์ | plugin / repo config; ล็อกรุ่นเดียวกันสำหรับ Claude Code, Codex, OpenCode และ Antigravity CLI (`superpowers`/`ponytail` ของ Antigravity ติดตั้งใน `~/.gemini/config/`); Hermes ตั้งค่าใน user config ดู [รายงาน](../docs/third-party-skills.md#hermes) |
+| [context7, rea](../.mcp.json) | ดูในลิงก์ | MCP; ล็อกรุ่นเดียวกันทั้งสี่โปรแกรม; Hermes ใช้รุ่นเดียวกันผ่าน user config |
 | [llm-wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) | — | แนวคิดฐานความรู้ถาวรของ Karpathy ที่ใช้อ้างอิงกับโฟลเดอร์ `wiki/` (ไม่ใช่ skill ใน `skills/`) |
 
 > ถอดเสียงไทยเป็นซับ: ใช้ Descript MCP ก่อน ถ้าใช้ไม่ได้ให้เปลี่ยนไปใช้ `faster-whisper` 2 โมเดลในเครื่องทันที แล้วตรวจกับเสียงจริงทุกครั้ง
